@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vrai ou Fake</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%236FB853' stroke='%23000' stroke-width='4'/%3E%3Cpath d='M32 3h19a10 10 0 0 1 10 10v38a10 10 0 0 1-10 10H32z' fill='%23E0493C' stroke='%23000' stroke-width='4'/%3E%3Cpath d='M10 33l6 6 10-13' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M41 24l12 14M53 24L41 38' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--c1:#E9FF60;--c2:#E1C19E;--t1:#000;--t2:#000;--ok:#6FB853;--ko:#E0493C;--soft:#5b5b5b;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff;color:#000}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:18px max(4vw,16px) 28px;min-height:100vh;display:flex;flex-direction:column}
+.pic{width:56px;height:56px;display:block}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top .name{font:900 20px/1 Epilogue,sans-serif;text-transform:uppercase}
+h1,.big{font-family:Epilogue,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,11vw,50px)}
+.hero{background:var(--c2);color:var(--t2);padding:24px 20px;margin-bottom:18px}
+.hero h1 span{background:var(--c1);color:var(--t1);padding:0 .12em}
+.hero p{margin:12px 0 0;font-size:17px}
+.rules{display:grid;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.rules li{display:flex;gap:12px;align-items:baseline}
+.rules b{font:900 18px Epilogue,sans-serif;min-width:70px}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input{width:100%;font:16px Inter,sans-serif;padding:13px 14px;border:2px solid #000;background:#fff;color:#000;min-height:48px;border-radius:0;margin-bottom:12px}
+input:focus{outline:3px solid var(--c1);outline-offset:1px}
+.duo2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.note{font-size:13px;color:var(--soft);margin:2px 0 16px}
+.err{background:#ffe3e0;border-left:4px solid var(--ko);padding:8px 12px;margin:0 0 12px;font-size:14px}
+.btn{appearance:none;border:0;cursor:pointer;font:900 18px Epilogue,sans-serif;text-transform:uppercase;color:#000;min-height:56px;padding:0 20px;width:100%;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.go{background:var(--c1);color:var(--t1);box-shadow:5px 5px 0 #000}
+.langs{display:grid;gap:12px;margin-top:8px}
+.lang{background:#fff;border:2px solid #000;box-shadow:4px 4px 0 #000;text-transform:none;font-size:20px}
+.lang:hover{background:var(--c1);color:var(--t1)}
+.hud{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.hud .n{font:900 34px/1 Epilogue,sans-serif}
+.hud small{display:block;font-size:13px;color:var(--soft)}
+.bar{height:10px;background:#eee;margin-bottom:18px}
+.bar i{display:block;height:100%;width:100%;background:var(--c1);border-right:2px solid #000;transform-origin:left}
+.bar.low i{background:var(--ko)}
+.card{background:var(--c2);color:var(--t2);padding:22px 20px;min-height:250px;display:flex;flex-direction:column;box-shadow:6px 6px 0 #000;margin-bottom:22px}
+.card .k{font-size:13px;font-weight:700;margin-bottom:10px}
+.card .q{font:800 clamp(21px,6.2vw,26px)/1.2 Epilogue,sans-serif;margin:0;text-wrap:balance}
+.fb{margin-top:auto;padding-top:16px}
+.verdict{display:inline-block;font:900 16px Epilogue,sans-serif;text-transform:uppercase;padding:4px 10px;margin-bottom:8px;color:#000}
+.ok{background:var(--ok)}.ko{background:var(--ko)}
+.fb p{margin:0}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.vrai{background:var(--ok);font-size:22px;min-height:72px}
+.fake{background:var(--ko);font-size:22px;min-height:72px}
+.next{background:var(--c1);color:var(--t1);min-height:62px;box-shadow:5px 5px 0 #000}
+.pause{text-align:center;font-size:13px;color:var(--soft);margin:10px 0 0}
+.score{background:var(--c1);color:var(--t1);padding:24px 20px;box-shadow:6px 6px 0 #000;margin-bottom:20px}
+.score .big{font-size:clamp(60px,20vw,90px)}
+.score p{margin:6px 0 0;font-size:17px}
+.team{display:inline-block;background:#000;color:#fff;font-weight:700;padding:4px 10px;margin-top:12px}
+.save{font-size:14px;margin:0 0 18px;padding:10px 12px;background:#f3f3f3}
+.save button{margin-left:8px;font:700 14px Inter,sans-serif;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;color:#000}
+h2{font:900 19px Epilogue,sans-serif;text-transform:uppercase;margin:0 0 12px}
+.miss{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:10px}
+.miss li{background:#f3f3f3;padding:13px 15px;border-left:5px solid var(--ko)}
+.miss b{display:block;margin-bottom:4px}
+.msg{background:var(--c2);color:var(--t2);padding:26px 20px;box-shadow:6px 6px 0 #000}
+.msg p{margin:10px 0 0;font-size:17px}
+[hidden]{display:none!important}
+.pop{animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.95) rotate(-1deg);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="10" fill="#6FB853" stroke="#000" stroke-width="4"/><path d="M32 3h19a10 10 0 0 1 10 10v38a10 10 0 0 1-10 10H32z" fill="#E0493C" stroke="#000" stroke-width="4"/><path d="M10 33l6 6 10-13" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 24l12 14M53 24L41 38" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg>
+    <span class="name" data-t="game"></span>
+  </div>
+
+  <section id="s-lang" hidden>
+    <div class="hero"><h1 id="langTitle">Langue · Language</h1></div>
+    <div class="langs" id="langs"></div>
+  </section>
+
+  <section id="s-home" hidden>
+    <div class="hero">
+      <h1 id="homeTitle"></h1>
+      <p data-t="intro"></p>
+    </div>
+    <ul class="rules">
+      <li><b id="rDur"></b><span data-t="r1"></span></li>
+      <li><b id="rPts"></b><span id="rPtsTxt"></span></li>
+      <li><b data-t="pauseShort"></b><span data-t="r3"></span></li>
+    </ul>
+    <form id="form" novalidate>
+      <div class="err" id="formErr" hidden></div>
+      <label for="email" data-t="email"></label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>
+      <div class="duo2">
+        <div><label for="fn" data-t="first"></label><input id="fn" autocomplete="given-name" maxlength="60" required></div>
+        <div><label for="ln" data-t="last"></label><input id="ln" autocomplete="family-name" maxlength="60" required></div>
+      </div>
+      <p class="note" data-t="privacy"></p>
+      <button class="btn go" id="goBtn" type="submit" data-t="go"></button>
+    </form>
+  </section>
+
+  <section id="s-play" hidden>
+    <div class="hud">
+      <div><small data-t="timer"></small><span class="n" id="time">60</span></div>
+      <div style="text-align:right"><small data-t="score"></small><span class="n" id="pts">0</span></div>
+    </div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <article class="card" id="card">
+      <div class="k" id="num"></div>
+      <p class="q" id="q"></p>
+      <div class="fb" id="fb" hidden><span class="verdict" id="verdict"></span><p id="expl"></p></div>
+    </article>
+    <div class="duo" id="answers">
+      <button class="btn vrai" id="vBtn" data-t="true"></button>
+      <button class="btn fake" id="fBtn" data-t="fake"></button>
+    </div>
+    <div id="nextWrap" hidden>
+      <button class="btn next" id="nextBtn" data-t="next"></button>
+      <p class="pause" data-t="paused"></p>
+    </div>
+  </section>
+
+  <section id="s-end" hidden>
+    <div class="score">
+      <div id="endTitle" style="font-weight:700"></div>
+      <div class="big" id="final"></div>
+      <p id="sum"></p>
+      <p id="mood"></p>
+      <span class="team" id="team"></span>
+    </div>
+    <p class="save" id="save" hidden></p>
+    <div id="missWrap"><h2 data-t="trapped"></h2><ul class="miss" id="miss"></ul></div>
+    <button class="btn go" id="againBtn" data-t="again" hidden></button>
+  </section>
+
+  <section id="s-msg" hidden>
+    <div class="msg"><h1 id="msgTitle"></h1><p id="msgTxt"></p></div>
+  </section>
+</div>
+
+<script type="application/json" id="cfg">{"client":"Exemple SquadEasy","op":"DEMO-VOF","langs":["fr","en"],"defaultLang":"fr","colors":{"primary":"#E9FF60","secondary":"#E1C19E"},"duration":60,"pointsPerGood":10,"maxPoints":100,"opens":"","closes":"","onePlay":false,"endpoint":"","items":[{"a":1,"src":"Glass Packaging Institute / FEVE","fr":["Le verre se recycle à l'infini.","Sans perdre en qualité : une bouteille peut redevenir une bouteille, encore et encore."],"en":["Glass can be recycled endlessly.","Without losing quality: a bottle can become a bottle again, over and over."]},{"a":0,"src":"Citeo / industrie papetière","fr":["Le papier aussi se recycle à l'infini.","Ses fibres s'abîment à chaque passage : environ 5 vies en moyenne. Presque autant qu'un chat."],"en":["Paper can also be recycled endlessly.","Its fibres wear out each time: about 5 lives on average. Almost as many as a cat."]},{"a":1,"src":"International Aluminium Institute","fr":["Recycler une canette en aluminium demande beaucoup moins d'énergie que d'en fabriquer une neuve.","Jusqu'à 95 % d'énergie en moins. Et l'alu se recycle à l'infini."],"en":["Recycling an aluminium can takes far less energy than making a new one.","Up to 95% less energy. And aluminium can be recycled endlessly."]},{"a":0,"src":"ADEME-Arcep (2023)","fr":["Vider sa boîte mail, c'est LE geste n°1 pour réduire l'impact du numérique.","L'essentiel de l'impact vient de la fabrication de nos appareils. Garder son téléphone plus longtemps pèse bien plus lourd."],"en":["Cleaning out your inbox is THE #1 way to cut your digital footprint.","Most of the impact comes from manufacturing our devices. Keeping your phone longer matters far more."]},{"a":0,"src":"FAO","fr":["Les vaches rejettent surtout leur méthane en pétant.","C'est surtout en rotant. Bon appétit."],"en":["Cows release their methane mostly by farting.","It's mostly burping. Enjoy your lunch."]},{"a":1,"src":"GIEC (AR6) / PNUE","fr":["À quantité égale, le méthane réchauffe plus que le CO2.","Plus de 80 fois plus sur 20 ans, près de 30 fois plus sur un siècle."],"en":["Tonne for tonne, methane warms the planet more than CO2.","Over 80 times more over 20 years, nearly 30 times more over a century."]},{"a":1,"src":"Ordres de grandeur courants","fr":["Une douche de 5 minutes consomme moins d'eau qu'un bain.","Plusieurs fois moins. Chanter sous la douche reste autorisé."],"en":["A 5-minute shower uses less water than a bath.","Several times less. Singing in the shower is still allowed."]},{"a":0,"src":"AIE (IEA)","fr":["Un appareil en veille ne consomme rien.","La petite lumière consomme en continu. Une multiprise avec interrupteur et c'est réglé."],"en":["A device on standby uses no electricity.","That little light draws power non-stop. A switchable power strip fixes it."]},{"a":0,"src":"US Department of Energy","fr":["Une ampoule LED consomme plus qu'une ampoule à incandescence.","C'est l'inverse : au moins 75 % d'énergie en moins, et elle dure jusqu'à 25 fois plus longtemps."],"en":["An LED bulb uses more energy than an incandescent bulb.","It's the opposite: at least 75% less energy, and it lasts up to 25 times longer."]},{"a":0,"src":"NOAA / Ocean Conservancy","fr":["Un mégot jeté par terre disparaît en quelques semaines.","Son filtre contient un plastique qui met des années à se dégrader. C'est l'un des déchets les plus ramassés sur les plages du monde."],"en":["A cigarette butt dropped on the ground disappears within weeks.","Its filter is a plastic that takes years to break down. It's one of the most collected items on beaches worldwide."]},{"a":1,"src":"NOAA","fr":["Les océans produisent environ la moitié de l'oxygène de la planète.","Grâce au plancton, plus que toutes les forêts tropicales réunies."],"en":["The ocean produces about half of the planet's oxygen.","Thanks to plankton, that's more than all tropical rainforests combined."]},{"a":1,"src":"FAO / PNUE (Food Waste Index 2024)","fr":["Environ un tiers de la nourriture produite dans le monde est perdue ou gaspillée.","Entre les champs et nos assiettes, ça fait beaucoup de tartines à la poubelle."],"en":["About a third of the food produced worldwide is lost or wasted.","Between the field and the plate, that's a lot of sandwiches in the bin."]},{"a":1,"src":"Our World in Data (Poore & Nemecek, 2018)","fr":["Un kilo de chocolat émet plus de gaz à effet de serre qu'un kilo de poulet.","Plus du double en moyenne, notamment à cause de la déforestation liée au cacao. On savoure, sans abuser."],"en":["A kilo of chocolate emits more greenhouse gases than a kilo of chicken.","More than double on average, largely due to cocoa-driven deforestation. Savour it, don't overdo it."]},{"a":0,"src":"Our World in Data","fr":["Le transport représente la plus grosse part de l'empreinte carbone de notre alimentation.","En général moins de 10 %. Ce qu'on mange compte bien plus que la distance parcourue."],"en":["Transport is the biggest part of our food's carbon footprint.","Usually under 10%. What you eat matters far more than how far it travelled."]},{"a":1,"src":"IPBES / FAO","fr":["Environ trois quarts des principales cultures alimentaires dépendent en partie des pollinisateurs.","Abeilles, papillons, bourdons : sans eux, adieu une bonne partie des fruits et légumes."],"en":["About three quarters of leading food crops depend partly on pollinators.","Bees, butterflies, bumblebees: without them, say goodbye to many fruits and vegetables."]},{"a":1,"src":"FAO (Global Forest Resources Assessment 2020)","fr":["Les forêts couvrent environ un tiers des terres émergées.","Environ 31 %. Et elles abritent la plupart des espèces vivant sur terre."],"en":["Forests cover about a third of the world's land.","Around 31%. And they are home to most species living on land."]},{"a":1,"src":"PNUE (UNEP)","fr":["Fabriquer un jean demande des milliers de litres d'eau.","Près de 3 800 litres selon l'ONU, surtout pour cultiver le coton. La seconde main a la cote."],"en":["Making one pair of jeans takes thousands of litres of water.","Nearly 3,800 litres according to the UN, mostly to grow the cotton. Second-hand is cool."]},{"a":1,"src":"Physique de base","fr":["Un couvercle sur la casserole fait bouillir l'eau plus vite.","Et ça économise de l'énergie. Gratuit, facile, efficace."],"en":["Putting a lid on the pot makes water boil faster.","And it saves energy. Free, easy, effective."]},{"a":0,"src":"Cummings & Waring (2019)","fr":["Une plante verte sur ton bureau suffit à purifier l'air de la pièce.","Il en faudrait des centaines. Ouvrir la fenêtre 10 minutes fait bien mieux."],"en":["A plant on your desk is enough to purify the air in the room.","You'd need hundreds. Opening the window for 10 minutes works much better."]},{"a":0,"src":"Biologie animale","fr":["Le chameau stocke de l'eau dans sa bosse.","C'est de la graisse, sa réserve d'énergie. Pas une gourde intégrée."],"en":["Camels store water in their hump.","It's fat, their energy reserve. Not a built-in water bottle."]},{"a":0,"src":"Loss et al. (2013)","fr":["Les éoliennes tuent plus d'oiseaux que les chats.","Loin de là : rien qu'aux États-Unis, les chats en tuent des milliards par an, les éoliennes des centaines de milliers."],"en":["Wind turbines kill more birds than cats do.","Far from it: in the US alone, cats kill billions a year, wind turbines hundreds of thousands."]},{"a":1,"src":"Ember (Global Electricity Review 2025)","fr":["Les énergies renouvelables produisent environ un tiers de l'électricité mondiale.","32 % en 2024, un record porté par le solaire."],"en":["Renewables generate about a third of the world's electricity.","32% in 2024, a record driven by solar."]},{"a":1,"src":"AIE (IEA)","fr":["Laver son linge à 30 °C plutôt qu'à 60 °C consomme moins d'énergie.","Chauffer l'eau, c'est l'essentiel de la consommation d'une machine."],"en":["Washing clothes at 30 °C instead of 60 °C uses less energy.","Heating the water is most of what a washing machine consumes."]},{"a":1,"src":"Our World in Data","fr":["Pour un trajet de 500 km, le train émet en général bien moins de CO2 que l'avion.","Souvent plusieurs fois moins, selon l'électricité du pays."],"en":["For a 500 km trip, the train usually emits far less CO2 than the plane.","Often several times less, depending on the country's electricity."]},{"a":0,"src":"PNUE (UNEP, 2015)","fr":["Un plastique « biodégradable » disparaît vite dans la mer.","La plupart ne se dégradent que dans des composteurs industriels, à haute température. En mer, ils persistent."],"en":["\"Biodegradable\" plastic quickly disappears in the sea.","Most only break down in industrial composters at high temperatures. At sea, they stick around."]},{"a":0,"src":"US EPA / ordres de grandeur","fr":["Un arbre absorbe en un an autant de CO2 qu'une voiture en émet.","Il en faudrait plus d'une centaine pour compenser une voiture. Planter, c'est bien ; moins rouler, c'est mieux."],"en":["One tree absorbs as much CO2 in a year as a car emits.","You'd need over a hundred trees to offset one car. Planting is good; driving less is better."]}]}</script>
+<script>
+{
+const C=JSON.parse(document.getElementById('cfg').textContent);
+const NAMES={fr:'Français',en:'English'};
+const T={
+fr:{game:'Vrai ou Fake',title:'Vrai ou <span>fake</span> ?',intro:'Des idées reçues sur la planète. Certaines sont vraies, d’autres complètement à côté. À toi de trier.',r1:'pour enchaîner un max d’affirmations',r2:'points par bonne réponse, {max} pts max',pauseShort:'Pause',r3:'le chrono s’arrête pendant les explications',email:'Ton email (celui de ton compte SquadEasy)',first:'Prénom',last:'Nom',privacy:'Tes infos servent uniquement à créditer tes points sur l’app.',go:'C’est parti',errEmail:'Entre l’email de ton compte SquadEasy.',errName:'Renseigne ton prénom et ton nom.',timer:'Chrono',score:'Score',item:'Affirmation {n}',true:'Vrai',fake:'Fake',good:'Bien vu ! +{p}',bad:'Raté ! C’était {v}',vTrue:'vrai',vFake:'fake',next:'Suivante',paused:'Chrono en pause',timeUp:'Temps écoulé !',perfect:'Score parfait !',allSeen:'Tu as tout vu !',sum1:'{g} bonne réponse sur {n}',sum:'{g} bonnes réponses sur {n}',m0:'Le chrono a gagné cette fois.',m1:'Les idées reçues ont la vie dure. Jette un œil à ce qui t’a piégé.',m2:'Solide ! Encore deux ou trois pièges et c’est le sans-faute.',m3:'Expert·e certifié·e. Ton équipe peut te remercier.',team:'+{s} pts pour ton équipe',trapped:'Ce qui t’a piégé',again:'Rejouer',saving:'Envoi de ton score…',saved:'Score enregistré ✅ Tes points seront crédités sur l’app.',saveFail:'Oups, ton score n’est pas parti.',retry:'Réessayer',demo:'Mode démo : ce score n’est pas enregistré.',already:'Déjà joué !',alreadyTxt:'Une seule partie par personne : ton score est déjà enregistré.',soon:'Patience…',soonTxt:'Ce jeu ouvre le {d}.',closed:'C’est fini !',closedTxt:'Ce jeu est fermé depuis le {d}. Merci d’avoir joué le jeu !',checking:'Vérification…'},
+en:{game:'True or Fake',title:'True or <span>fake</span>?',intro:'Planet myths and facts. Some are true, some are way off. Your call.',r1:'to answer as many statements as you can',r2:'points per right answer, {max} pts max',pauseShort:'Pause',r3:'the timer stops during explanations',email:'Your email (the one on your SquadEasy account)',first:'First name',last:'Last name',privacy:'Your details are only used to credit your points in the app.',go:'Let’s go',errEmail:'Enter the email of your SquadEasy account.',errName:'Enter your first and last name.',timer:'Timer',score:'Score',item:'Statement {n}',true:'True',fake:'Fake',good:'Nice one! +{p}',bad:'Nope! It was {v}',vTrue:'true',vFake:'fake',next:'Next',paused:'Timer paused',timeUp:'Time’s up!',perfect:'Perfect score!',allSeen:'You’ve seen them all!',sum1:'{g} right answer out of {n}',sum:'{g} right answers out of {n}',m0:'The clock won this time.',m1:'Myths die hard. Check out what tricked you.',m2:'Solid! Two or three more traps and it’s a perfect run.',m3:'Certified expert. Your team owes you one.',team:'+{s} pts for your team',trapped:'What tricked you',again:'Play again',saving:'Sending your score…',saved:'Score saved ✅ Your points will be credited in the app.',saveFail:'Oops, your score wasn’t sent.',retry:'Retry',demo:'Demo mode: this score is not saved.',already:'Already played!',alreadyTxt:'One game per person: your score is already saved.',soon:'Hang on…',soonTxt:'This game opens on {d}.',closed:'It’s over!',closedTxt:'This game closed on {d}. Thanks for playing!',checking:'Checking…'}
+};
+const $=id=>document.getElementById(id);
+const SECT=['lang','home','play','end','msg'];
+let L=C.defaultLang||C.langs[0]||'fr';
+const t=(k,v)=>{let s=(T[L]&&T[L][k])??(T.en[k]??T.fr[k]??k);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const txt=(it,i)=>{const c=it[L]||it.en||it.fr;return c[i]};
+
+/* couleurs client : texte noir ou blanc selon la luminosité */
+function ink(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return'#000';const n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;const f=c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4;return(.2126*f(r)+.7152*f(g)+.0722*f(b))>.35?'#000':'#fff'}
+const root=document.documentElement.style;
+if(C.colors){if(C.colors.primary){root.setProperty('--c1',C.colors.primary);root.setProperty('--t1',ink(C.colors.primary))}if(C.colors.secondary){root.setProperty('--c2',C.colors.secondary);root.setProperty('--t2',ink(C.colors.secondary))}}
+
+function show(k){for(const s of SECT)$('s-'+s).hidden=s!==k;window.scrollTo(0,0)}
+function paint(){
+  document.documentElement.lang=L;document.title=t('game');
+  for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
+  $('homeTitle').innerHTML=t('title');
+  $('rDur').textContent=C.duration+' s';
+  $('rPts').textContent='+'+C.pointsPerGood;
+  $('rPtsTxt').textContent=t('r2',{max:C.maxPoints});
+}
+const fmtDate=d=>{try{return new Date(d+'T00:00:00').toLocaleDateString(L,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
+function msg(title,body){$('msgTitle').textContent=title;$('msgTxt').textContent=body;show('msg')}
+function gate(){
+  const today=new Date().toISOString().slice(0,10);
+  if(C.opens&&today<C.opens){msg(t('soon'),t('soonTxt',{d:fmtDate(C.opens)}));return false}
+  if(C.closes&&today>C.closes){msg(t('closed'),t('closedTxt',{d:fmtDate(C.closes)}));return false}
+  return true;
+}
+
+/* choix de langue */
+function startLang(){
+  if(C.langs.length<2){L=C.langs[0]||'fr';paint();if(gate())show('home');return}
+  const nav=(navigator.language||'').slice(0,2).toLowerCase();
+  const order=C.langs.slice().sort((a,b)=>(b===nav)-(a===nav));
+  $('langs').innerHTML='';
+  for(const code of order){
+    const b=document.createElement('button');b.className='btn lang';b.textContent=NAMES[code]||code.toUpperCase();
+    b.addEventListener('click',()=>{L=code;paint();if(gate())show('home')});
+    $('langs').append(b);
+  }
+  paint();show('lang');
+}
+
+/* identité joueur */
+const P={email:'',fn:'',ln:''};
+const key=()=>'sqd-vof:'+C.op+':'+P.email;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const em=$('email').value.trim().toLowerCase(),fn=$('fn').value.trim(),ln=$('ln').value.trim();
+  const err=$('formErr');err.hidden=true;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){err.textContent=t('errEmail');err.hidden=false;$('email').focus();return}
+  if(!fn||!ln){err.textContent=t('errName');err.hidden=false;(fn?$('ln'):$('fn')).focus();return}
+  P.email=em;P.fn=fn;P.ln=ln;
+  if(C.onePlay){
+    if(store.get(key())){msg(t('already'),t('alreadyTxt'));return}
+    if(C.endpoint){
+      const b=$('goBtn');b.disabled=true;b.textContent=t('checking');
+      try{
+        const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+        const r=await fetch(C.endpoint+'?check=1&op='+encodeURIComponent(C.op)+'&email='+encodeURIComponent(em),{signal:ctl.signal});
+        clearTimeout(to);const j=await r.json();
+        if(j&&j.played){store.set(key(),'1');msg(t('already'),t('alreadyTxt'));return}
+        if(j&&j.err==='closed'){msg(t('closed'),t('closedTxt',{d:fmtDate(C.closes||'')}));return}
+      }catch(x){/* réseau lent : on laisse jouer, le serveur marquera un éventuel doublon */}
+      finally{b.disabled=false;b.textContent=t('go')}
+    }
+  }
+  start();
+});
+
+/* jeu */
+const LEN=C.duration*1000;
+let deck=[],i=0,score=0,good=0,seen=0,left=LEN,last=0,running=false,answered=false,missed=[],raf=0,log=[],t0=0;
+function shuffle(a){for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a}
+function start(){
+  deck=shuffle(C.items.map((it,ix)=>({it,ix})));i=0;score=0;good=0;seen=0;left=LEN;missed=[];log=[];t0=Date.now();
+  $('pts').textContent='0';show('play');next();
+}
+function next(){
+  if(i>=deck.length){finish('all');return}
+  answered=false;
+  $('num').textContent=t('item',{n:i+1});
+  $('q').textContent=txt(deck[i].it,0);
+  $('fb').hidden=true;$('answers').hidden=false;$('nextWrap').hidden=true;
+  const card=$('card');card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+  running=true;last=performance.now();tick();
+}
+function tick(){
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(now=>{
+    if(!running)return;
+    left-=now-last;last=now;
+    if(left<=0){left=0;draw();finish('time');return}
+    draw();tick();
+  });
+}
+function draw(){
+  $('time').textContent=Math.ceil(left/1000);
+  $('barFill').style.transform='scaleX('+(left/LEN)+')';
+  $('bar').classList.toggle('low',left<10000);
+}
+function answer(v){
+  if(answered||!running)return;
+  answered=true;running=false;cancelAnimationFrame(raf);seen++;
+  const d=deck[i],win=(v===d.it.a);
+  log.push((d.ix+1)+(win?'+':'-'));
+  if(win){good++;score=Math.min(C.maxPoints,score+C.pointsPerGood);$('pts').textContent=score}
+  else missed.push(d.it);
+  const vd=$('verdict');
+  vd.textContent=win?t('good',{p:C.pointsPerGood}):t('bad',{v:d.it.a?t('vTrue'):t('vFake')});
+  vd.className='verdict '+(win?'ok':'ko');
+  $('expl').textContent=txt(d.it,1);
+  $('fb').hidden=false;$('answers').hidden=true;$('nextWrap').hidden=false;
+  i++;
+  if(score>=C.maxPoints){$('nextBtn').onclick=()=>finish('perfect')}else{$('nextBtn').onclick=next}
+  $('nextBtn').focus({preventScroll:true});
+}
+function finish(why){
+  running=false;cancelAnimationFrame(raf);
+  $('endTitle').textContent=why==='perfect'?t('perfect'):why==='all'?t('allSeen'):t('timeUp');
+  $('final').textContent=score+' pts';
+  $('sum').textContent=t(good>1?'sum':'sum1',{g:good,n:seen});
+  const r=seen?good/seen:0;
+  $('mood').textContent=!seen?t('m0'):r>=.85?t('m3'):r>=.6?t('m2'):t('m1');
+  $('team').textContent=t('team',{s:score});
+  $('missWrap').hidden=!missed.length;$('miss').innerHTML='';
+  for(const it of missed){
+    const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');
+    b.textContent=txt(it,0)+' → '+(it.a?t('true'):t('fake')).toUpperCase();s.textContent=txt(it,1);
+    li.append(b,s);$('miss').append(li);
+  }
+  $('againBtn').hidden=!!C.onePlay;
+  show('end');send();
+}
+
+/* envoi du score */
+async function send(){
+  const s=$('save');s.hidden=false;
+  if(!C.endpoint){s.textContent=t('demo');return}
+  s.textContent=t('saving');
+  const body={op:C.op,game:'vrai-ou-fake',email:P.email,prenom:P.fn,nom:P.ln,lang:L,score,good,seen,duration:Math.round((Date.now()-t0)/1000),detail:log.join(' ')};
+  try{
+    const r=await fetch(C.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.err||'ko');
+    if(C.onePlay)store.set(key(),'1');
+    s.textContent=t('saved');
+  }catch(x){
+    s.textContent=t('saveFail');
+    const b=document.createElement('button');b.textContent=t('retry');b.addEventListener('click',send);s.append(b);
+  }
+}
+
+$('vBtn').addEventListener('click',()=>answer(1));
+$('fBtn').addEventListener('click',()=>answer(0));
+$('againBtn').addEventListener('click',()=>show('home'));
+document.addEventListener('keydown',e=>{
+  if($('s-play').hidden||answered)return;
+  const k=e.key.toLowerCase();
+  if(k==='v'||k==='t')answer(1);else if(k==='f')answer(0);
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)last=performance.now()});
+startLang();
+}
+</script>
+</body>
+</html>
