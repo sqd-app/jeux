@@ -42,7 +42,7 @@ def build(reg, con, endpoint=''):
         'client': r.get('client', ''), 'op': r.get('op', ''), 'langs': langs,
         'defaultLang': (r.get('defaultLang') or langs[0]).lower(),
         'colors': {'primary': hexok(r.get('primary'), '#E9FF60'), 'secondary': hexok(r.get('secondary'), '#E1C19E')},
-        'duration': max(30, min(180, num(r.get('duration'), 60))),
+        'duration': max(60, min(180, num(r.get('duration'), 60))),
         'pointsPerGood': num(r.get('pointsPerGood'), 10), 'maxPoints': num(r.get('maxPoints'), 100),
         'opens': r.get('opens', ''), 'closes': r.get('closes', ''),
         'onePlay': r.get('onePlay', 'OUI').upper() == 'OUI', 'endpoint': endpoint, 'items': items,
