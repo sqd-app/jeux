@@ -5,7 +5,8 @@
  * Le jeu envoie son score ici. Le script :
  *  1. retrouve l'opé dans l'onglet « Opés » du registre (code opé → Sheet de programmation du client) ;
  *  2. refuse les opés inconnues, inactives ou hors dates ;
- *  3. écrit une ligne dans l'onglet « Résultats » du Sheet de programmation du client ;
+ *  3. écrit une ligne dans l'onglet « Résultats » du Sheet de programmation du client,
+ *     sous la dernière ligne remplie en colonne « Code opé », sans toucher à « Points crédités » ;
  *  4. signale les doublons (même email, même opé).
  *
  * Il n'écrit QUE dans les Sheets listés dans le registre.
@@ -29,11 +30,16 @@ function doPost(e) {
     const sh = SpreadsheetApp.openById(op.sheetId).getSheetByName(RESULTATS);
     if (!sh) return json_({ ok: false, err: 'sheet' });
     const doublon = dejaJoue_(sh, op.code, email);
-    sh.appendRow([
+    // On écrit juste sous la dernière ligne remplie en colonne « Code opé » (B),
+    // pas en bas de la feuille : les cases « Points crédités » (L) sont pré-remplies.
+    const ligne = derniereLigne_(sh) + 1;
+    sh.getRange(ligne, 1, 1, 11).setValues([[
       new Date(), op.code, email, propre_(d.prenom), propre_(d.nom), propre_(d.lang),
       nombre_(d.score), nombre_(d.good), nombre_(d.seen), nombre_(d.duration),
-      doublon ? 'OUI' : '', '', propre_(d.detail)
-    ]);
+      doublon ? 'OUI' : ''
+    ]]);
+    // Colonne L « Points crédités » : on n'y touche pas (gérée par le CSM).
+    sh.getRange(ligne, 13).setValue(propre_(d.detail));
     return json_({ ok: true, duplicate: doublon });
   } catch (err) {
     return json_({ ok: false, err: String(err) });
@@ -86,8 +92,19 @@ function ouverte_(op) {
   return true;
 }
 
+/* Dernière ligne remplie en colonne B « Code opé » (1 = seulement l'en-tête). */
+function derniereLigne_(sh) {
+  const max = sh.getMaxRows();
+  if (max < 2) return 1;
+  const v = sh.getRange(2, 2, max - 1, 1).getValues();
+  for (let i = v.length - 1; i >= 0; i--) {
+    if (String(v[i][0]).trim() !== '') return i + 2;
+  }
+  return 1;
+}
+
 function dejaJoue_(sh, code, email) {
-  const n = sh.getLastRow();
+  const n = derniereLigne_(sh);
   if (n < 2) return false;
   const v = sh.getRange(2, 2, n - 1, 2).getValues(); // colonnes Code opé + Email
   return v.some(r => String(r[0]) === code && String(r[1]).toLowerCase() === email);
