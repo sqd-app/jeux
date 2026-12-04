@@ -1,6 +1,6 @@
 # Mini-jeux SquadEasy
 
-Le catalogue des mini-jeux SquadEasy : des parties de 1 à 3 minutes qui rapportent des points bonus à l'équipe (100 pts max). Jouables à distance (lien dans le fil, message in-app, push) ou en présentiel (QR code).
+Le catalogue des mini-jeux SquadEasy : des parties de 1 à 3 minutes qui rapportent des points bonus au joueur et à son équipe. Jouables à distance (lien dans le fil, message in-app, push) ou en présentiel (QR code).
 
 Page vitrine : https://sqd-app.github.io/jeux/
 
@@ -24,12 +24,21 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 
 ## Collecteur
 
-`collecteur/Code.gs` reçoit les scores des jeux et les écrit dans l'onglet Résultats du fichier de programmation du client. Il refuse les opés inconnues, inactives ou hors dates, repère les doublons et neutralise les formules saisies dans les champs. Il est rattaché au Google Sheet « Registre mini-jeux » (onglet Opés).
+`collecteur/Code.gs` reçoit les scores des jeux et les écrit dans l'onglet Résultats du fichier de programmation du client. Il refuse les opés inconnues, inactives ou hors dates, n'enregistre qu'une partie par email et par opé, et neutralise les formules saisies dans les champs. Il est rattaché au Google Sheet « Registre mini-jeux » (onglet Opés).
 
 ## Outils
 
 - `tools/sheet_to_config.py` : onglets Réglages + Contenu → config JSON.
 - `tools/build_vof.py` : reprend la démo Vrai ou Fake, y remplace la config et écrit la version client.
+- `tools/i18n_vof.py` : les textes de l'interface Vrai ou Fake dans les 23 langues, réinjectés dans la démo.
+
+## Règles communes à tous les jeux
+
+- Langue : celle du téléphone si l'interface est traduite (23 langues), sinon anglais. Pas d'écran de choix.
+- Contenu : dans la langue du joueur si le client l'a traduit, sinon en anglais.
+- Parcours : accueil et règles > email du compte SquadEasy, prénom, nom > jeu > score et récap.
+- Points : 10 pts par bonne réponse, 0 pour une mauvaise, sans plafond. Durée et nombre de questions réglables par opé.
+- Une seule partie compte par email et par opé. Ensuite, le joueur peut rejouer en mode fun : habillage neutre, aucun point, rien d'enregistré.
 
 ## Les jeux
 
