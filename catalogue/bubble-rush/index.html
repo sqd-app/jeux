@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bubble Rush</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%23C7F0BD' stroke='%23000' stroke-width='4'/%3E%3Ccircle cx='24' cy='38' r='12' fill='%23E9FF60' stroke='%23000' stroke-width='4'/%3E%3Ccircle cx='43' cy='22' r='8' fill='%23fff' stroke='%23000' stroke-width='4'/%3E%3Ccircle cx='45' cy='45' r='5' fill='%23fff' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/sqd-core.css">
+<style>
+/* Bubble Rush : des bulles montent, on attrape les bonnes, on laisse filer les pièges */
+.goal{background:var(--c2);color:var(--t2);font:900 17px/1.2 Epilogue,system-ui,sans-serif;text-transform:uppercase;text-align:center;padding:10px 14px;box-shadow:4px 4px 0 #000;margin-bottom:14px;text-wrap:balance}
+.pond{position:relative;height:clamp(320px,56vh,520px);border:2px solid #000;background:#f4f4f4;background-image:radial-gradient(circle at 20% 80%,rgba(0,0,0,.035) 0 30px,transparent 31px),radial-gradient(circle at 75% 35%,rgba(0,0,0,.035) 0 22px,transparent 23px);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pond.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.bub{position:absolute;left:0;top:0;max-width:64%;padding:10px 15px;border:2px solid #000;border-radius:999px;background:#fff;color:#000;font:800 15px/1.2 Epilogue,system-ui,sans-serif;text-align:center;box-shadow:3px 3px 0 #000;cursor:pointer;will-change:transform;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bub.ok{background:var(--ok)}
+.bub.ko{background:var(--ko)}
+.bub.out{transition:opacity .22s ease-out;opacity:0}
+.minus{position:absolute;font:900 20px Epilogue,system-ui,sans-serif;color:#fff;background:var(--ko);padding:2px 8px;pointer-events:none;animation:up .6s ease-out forwards;z-index:9}
+body.fun .bub.ok{background:#000;color:#fff}
+@media(prefers-reduced-motion:reduce){.pond.shake{animation:none}.bub.out{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="10" fill="#C7F0BD" stroke="#000" stroke-width="4"/><circle cx="24" cy="38" r="12" fill="#E9FF60" stroke="#000" stroke-width="4"/><circle cx="43" cy="22" r="8" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="45" cy="45" r="5" fill="#fff" stroke="#000" stroke-width="3"/></svg>
+    <span class="name" data-t="game"></span>
+  </div>
+
+  <section id="s-play" hidden>
+    <div class="goal" id="goal" dir="auto"></div>
+    <div class="pond" id="pond"></div>
+  </section>
+</div>
+
+<script type="application/json" id="cfg">{"client":"Exemple SquadEasy","op":"DEMO-BUBBLE","colors":{"primary":"#E9FF60","secondary":"#E1C19E"},"duration":60,"pointsPerGood":10,"penalty":3,"opens":"","closes":"","endpoint":"","theme":{"fr":"Santé et bien-être au travail : attrape les bons réflexes, laisse filer les idées reçues.","en":"Health and wellbeing at work: catch the good habits, let the myths float away."},"goal":{"fr":"Attrape les bons réflexes santé","en":"Catch the healthy habits"},"items":[{"g":1,"src":"OMS (lignes directrices activité physique, 2020)","fr":["Bouger toutes les 30 min","Casser les longues périodes assises compte autant que le sport du soir."],"en":["Move every 30 min","Breaking up long sitting spells matters as much as an evening workout."]},{"g":1,"src":"OSHA (postes de travail informatiques)","fr":["Écran à hauteur des yeux","Le haut de l’écran au niveau des yeux, à un bras de distance : ta nuque dit merci."],"en":["Screen at eye level","Top of the screen at eye level, an arm’s length away: your neck says thanks."]},{"g":1,"src":"AAO (American Academy of Ophthalmology)","fr":["La règle du 20-20-20","Toutes les 20 min, regarder à 6 m pendant 20 s. Tes yeux soufflent."],"en":["The 20-20-20 rule","Every 20 min, look 20 feet away for 20 seconds. Your eyes get a break."]},{"g":1,"src":"EFSA","fr":["Boire de l’eau souvent","Environ 2 à 2,5 L par jour, aliments compris. Pas besoin d’attendre la soif."],"en":["Drink water often","About 2 to 2.5 L a day, food included. No need to wait until you’re thirsty."]},{"g":1,"src":"OMS","fr":["Prendre l’escalier","Chaque marche compte dans les 150 minutes d’activité conseillées par semaine."],"en":["Take the stairs","Every step counts towards the 150 minutes of activity recommended per week."]},{"g":1,"src":"OMS","fr":["150 min de sport / semaine","Le minimum conseillé par l’OMS pour un adulte. Soit 30 min, 5 jours par semaine."],"en":["150 min of activity a week","The minimum the WHO recommends for adults. That’s 30 min, 5 days a week."]},{"g":1,"src":"AASM / CDC","fr":["Dormir 7 h ou plus","Moins de 7 h par nuit, c’est trop peu pour un adulte."],"en":["Sleep 7 hours or more","Less than 7 hours a night is too little for an adult."]},{"g":1,"src":"OMS","fr":["Se laver les mains","Le geste le plus simple pour freiner les virus qui circulent au bureau."],"en":["Wash your hands","The simplest way to slow down the bugs going round the office."]},{"g":1,"src":"OSHA (postes de travail informatiques)","fr":["Pieds à plat au sol","Avec les cuisses à l’horizontale : la base d’une bonne posture assise."],"en":["Feet flat on the floor","With your thighs horizontal: the basis of a good sitting posture."]},{"g":1,"src":"OMS","fr":["5 fruits et légumes / jour","Au moins 400 g par jour, recommande l’OMS. Le compte est vite fait."],"en":["5 fruit & veg a day","At least 400 g a day, says the WHO. It adds up fast."]},{"g":1,"src":"OMS","fr":["Lever le pied sur le sel","L’OMS conseille moins de 5 g par jour. On en mange souvent le double."],"en":["Go easy on salt","The WHO advises under 5 g a day. Most of us eat about double."]},{"g":1,"src":"EU-OSHA (troubles musculosquelettiques)","fr":["S’étirer à son poste","Quelques minutes suffisent à relâcher le dos, la nuque et les épaules."],"en":["Stretch at your desk","A few minutes is enough to loosen your back, neck and shoulders."]},{"g":0,"src":"OMS","fr":["Rester assis 8 h d’affilée","Même avec du sport le soir, il faut casser les longues périodes assises."],"en":["Sitting 8 hours straight","Even with an evening workout, long sitting spells need breaking up."]},{"g":0,"src":"AASM","fr":["Lire ses mails au lit","La lumière des écrans au lit retarde l’endormissement. Les mails attendront."],"en":["Checking email in bed","Screen light in bed delays sleep. The emails can wait."]},{"g":0,"src":"AASM / CDC","fr":["Dormir 5 h, ça suffit","Pour un adulte, c’est 7 h minimum. 5 h, c’est un emprunt sur ta forme."],"en":["5 hours of sleep is enough","Adults need 7 hours minimum. 5 hours is borrowing from tomorrow."]},{"g":0,"src":"EFSA","fr":["Un café à 17 h","La caféine agit encore des heures après. Ton sommeil risque de trinquer."],"en":["A coffee at 5 pm","Caffeine keeps working for hours. Your sleep may pay for it."]},{"g":0,"src":"OSHA","fr":["Le nez collé à l’écran","Garde l’écran à environ un bras de distance. Tes yeux te remercieront."],"en":["Nose glued to the screen","Keep the screen about an arm’s length away. Your eyes will thank you."]},{"g":0,"src":"OMS","fr":["Le wifi rend malade","Aucun effet sur la santé démontré aux niveaux d’exposition courants, selon l’OMS."],"en":["Wi-Fi makes you ill","No proven health effect at everyday exposure levels, says the WHO."]},{"g":0,"src":"EU-OSHA","fr":["Le dos rond toute la journée","Le dos rond prolongé fatigue les muscles du dos et de la nuque."],"en":["Slouching all day","Slouching for hours tires out your back and neck muscles."]},{"g":0,"src":"CDC","fr":["Venir travailler malade","Tu risques de contaminer l’équipe et de guérir moins vite. Repos."],"en":["Working while sick","You could infect the team and take longer to recover. Rest up."]},{"g":0,"src":"Current Biology (2019)","fr":["Tout rattraper le week-end","Les grasses matinées ne rattrapent pas vraiment une semaine de dette de sommeil."],"en":["Catching up on sleep at weekends","Weekend lie-ins don’t really make up for a week of sleep debt."]},{"g":0,"src":"EU-OSHA","fr":["Soulever une charge dos rond","Plie les jambes, garde le dos droit et la charge près du corps."],"en":["Lifting with a rounded back","Bend your knees, keep your back straight and the load close."]},{"g":0,"src":"AAO (American Academy of Ophthalmology)","fr":["Lunettes anti-lumière bleue","Pas recommandées pour soulager les yeux, selon les ophtalmologistes américains."],"en":["Blue-light glasses","Not recommended for eye strain, say US ophthalmologists."]},{"g":0,"src":"EU-OSHA","fr":["Ignorer une douleur","Une gêne qui dure peut annoncer un trouble musculosquelettique. On en parle tôt."],"en":["Ignoring a nagging pain","Discomfort that lasts can signal a musculoskeletal disorder. Speak up early."]},{"g":0,"src":"OMS","fr":["10 000 pas ou rien","Chaque pas compte. Les bienfaits commencent bien avant 10 000."],"en":["10,000 steps or nothing","Every step counts. The benefits start well before 10,000."]}]}</script>
+<script type="application/json" id="i18n">{"fr":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Des bulles montent. Attrape les bonnes, laisse filer les pièges. Vite.","r1":"pour attraper un max de bonnes bulles.","r2b":"par bonne bulle attrapée.","rPen":"si tu touches un piège. Ça coûte du temps, pas des points.","m1":"Quelques bulles t’ont eu. Regarde lesquelles.","trap":"C’était un piège","gone":"Bon réflexe qui t’a échappé","goodLab":"Bon réflexe","goal":"Attrape les bonnes bulles !","r3":"seule partie compte. Les explications arrivent à la fin.","m2":"Solide ! Encore deux ou trois pièges et c’est le sans-faute.","m3":"Expert·e certifié·e. Ton équipe peut te remercier.","miss":"Ce qui t’a piégé","hit":"Ce que tu as réussi"},"en":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Bubbles float up. Catch the good ones, let the traps go. Fast.","r1":"to catch as many good bubbles as you can.","r2b":"per good bubble caught.","rPen":"if you tap a trap. It costs time, not points.","m1":"A few bubbles got you. Check which ones.","trap":"It was a trap","gone":"A good one that got away","goodLab":"Good move","goal":"Catch the good bubbles!","r3":"game counts. Explanations come at the end.","m2":"Solid! Two or three more traps and it’s a perfect run.","m3":"Certified expert. Your team owes you one.","miss":"What tricked you","hit":"What you got right"},"es":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Suben burbujas. Atrapa las buenas, deja pasar las trampas. Rápido.","r1":"para atrapar el máximo de burbujas buenas.","r2b":"por burbuja buena atrapada.","rPen":"si tocas una trampa. Cuesta tiempo, no puntos.","m1":"Algunas burbujas te engañaron. Mira cuáles.","trap":"Era una trampa","gone":"Una buena que se te escapó","goodLab":"Buen reflejo","goal":"¡Atrapa las burbujas buenas!","r3":"sola partida cuenta. Las explicaciones llegan al final.","m2":"¡Muy bien! Dos o tres trampas más y es un pleno.","m3":"Experto certificado. Tu equipo te lo agradece.","miss":"Lo que te pilló","hit":"Lo que acertaste"},"it":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Salgono bolle. Prendi quelle giuste, lascia andare le trappole. Veloce.","r1":"per prendere più bolle giuste possibile.","r2b":"per ogni bolla giusta presa.","rPen":"se tocchi una trappola. Costa tempo, non punti.","m1":"Qualche bolla ti ha fregato. Guarda quali.","trap":"Era una trappola","gone":"Una giusta che ti è sfuggita","goodLab":"Buona abitudine","goal":"Prendi le bolle giuste!","r3":"sola partita conta. Le spiegazioni arrivano alla fine.","m2":"Ottimo! Ancora due o tre trappole ed è un percorso netto.","m3":"Esperto certificato. La tua squadra ti ringrazia.","miss":"Cosa ti ha fregato","hit":"Cosa hai indovinato"},"de":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Blasen steigen auf. Fang die richtigen, lass die Fallen ziehen. Schnell.","r1":"um so viele richtige Blasen wie möglich zu fangen.","r2b":"pro gefangener richtiger Blase.","rPen":"wenn du eine Falle antippst. Kostet Zeit, keine Punkte.","m1":"Ein paar Blasen haben dich erwischt. Schau, welche.","trap":"Das war eine Falle","gone":"Eine richtige, die dir entwischt ist","goodLab":"Gute Gewohnheit","goal":"Fang die richtigen Blasen!","r3":"Runde zählt. Die Erklärungen gibt’s am Ende.","m2":"Stark! Noch zwei, drei Fallen und es ist fehlerfrei.","m3":"Zertifizierte Expertise. Dein Team kann dir danken.","miss":"Was dich reingelegt hat","hit":"Was du richtig hattest"},"nl":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Er stijgen bellen op. Vang de goede, laat de valkuilen gaan. Snel.","r1":"om zoveel mogelijk goede bellen te vangen.","r2b":"per gevangen goede bel.","rPen":"als je een valkuil aantikt. Kost tijd, geen punten.","m1":"Een paar bellen hadden je te pakken. Kijk welke.","trap":"Dat was een valkuil","gone":"Een goede die ontsnapte","goodLab":"Goede gewoonte","goal":"Vang de goede bellen!","r3":"spel telt. De uitleg krijg je aan het eind.","m2":"Sterk! Nog twee of drie valkuilen en je hebt een foutloze ronde.","m3":"Gecertificeerde expert. Je team mag je dankbaar zijn.","miss":"Waar je in trapte","hit":"Wat je goed had"},"pt":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Sobem bolhas. Apanha as boas, deixa passar as armadilhas. Depressa.","r1":"para apanhar o máximo de bolhas boas.","r2b":"por cada bolha boa apanhada.","rPen":"se tocares numa armadilha. Custa tempo, não pontos.","m1":"Algumas bolhas apanharam-te. Vê quais.","trap":"Era uma armadilha","gone":"Uma boa que te escapou","goodLab":"Bom hábito","goal":"Apanha as bolhas boas!","r3":"partida conta. As explicações chegam no fim.","m2":"Muito bem! Mais duas ou três armadilhas e é um pleno.","m3":"Especialista certificado. A tua equipa agradece.","miss":"O que te apanhou","hit":"O que acertaste"},"pt-br":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Bolhas sobem. Pegue as boas, deixe as armadilhas passarem. Rápido.","r1":"para pegar o máximo de bolhas boas.","r2b":"por bolha boa pega.","rPen":"se tocar numa armadilha. Custa tempo, não pontos.","m1":"Algumas bolhas te pegaram. Veja quais.","trap":"Era uma armadilha","gone":"Uma boa que escapou","goodLab":"Bom hábito","goal":"Pegue as bolhas boas!","r3":"partida vale. As explicações aparecem no final.","m2":"Mandou bem! Mais duas ou três pegadinhas e é gabarito.","m3":"Especialista certificado. Sua equipe agradece.","miss":"O que te pegou","hit":"O que você acertou"},"ru":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Поднимаются пузыри. Лови правильные, пропускай ловушки. Быстро.","r1":"чтобы поймать как можно больше правильных пузырей.","r2b":"за каждый правильный пузырь.","rPen":"если нажмёшь на ловушку. Это стоит времени, а не очков.","m1":"Несколько пузырей тебя провели. Посмотри какие.","trap":"Это была ловушка","gone":"Правильный, но упущенный","goodLab":"Полезная привычка","goal":"Лови правильные пузыри!","r3":"игра засчитывается. Объяснения в конце.","m2":"Отлично! Ещё пара ловушек, и будет без ошибок.","m3":"Сертифицированный эксперт. Команда тебе благодарна.","miss":"На чём ты попался","hit":"Что ты угадал"},"pl":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Bąbelki lecą w górę. Łap dobre, przepuszczaj pułapki. Szybko.","r1":"żeby złapać jak najwięcej dobrych bąbelków.","r2b":"za każdy złapany dobry bąbelek.","rPen":"jeśli dotkniesz pułapki. Kosztuje czas, nie punkty.","m1":"Kilka bąbelków cię zmyliło. Zobacz które.","trap":"To była pułapka","gone":"Dobry, który ci uciekł","goodLab":"Dobry nawyk","goal":"Łap dobre bąbelki!","r3":"gra się liczy. Wyjaśnienia na końcu.","m2":"Świetnie! Jeszcze dwie, trzy pułapki i będzie bez błędu.","m3":"Certyfikowany ekspert. Twoja drużyna ci dziękuje.","miss":"Co cię zmyliło","hit":"Twoje trafienia"},"ro":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Urcă bule. Prinde-le pe cele bune, lasă capcanele să treacă. Repede.","r1":"ca să prinzi cât mai multe bule bune.","r2b":"pentru fiecare bulă bună prinsă.","rPen":"dacă atingi o capcană. Costă timp, nu puncte.","m1":"Câteva bule te-au păcălit. Vezi care.","trap":"Era o capcană","gone":"Una bună care ți-a scăpat","goodLab":"Obicei bun","goal":"Prinde bulele bune!","r3":"joc contează. Explicațiile vin la final.","m2":"Bravo! Încă două-trei capcane și e fără greșeală.","m3":"Expert certificat. Echipa ta îți mulțumește.","miss":"Ce te-a păcălit","hit":"Ce ai nimerit"},"cs":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Stoupají bubliny. Chytej ty správné, pasti nech plout. Rychle.","r1":"na chycení co nejvíce správných bublin.","r2b":"za každou chycenou správnou bublinu.","rPen":"když klepneš na past. Stojí to čas, ne body.","m1":"Pár bublin tě nachytalo. Podívej se které.","trap":"Byla to past","gone":"Správná, která ti utekla","goodLab":"Dobrý zvyk","goal":"Chytej správné bubliny!","r3":"hra se počítá. Vysvětlení přijdou na konci.","m2":"Super! Ještě dvě tři pasti a je to bez chyby.","m3":"Certifikovaný expert. Tvůj tým ti děkuje.","miss":"Co tě nachytalo","hit":"Co ti vyšlo"},"sk":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Stúpajú bubliny. Chytaj tie správne, pasce nechaj tak. Rýchlo.","r1":"na chytenie čo najviac správnych bublín.","r2b":"za každú chytenú správnu bublinu.","rPen":"keď ťukneš na pascu. Stojí to čas, nie body.","m1":"Pár bublín ťa nachytalo. Pozri sa ktoré.","trap":"Bola to pasca","gone":"Správna, ktorá ti ušla","goodLab":"Dobrý zvyk","goal":"Chytaj správne bubliny!","r3":"hra sa počíta. Vysvetlenia prídu na konci.","m2":"Super! Ešte dve-tri pasce a je to bez chyby.","m3":"Certifikovaný expert. Tvoj tím ti ďakuje.","miss":"Čo ťa nachytalo","hit":"Čo ti vyšlo"},"hu":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Buborékok szállnak fel. Kapd el a jókat, a csapdákat engedd el. Gyorsan.","r1":"hogy minél több jó buborékot elkapj.","r2b":"minden elkapott jó buborékért.","rPen":"ha csapdára koppintasz. Időbe kerül, nem pontba.","m1":"Néhány buborék becsapott. Nézd meg, melyek.","trap":"Csapda volt","gone":"Egy jó, ami elszállt","goodLab":"Jó szokás","goal":"Kapd el a jó buborékokat!","r3":"játék számít. A magyarázatok a végén jönnek.","m2":"Szép! Még két-három csapda, és hibátlan.","m3":"Hivatalos szakértő. A csapatod hálás neked.","miss":"Ami becsapott","hit":"Amit eltaláltál"},"tr":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Baloncuklar yükseliyor. İyileri yakala, tuzakları bırak. Hızlı.","r1":"olabildiğince çok iyi baloncuk yakalamak için.","r2b":"yakalanan her iyi baloncuk için.","rPen":"bir tuzağa dokunursan. Puan değil, zaman kaybettirir.","m1":"Birkaç baloncuk seni yanılttı. Hangileri olduğuna bak.","trap":"Bu bir tuzaktı","gone":"Kaçırdığın iyi bir baloncuk","goodLab":"İyi alışkanlık","goal":"İyi baloncukları yakala!","r3":"oyun sayılır. Açıklamalar sonda.","m2":"Harika! İki üç tuzak daha ve hatasız.","m3":"Sertifikalı uzman. Takımın sana teşekkür ediyor.","miss":"Seni yanıltanlar","hit":"Bildiklerin"},"th":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"ฟองลอยขึ้นมา จับฟองที่ดี ปล่อยกับดักไป เร็วเข้า","r1":"เพื่อจับฟองดีให้ได้มากที่สุด","r2b":"ต่อฟองดีหนึ่งลูกที่จับได้","rPen":"ถ้าแตะกับดัก เสียเวลา ไม่เสียคะแนน","m1":"มีฟองบางลูกหลอกคุณได้ ลองดูว่าลูกไหน","trap":"อันนี้คือกับดัก","gone":"ฟองดีที่หลุดไป","goodLab":"นิสัยที่ดี","goal":"จับฟองที่ดี!","r3":"รอบเท่านั้นที่นับ คำอธิบายอยู่ตอนท้าย","m2":"เยี่ยม! อีกสองสามกับดักก็ไร้ที่ติแล้ว","m3":"ผู้เชี่ยวชาญตัวจริง ทีมของคุณต้องขอบคุณ","miss":"ข้อที่พลาด","hit":"ข้อที่ตอบถูก"},"zh-hans":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"泡泡往上飘。抓住好的，放过陷阱。要快。","r1":"尽可能多地抓住好泡泡。","r2b":"每抓住一个好泡泡。","rPen":"点到陷阱时。扣时间，不扣分。","m1":"有几个泡泡骗到了你。看看是哪几个。","trap":"这是个陷阱","gone":"溜走的好泡泡","goodLab":"好习惯","goal":"抓住好泡泡！","r3":"局计分，解释在最后揭晓。","m2":"很棒！再避开两三个陷阱就是满分。","m3":"认证专家。你的团队要感谢你。","miss":"你被难住的","hit":"你答对的"},"zh-hant":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"泡泡往上飄。抓住好的，放過陷阱。要快。","r1":"盡可能多地抓住好泡泡。","r2b":"每抓住一個好泡泡。","rPen":"點到陷阱時。扣時間，不扣分。","m1":"有幾個泡泡騙到了你。看看是哪幾個。","trap":"這是個陷阱","gone":"溜走的好泡泡","goodLab":"好習慣","goal":"抓住好泡泡！","r3":"局計分，解說在最後揭曉。","m2":"很棒！再避開兩三個陷阱就是滿分。","m3":"認證專家。你的團隊要謝謝你。","miss":"你被難住的","hit":"你答對的"},"ms":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Gelembung naik. Tangkap yang baik, biarkan perangkap berlalu. Cepat.","r1":"untuk menangkap seberapa banyak gelembung yang baik.","r2b":"bagi setiap gelembung baik yang ditangkap.","rPen":"jika kamu ketik perangkap. Rugi masa, bukan mata.","m1":"Beberapa gelembung memerangkap kamu. Lihat yang mana.","trap":"Itu perangkap","gone":"Yang baik tetapi terlepas","goodLab":"Tabiat baik","goal":"Tangkap gelembung yang baik!","r3":"permainan sahaja dikira. Penjelasan diberi di akhir.","m2":"Hebat! Dua tiga perangkap lagi dan tanpa silap.","m3":"Pakar bertauliah. Pasukan kamu berterima kasih.","miss":"Yang memerangkap kamu","hit":"Yang kamu betul"},"ar":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"تصعد الفقاعات. التقط الجيدة واترك الفخاخ تمر. بسرعة.","r1":"لالتقاط أكبر عدد من الفقاعات الجيدة.","r2b":"لكل فقاعة جيدة تلتقطها.","rPen":"إذا لمست فخًا. تخسر وقتًا لا نقاطًا.","m1":"خدعتك بعض الفقاعات. انظر أيّها.","trap":"كان فخًا","gone":"فقاعة جيدة أفلتت منك","goodLab":"عادة جيدة","goal":"التقط الفقاعات الجيدة!","r3":"جولة تُحتسب. الشروحات في النهاية.","m2":"رائع! تجنّب فخين أو ثلاثة أخرى وتكون النتيجة كاملة.","m3":"خبير معتمد. فريقك ممتن لك.","miss":"ما أوقعك في الفخ","hit":"ما أصبت فيه"},"ko":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"거품이 올라와요. 좋은 건 잡고 함정은 보내세요. 빠르게.","r1":"좋은 거품을 최대한 많이 잡으세요.","r2b":"좋은 거품 하나를 잡을 때마다.","rPen":"함정을 누르면 점수가 아니라 시간이 줄어요.","m1":"몇몇 거품에 속았네요. 어떤 건지 확인해 보세요.","trap":"함정이었어요","gone":"놓친 좋은 거품","goodLab":"좋은 습관","goal":"좋은 거품을 잡으세요!","r3":"판만 점수로 인정돼요. 해설은 마지막에 나와요.","m2":"멋져요! 함정 두세 개만 더 피하면 만점이에요.","m3":"공인 전문가! 팀이 고마워할 거예요.","miss":"헷갈렸던 문제","hit":"맞힌 문제"},"vi":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"Bong bóng bay lên. Bắt cái tốt, để bẫy bay qua. Nhanh lên.","r1":"để bắt càng nhiều bong bóng tốt càng hay.","r2b":"cho mỗi bong bóng tốt bắt được.","rPen":"nếu chạm vào bẫy. Mất thời gian, không mất điểm.","m1":"Vài bong bóng đã lừa bạn. Xem đó là cái nào.","trap":"Đó là một cái bẫy","gone":"Một cái tốt đã bay mất","goodLab":"Thói quen tốt","goal":"Bắt bong bóng tốt!","r3":"lượt được tính. Lời giải thích ở cuối.","m2":"Tuyệt! Thêm hai ba cái bẫy nữa là không sai câu nào.","m3":"Chuyên gia chính hiệu. Đội của bạn cảm ơn bạn.","miss":"Câu làm bạn mắc bẫy","hit":"Câu bạn trả lời đúng"},"ja":{"game":"Bubble Rush","title":"Bubble <span>Rush<\/span>","intro":"泡が浮かんでくる。いい泡はキャッチ、ワナは見送ろう。素早く。","r1":"いい泡をできるだけ多くキャッチしよう。","r2b":"いい泡1つキャッチごとに。","rPen":"ワナに触れたら。減るのはポイントじゃなく時間。","m1":"いくつかの泡にだまされたね。どれか確認しよう。","trap":"ワナだった","gone":"逃したいい泡","goodLab":"いい習慣","goal":"いい泡をキャッチ！","r3":"回目だけがカウントされます。解説は最後に。","m2":"お見事！あと2、3個のワナを避ければパーフェクト。","m3":"認定エキスパート。チームが感謝しています。","miss":"引っかかった問題","hit":"正解した問題"}}</script>
+<script src="../../assets/sqd-i18n.js"></script>
+<script src="../../assets/sqd-core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CFG=JSON.parse($('cfg').textContent);
+const DUR=Math.max(30,Math.min(300,Number(CFG.duration)||60)),PPG=Number(CFG.pointsPerGood)||10;
+const PEN=Math.max(0,Number(CFG.penalty??3));
+const MAX=6; /* bulles à l'écran au maximum */
+let G=null,queue=[],bubs=[],out=new Map(),loop=0,lastSpawn=0,lastX=-999,hiddenAt=0;
+
+/* rythme : plus le chrono avance, plus les bulles arrivent vite */
+const prog=()=>1-G.timer.left/G.timer.length;
+const every=()=>900-320*prog();
+const rise=()=>5400-1700*prog();
+
+function pick(){
+  const onScreen=new Set(bubs.map(b=>b.ix));
+  for(let k=0;k<3;k++){
+    if(!queue.length)queue=G.shuffle(G.C.items.map((it,ix)=>({it,ix})));
+    const n=queue.findIndex(q=>!onScreen.has(q.ix));
+    if(n>=0)return queue.splice(n,1)[0];
+    queue=[];
+  }
+  return null;
+}
+function spawn(now){
+  const q=pick();if(!q)return;
+  const pond=$('pond'),W=pond.clientWidth,H=pond.clientHeight;
+  const el=document.createElement('button');
+  el.type='button';el.className='bub';el.dir='auto';el.textContent=G.txt(q.it,0);
+  pond.append(el);
+  const w=el.offsetWidth,h=el.offsetHeight;
+  let x=0;for(let k=0;k<6;k++){x=6+Math.random()*Math.max(1,W-w-12);if(Math.abs(x-lastX)>w*.6)break}
+  lastX=x;
+  const b={el,it:q.it,ix:q.ix,x,w,h,H,t0:now,dur:rise(),ph:Math.random()*6.28,done:false};
+  el.style.transform='translate('+x+'px,'+H+'px)';
+  el.addEventListener('pointerdown',e=>{e.preventDefault();tap(b)});
+  bubs.push(b);
+}
+function rec(ix,it,k){const o=out.get(ix)||{it,caught:0,trap:0,gone:0};o[k]++;out.set(ix,o)}
+function tap(b){
+  if(b.done||G.ended)return;
+  b.done=true;
+  if(b.it.g){G.hit(b.ix+1);rec(b.ix,b.it,'caught');b.el.classList.add('ok')}
+  else{
+    G.miss(b.ix+1);rec(b.ix,b.it,'trap');b.el.classList.add('ko');
+    const p=$('pond');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');
+    if(PEN){minus();G.timer.penalty(PEN*1000)}
+  }
+  b.el.classList.add('out');
+  setTimeout(()=>{b.el.remove();bubs=bubs.filter(x=>x!==b)},230);
+}
+function minus(){
+  const r=$('time').getBoundingClientRect(),s=document.createElement('span');
+  s.className='minus';s.dir='ltr';s.textContent='-'+PEN+' s';s.style.left=(r.left+window.scrollX)+'px';s.style.top=(r.top+window.scrollY+34)+'px';
+  document.body.append(s);setTimeout(()=>s.remove(),620);
+}
+function frame(now){
+  if(G.ended)return;
+  if(now-lastSpawn>every()&&bubs.filter(b=>!b.done).length<MAX){spawn(now);lastSpawn=now}
+  for(const b of bubs){
+    if(b.done)continue;
+    const p=(now-b.t0)/b.dur;
+    if(p>=1){
+      b.done=true;b.el.remove();
+      if(b.it.g){G.miss(b.ix+1);rec(b.ix,b.it,'gone')}
+      continue;
+    }
+    const y=b.H-p*(b.H+b.h),sway=Math.sin(now/650+b.ph)*7;
+    b.el.style.transform='translate('+(b.x+sway)+'px,'+y+'px)';
+  }
+  bubs=bubs.filter(b=>!b.done||b.el.isConnected);
+  loop=requestAnimationFrame(frame);
+}
+/* téléphone verrouillé ou onglet changé : tout se met en pause, rien n'est compté */
+document.addEventListener('visibilitychange',()=>{
+  if(!G||G.ended||$('s-play').hidden)return;
+  if(document.hidden){hiddenAt=performance.now();G.timer.pause()}
+  else if(hiddenAt){const d=performance.now()-hiddenAt;for(const b of bubs)b.t0+=d;lastSpawn+=d;hiddenAt=0;G.timer.resume()}
+});
+
+function end(why){
+  cancelAnimationFrame(loop);
+  for(const b of bubs)b.el.remove();bubs=[];
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const line=(o,label,win)=>({q:G.txt(o.it,0),sub:'<b dir="auto" style="display:block">'+esc(label)+'</b><span dir="auto" style="display:block">'+esc(G.txt(o.it,1))+'</span>',subHtml:true,win});
+  const all=[...out.values()];
+  const traps=all.filter(o=>o.trap).map(o=>line(o,G.t('trap'),false));
+  const gone=all.filter(o=>!o.trap&&o.gone&&!o.caught).map(o=>line(o,G.t('gone'),false));
+  const caught=all.filter(o=>o.caught).map(o=>line(o,G.t('goodLab'),true));
+  G.finish(why,[{cls:'ko',title:G.t('miss'),items:traps.concat(gone)},{cls:'ok',title:G.t('hit'),items:caught}]);
+}
+
+SQD.boot({
+  slug:'bubble-rush',
+  rules:[{b:()=>DUR+' s',k:'r1'},{b:()=>'+'+PPG,k:'r2b'},...(PEN?[{b:()=>'-'+PEN+' s',k:'rPen'}]:[]),{b:'1',k:'r3'}],
+  start(g){
+    G=g;
+    $('goal').textContent=G.pick(G.C.goal)||G.t('goal');
+    $('pond').replaceChildren();bubs=[];out=new Map();queue=[];lastX=-999;hiddenAt=0;
+    G.count('','');$('count').textContent='';
+    G.timer.start(()=>end('time'));
+    lastSpawn=performance.now()-every()+250;
+    cancelAnimationFrame(loop);loop=requestAnimationFrame(frame);
+  }
+});
+}
+</script>
+</body>
+</html>
