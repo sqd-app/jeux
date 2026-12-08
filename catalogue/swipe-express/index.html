@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Swipe Express</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%2365A3D5' stroke='%23000' stroke-width='4'/%3E%3Crect x='21' y='10' width='22' height='30' rx='4' fill='%23E9FF60' stroke='%23000' stroke-width='4' transform='rotate(-12 32 25)'/%3E%3Cpath d='M9 51h15M9 51l5-5M9 51l5 5M55 51H40M55 51l-5-5M55 51l-5 5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/sqd-core.css">
+<style>
+/* Swipe Express : une pile de cartes, on balaie à gauche ou à droite */
+.stage{position:relative;height:clamp(230px,40vh,300px);margin:4px 0 22px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage .card{position:absolute;inset:0;margin:0}
+.stage .next{transform:translate(8px,8px) rotate(2deg);opacity:.55;box-shadow:none;border:2px solid #000}
+.swipe{cursor:grab;will-change:transform;z-index:2}
+.swipe.drag{cursor:grabbing}
+.swipe.fly{transition:transform .2s ease-in,opacity .2s ease-in}
+.swipe.back{transition:transform .18s ease-out}
+.tag{position:absolute;top:14px;font:900 15px/1 Epilogue,system-ui,sans-serif;text-transform:uppercase;background:#000;color:#fff;padding:6px 9px;opacity:0;pointer-events:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag.l{left:14px}.tag.r{right:14px}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.side{background:#fff;border:2px solid #000;box-shadow:4px 4px 0 #000;min-height:72px;font-size:19px;line-height:1.1;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:8px;text-transform:none}
+.side .lab{overflow-wrap:anywhere}
+.side .ar{font-size:24px;flex:none}
+.side.on{background:var(--c1);color:var(--t1)}
+.hint{text-align:center;font-size:13px;color:var(--soft);margin:12px 0 0}
+body.fun .side.on{background:#000;color:#fff}
+@media(prefers-reduced-motion:reduce){.swipe.fly,.swipe.back{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="10" fill="#65A3D5" stroke="#000" stroke-width="4"/><rect x="21" y="10" width="22" height="30" rx="4" fill="#E9FF60" stroke="#000" stroke-width="4" transform="rotate(-12 32 25)"/><path d="M9 51h15M9 51l5-5M9 51l5 5M55 51H40M55 51l-5-5M55 51l-5 5" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="name" data-t="game"></span>
+  </div>
+
+  <section id="s-play" hidden>
+    <div class="stage" id="stage">
+      <div class="card next" id="cardNext" aria-hidden="true"></div>
+      <article class="card swipe" id="card" aria-live="polite">
+        <span class="tag r" id="tagL"></span><span class="tag l" id="tagR"></span>
+        <p class="q" id="q" dir="auto"></p>
+      </article>
+    </div>
+    <div class="sides" dir="ltr">
+      <button class="btn side" id="lBtn" type="button"><span class="ar" aria-hidden="true">←</span><span class="lab" id="lLab" dir="auto"></span></button>
+      <button class="btn side" id="rBtn" type="button"><span class="lab" id="rLab" dir="auto"></span><span class="ar" aria-hidden="true">→</span></button>
+    </div>
+    <p class="hint" data-t="hint"></p>
+  </section>
+</div>
+
+<script type="application/json" id="cfg">{"client":"Exemple SquadEasy","op":"DEMO-SWIPE","colors":{"primary":"#E9FF60","secondary":"#E1C19E"},"duration":60,"perGame":0,"pointsPerGood":10,"opens":"","closes":"","endpoint":"","theme":{"fr":"Cybersécurité : bon réflexe ou porte ouverte aux pirates ? Trie chaque situation.","en":"Cybersecurity: smart move or open door for hackers? Sort each situation."},"categories":{"L":{"fr":"Sûr","en":"Safe"},"R":{"fr":"Risqué","en":"Risky"}},"items":[{"s":"L","src":"CISA (More than a password)","fr":["Activer la double authentification sur ta messagerie.","Même avec ton mot de passe, un pirate reste coincé à la porte."],"en":["Turning on two-factor authentication for your email.","Even with your password, a hacker stays stuck at the door."]},{"s":"R","src":"NCSC (Royaume-Uni)","fr":["Utiliser le même mot de passe partout.","Une seule fuite et toutes tes portes s’ouvrent d’un coup."],"en":["Using the same password everywhere.","One leak and every door opens at once."]},{"s":"R","src":"FTC (États-Unis)","fr":["Cliquer sur le lien d’un SMS « ton colis est en attente ».","Grand classique de l’hameçonnage. Passe plutôt par le site officiel du transporteur."],"en":["Tapping the link in a “your parcel is waiting” text.","A phishing classic. Go to the carrier’s official site instead."]},{"s":"L","src":"NCSC (Royaume-Uni)","fr":["Installer les mises à jour dès qu’elles sont proposées.","Elles bouchent des failles que les pirates connaissent déjà."],"en":["Installing updates as soon as they’re offered.","They patch holes hackers already know about."]},{"s":"R","src":"CISA","fr":["Brancher une clé USB trouvée sur le parking.","Le cadeau parfait… pour un pirate."],"en":["Plugging in a USB stick found in the car park.","The perfect gift… for a hacker."]},{"s":"L","src":"NCSC (Royaume-Uni)","fr":["Utiliser un gestionnaire de mots de passe.","Un seul mot de passe à retenir, des centaines de mots de passe solides."],"en":["Using a password manager.","One password to remember, hundreds of strong ones."]},{"s":"L","src":"NCSC (Royaume-Uni, Three random words)","fr":["Choisir une phrase de passe de trois mots pris au hasard.","Longue, donc solide. Et plus facile à retenir que « P@ssw0rd! »."],"en":["Picking a passphrase made of three random words.","Long means strong. And easier to remember than “P@ssw0rd!”."]},{"s":"R","src":"FBI IC3 (Business Email Compromise)","fr":["Faire le virement urgent et confidentiel demandé par mail par « le PDG ».","L’arnaque au président adore l’urgence et le secret. Vérifie par un autre canal."],"en":["Making the urgent, confidential transfer “the CEO” asked for by email.","CEO fraud loves urgency and secrecy. Check through another channel."]},{"s":"L","src":"ENISA (hygiène cyber)","fr":["Verrouiller ton écran dès que tu quittes ton poste.","Deux touches, zéro curieux."],"en":["Locking your screen whenever you leave your desk.","Two keys, zero snoopers."]},{"s":"R","src":"FTC (États-Unis)","fr":["Donner le code reçu par SMS à un « conseiller » qui t’appelle.","Un vrai conseiller ne te le demandera jamais. Raccroche."],"en":["Giving the code you got by text to an “advisor” who calls you.","A real advisor will never ask for it. Hang up."]},{"s":"L","src":"CISA","fr":["Vérifier l’adresse de l’expéditeur avant d’ouvrir une pièce jointe.","« paie@entreprise-secure.co » n’est peut-être pas ton service paie."],"en":["Checking the sender’s address before opening an attachment.","“payroll@company-secure.co” may not be your payroll team."]},{"s":"R","src":"FTC (États-Unis)","fr":["Payer un parking en scannant un QR code collé sur l’horodateur.","Un autocollant se remplace en deux secondes. Passe par l’appli ou le site officiel."],"en":["Paying for parking by scanning a QR code stuck on the meter.","A sticker takes two seconds to swap. Use the official app or site."]},{"s":"L","src":"NCSC (Royaume-Uni)","fr":["Signaler un mail suspect à ton équipe informatique.","Tu protèges aussi tous les collègues qui l’ont reçu."],"en":["Reporting a suspicious email to your IT team.","You also protect every colleague who got it."]},{"s":"R","src":"NCSC (Royaume-Uni)","fr":["Coller ton mot de passe sur un post-it, sur l’écran.","C’est le coffre-fort avec la clé scotchée dessus."],"en":["Sticking your password on a sticky note on your screen.","That’s a safe with the key taped to it."]},{"s":"L","src":"CISA (#StopRansomware)","fr":["Sauvegarder régulièrement tes fichiers importants.","Le meilleur antidote contre les rançongiciels."],"en":["Backing up your important files regularly.","The best antidote to ransomware."]},{"s":"R","src":"NCSC (Royaume-Uni)","fr":["Installer une appli téléchargée en dehors des stores officiels.","Hors des stores, personne n’a vérifié ce qu’elle fait vraiment."],"en":["Installing an app from outside the official app stores.","Outside the stores, nobody has checked what it really does."]},{"s":"R","src":"CISA","fr":["Ouvrir « Facture_impayée.zip » envoyée par un inconnu.","Une facture inattendue, d’un inconnu, en .zip ? Trois alertes d’un coup."],"en":["Opening “Unpaid_invoice.zip” sent by a stranger.","An unexpected invoice, from a stranger, as a .zip? Three red flags at once."]},{"s":"R","src":"CISA","fr":["Désactiver l’antivirus parce qu’il ralentit l’ordi.","Ton ordi ira peut-être plus vite. Les pirates aussi."],"en":["Turning off the antivirus because it slows the computer down.","Your computer might go faster. So might the hackers."]},{"s":"L","src":"FTC (États-Unis)","fr":["Rappeler toi-même le numéro officiel après un appel louche.","Tu choisis qui tu appelles : l’escroc perd la main."],"en":["Calling the official number back yourself after a dodgy call.","You choose who you call: the scammer loses control."]},{"s":"R","src":"FTC (États-Unis)","fr":["Accepter toutes les autorisations d’une appli lampe-torche.","Une lampe n’a besoin ni de tes contacts ni de ta position."],"en":["Accepting every permission a flashlight app asks for.","A flashlight needs neither your contacts nor your location."]},{"s":"L","src":"NCSC (Royaume-Uni)","fr":["Activer le verrouillage automatique de ton téléphone.","Un téléphone perdu ne doit pas être un téléphone ouvert."],"en":["Turning on your phone’s auto-lock.","A lost phone shouldn’t be an open phone."]},{"s":"R","src":"NCSC (Royaume-Uni, télétravail)","fr":["Prêter ton ordinateur pro à ton ado pour jouer.","Mods, téléchargements, sites douteux : ton ordi pro n’a rien demandé."],"en":["Lending your work laptop to your teenager for gaming.","Mods, downloads, dodgy sites: your work laptop didn’t sign up for this."]},{"s":"L","src":"CISA","fr":["Survoler un lien pour voir où il mène avant de cliquer.","L’adresse qui s’affiche dit souvent la vérité que le texte cache."],"en":["Hovering over a link to see where it goes before clicking.","The address that pops up often tells the truth the text hides."]},{"s":"R","src":"NCSC (Royaume-Uni)","fr":["Laisser ton ordi pro sans surveillance dans le train.","Un ordi volé reste l’une des fuites de données les plus simples."],"en":["Leaving your work laptop unattended on the train.","A stolen laptop is still one of the easiest data leaks."]}]}</script>
+<script type="application/json" id="i18n">{"fr":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Une carte arrive, tu la balances du bon côté. Le plus vite possible.","r1":"pour trier un max de cartes. Elles s’enchaînent, sans pause.","hint":"Glisse la carte à gauche ou à droite, ou touche un bouton.","m1":"Quelques cartes t’ont échappé. Regarde lesquelles.","miss":"Mal triées","hit":"Bien triées","answer":"C’était : {c}","r3":"seule partie compte. Les explications arrivent à la fin.","allSeen":"Tu as tout trié !","m2":"Solide ! Encore deux ou trois pièges et c’est le sans-faute.","m3":"Expert·e certifié·e. Ton équipe peut te remercier."},"en":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"A card comes in, you swipe it to the right side. As fast as you can.","r1":"to sort as many cards as you can. They keep coming, no breaks.","hint":"Swipe the card left or right, or tap a button.","m1":"A few cards got past you. Check which ones.","miss":"Sorted wrong","hit":"Sorted right","answer":"It was: {c}","r3":"game counts. Explanations come at the end.","allSeen":"You sorted them all!","m2":"Solid! Two or three more traps and it’s a perfect run.","m3":"Certified expert. Your team owes you one."},"es":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Llega una carta y la deslizas al lado correcto. Lo más rápido posible.","r1":"para clasificar el máximo de cartas. No paran de llegar.","hint":"Desliza la carta a la izquierda o a la derecha, o toca un botón.","m1":"Algunas cartas se te escaparon. Mira cuáles.","miss":"Mal clasificadas","hit":"Bien clasificadas","answer":"Era: {c}","r3":"sola partida cuenta. Las explicaciones llegan al final.","allSeen":"¡Las has clasificado todas!","m2":"¡Muy bien! Dos o tres trampas más y es un pleno.","m3":"Experto certificado. Tu equipo te lo agradece."},"it":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Arriva una carta, la scorri dal lato giusto. Il più veloce possibile.","r1":"per smistare più carte possibile. Arrivano senza sosta.","hint":"Scorri la carta a sinistra o a destra, oppure tocca un pulsante.","m1":"Qualche carta ti è sfuggita. Guarda quali.","miss":"Smistate male","hit":"Smistate bene","answer":"Era: {c}","r3":"sola partita conta. Le spiegazioni arrivano alla fine.","allSeen":"Le hai smistate tutte!","m2":"Ottimo! Ancora due o tre trappole ed è un percorso netto.","m3":"Esperto certificato. La tua squadra ti ringrazia."},"de":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Eine Karte kommt, du wischst sie auf die richtige Seite. So schnell wie möglich.","r1":"um so viele Karten wie möglich zu sortieren. Sie kommen ohne Pause.","hint":"Wisch die Karte nach links oder rechts oder tipp auf einen Button.","m1":"Ein paar Karten sind dir entwischt. Schau, welche.","miss":"Falsch sortiert","hit":"Richtig sortiert","answer":"Richtig war: {c}","r3":"Runde zählt. Die Erklärungen gibt’s am Ende.","allSeen":"Du hast alle sortiert!","m2":"Stark! Noch zwei, drei Fallen und es ist fehlerfrei.","m3":"Zertifizierte Expertise. Dein Team kann dir danken."},"nl":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Er komt een kaart, jij swipet hem naar de goede kant. Zo snel mogelijk.","r1":"om zoveel mogelijk kaarten te sorteren. Ze blijven komen, zonder pauze.","hint":"Swipe de kaart naar links of rechts, of tik op een knop.","m1":"Een paar kaarten zijn je ontglipt. Kijk welke.","miss":"Fout gesorteerd","hit":"Goed gesorteerd","answer":"Het was: {c}","r3":"spel telt. De uitleg krijg je aan het eind.","allSeen":"Je hebt ze allemaal gesorteerd!","m2":"Sterk! Nog twee of drie valkuilen en je hebt een foutloze ronde.","m3":"Gecertificeerde expert. Je team mag je dankbaar zijn."},"pt":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Chega uma carta, deslizas para o lado certo. O mais rápido possível.","r1":"para separar o máximo de cartas. Não param de chegar.","hint":"Desliza a carta para a esquerda ou para a direita, ou toca num botão.","m1":"Algumas cartas escaparam-te. Vê quais.","miss":"Mal separadas","hit":"Bem separadas","answer":"Era: {c}","r3":"partida conta. As explicações chegam no fim.","allSeen":"Separaste-as todas!","m2":"Muito bem! Mais duas ou três armadilhas e é um pleno.","m3":"Especialista certificado. A tua equipa agradece."},"pt-br":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Chega uma carta, você desliza para o lado certo. O mais rápido possível.","r1":"para separar o máximo de cartas. Elas não param de chegar.","hint":"Deslize a carta para a esquerda ou para a direita, ou toque em um botão.","m1":"Algumas cartas escaparam. Veja quais.","miss":"Mal separadas","hit":"Bem separadas","answer":"Era: {c}","r3":"partida vale. As explicações aparecem no final.","allSeen":"Você separou todas!","m2":"Mandou bem! Mais duas ou três pegadinhas e é gabarito.","m3":"Especialista certificado. Sua equipe agradece."},"ru":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Появляется карточка, смахни её в нужную сторону. Как можно быстрее.","r1":"чтобы разобрать как можно больше карточек. Они идут без остановки.","hint":"Смахни карточку влево или вправо или нажми на кнопку.","m1":"Несколько карточек ускользнули. Посмотри какие.","miss":"Ошибки","hit":"Верно","answer":"Правильно: {c}","r3":"игра засчитывается. Объяснения в конце.","allSeen":"Всё разобрано!","m2":"Отлично! Ещё пара ловушек, и будет без ошибок.","m3":"Сертифицированный эксперт. Команда тебе благодарна."},"pl":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Pojawia się karta, przesuń ją na właściwą stronę. Jak najszybciej.","r1":"żeby posortować jak najwięcej kart. Lecą bez przerwy.","hint":"Przesuń kartę w lewo lub w prawo albo dotknij przycisku.","m1":"Kilka kart ci umknęło. Zobacz które.","miss":"Źle posortowane","hit":"Dobrze posortowane","answer":"Poprawnie: {c}","r3":"gra się liczy. Wyjaśnienia na końcu.","allSeen":"Wszystko posortowane!","m2":"Świetnie! Jeszcze dwie, trzy pułapki i będzie bez błędu.","m3":"Certyfikowany ekspert. Twoja drużyna ci dziękuje."},"ro":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Vine o carte, o glisezi în partea bună. Cât mai repede.","r1":"ca să sortezi cât mai multe cărți. Vin fără pauză.","hint":"Glisează cartea la stânga sau la dreapta sau atinge un buton.","m1":"Câteva cărți ți-au scăpat. Vezi care.","miss":"Sortate greșit","hit":"Sortate corect","answer":"Era: {c}","r3":"joc contează. Explicațiile vin la final.","allSeen":"Le-ai sortat pe toate!","m2":"Bravo! Încă două-trei capcane și e fără greșeală.","m3":"Expert certificat. Echipa ta îți mulțumește."},"cs":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Přijde karta a ty ji přetáhneš na správnou stranu. Co nejrychleji.","r1":"na roztřídění co nejvíce karet. Chodí bez přestávky.","hint":"Přetáhni kartu doleva nebo doprava, nebo klepni na tlačítko.","m1":"Pár karet ti uteklo. Podívej se které.","miss":"Špatně zařazené","hit":"Správně zařazené","answer":"Správně: {c}","r3":"hra se počítá. Vysvětlení přijdou na konci.","allSeen":"Všechno roztříděno!","m2":"Super! Ještě dvě tři pasti a je to bez chyby.","m3":"Certifikovaný expert. Tvůj tým ti děkuje."},"sk":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Príde karta a ty ju potiahneš na správnu stranu. Čo najrýchlejšie.","r1":"na roztriedenie čo najviac kariet. Chodia bez prestávky.","hint":"Potiahni kartu doľava alebo doprava, alebo ťukni na tlačidlo.","m1":"Pár kariet ti ušlo. Pozri sa ktoré.","miss":"Zle zaradené","hit":"Správne zaradené","answer":"Správne: {c}","r3":"hra sa počíta. Vysvetlenia prídu na konci.","allSeen":"Všetko roztriedené!","m2":"Super! Ešte dve-tri pasce a je to bez chyby.","m3":"Certifikovaný expert. Tvoj tím ti ďakuje."},"hu":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Jön egy kártya, húzd a jó oldalra. Amilyen gyorsan csak tudod.","r1":"hogy minél több kártyát szétválogass. Szünet nélkül jönnek.","hint":"Húzd a kártyát balra vagy jobbra, vagy koppints egy gombra.","m1":"Néhány kártya kicsúszott a kezedből. Nézd meg, melyek.","miss":"Rosszul válogatva","hit":"Jól válogatva","answer":"Helyesen: {c}","r3":"játék számít. A magyarázatok a végén jönnek.","allSeen":"Mindet szétválogattad!","m2":"Szép! Még két-három csapda, és hibátlan.","m3":"Hivatalos szakértő. A csapatod hálás neked."},"tr":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Bir kart gelir, onu doğru tarafa kaydırırsın. Olabildiğince hızlı.","r1":"olabildiğince çok kart ayırmak için. Ara vermeden gelirler.","hint":"Kartı sola ya da sağa kaydır veya bir düğmeye dokun.","m1":"Birkaç kart elinden kaçtı. Hangileri olduğuna bak.","miss":"Yanlış ayrılanlar","hit":"Doğru ayrılanlar","answer":"Doğrusu: {c}","r3":"oyun sayılır. Açıklamalar sonda.","allSeen":"Hepsini ayırdın!","m2":"Harika! İki üç tuzak daha ve hatasız.","m3":"Sertifikalı uzman. Takımın sana teşekkür ediyor."},"th":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"การ์ดมาแล้ว ปัดไปฝั่งที่ถูกต้อง ให้เร็วที่สุด","r1":"เพื่อคัดแยกการ์ดให้ได้มากที่สุด การ์ดมาต่อเนื่องไม่มีพัก","hint":"ปัดการ์ดไปซ้ายหรือขวา หรือแตะปุ่ม","m1":"มีการ์ดบางใบหลุดมือไป ลองดูว่าใบไหน","miss":"คัดแยกผิด","hit":"คัดแยกถูก","answer":"คำตอบ: {c}","r3":"รอบเท่านั้นที่นับ คำอธิบายอยู่ตอนท้าย","allSeen":"แยกครบทุกข้อแล้ว!","m2":"เยี่ยม! อีกสองสามกับดักก็ไร้ที่ติแล้ว","m3":"ผู้เชี่ยวชาญตัวจริง ทีมของคุณต้องขอบคุณ"},"zh-hans":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"卡片来了，把它滑到正确的一边。越快越好。","r1":"尽可能多地分类卡片。卡片会不停出现。","hint":"向左或向右滑动卡片，或点击按钮。","m1":"有几张卡片溜走了。看看是哪几张。","miss":"分错了","hit":"分对了","answer":"正确答案：{c}","r3":"局计分，解释在最后揭晓。","allSeen":"全部判断完毕！","m2":"很棒！再避开两三个陷阱就是满分。","m3":"认证专家。你的团队要感谢你。"},"zh-hant":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"卡片來了，把它滑到正確的一邊。越快越好。","r1":"盡可能多地分類卡片。卡片會不停出現。","hint":"向左或向右滑動卡片，或點擊按鈕。","m1":"有幾張卡片溜走了。看看是哪幾張。","miss":"分錯了","hit":"分對了","answer":"正確答案：{c}","r3":"局計分，解說在最後揭曉。","allSeen":"全部判斷完畢！","m2":"很棒！再避開兩三個陷阱就是滿分。","m3":"認證專家。你的團隊要謝謝你。"},"ms":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Satu kad muncul, leret ke sebelah yang betul. Secepat mungkin.","r1":"untuk mengasingkan seberapa banyak kad. Kad datang tanpa henti.","hint":"Leret kad ke kiri atau ke kanan, atau ketik butang.","m1":"Beberapa kad terlepas. Lihat yang mana.","miss":"Salah asing","hit":"Betul asing","answer":"Jawapan: {c}","r3":"permainan sahaja dikira. Penjelasan diberi di akhir.","allSeen":"Semua sudah diasingkan!","m2":"Hebat! Dua tiga perangkap lagi dan tanpa silap.","m3":"Pakar bertauliah. Pasukan kamu berterima kasih."},"ar":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"تظهر بطاقة، اسحبها إلى الجهة الصحيحة. بأسرع ما يمكن.","r1":"لفرز أكبر عدد من البطاقات. تتوالى دون توقف.","hint":"اسحب البطاقة يسارًا أو يمينًا، أو اضغط على زر.","m1":"فاتتك بعض البطاقات. انظر أيّها.","miss":"فرز خاطئ","hit":"فرز صحيح","answer":"الإجابة: {c}","r3":"جولة تُحتسب. الشروحات في النهاية.","allSeen":"فرزت كل البطاقات!","m2":"رائع! تجنّب فخين أو ثلاثة أخرى وتكون النتيجة كاملة.","m3":"خبير معتمد. فريقك ممتن لك."},"ko":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"카드가 나오면 맞는 쪽으로 밀어요. 최대한 빠르게.","r1":"최대한 많은 카드를 분류하세요. 쉬지 않고 계속 나와요.","hint":"카드를 왼쪽이나 오른쪽으로 밀거나 버튼을 누르세요.","m1":"몇 장을 놓쳤어요. 어떤 카드인지 확인해 보세요.","miss":"잘못 분류","hit":"올바른 분류","answer":"정답: {c}","r3":"판만 점수로 인정돼요. 해설은 마지막에 나와요.","allSeen":"모두 가려냈어요!","m2":"멋져요! 함정 두세 개만 더 피하면 만점이에요.","m3":"공인 전문가! 팀이 고마워할 거예요."},"vi":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"Một thẻ xuất hiện, bạn vuốt nó sang đúng bên. Càng nhanh càng tốt.","r1":"để phân loại càng nhiều thẻ càng tốt. Thẻ đến liên tục, không nghỉ.","hint":"Vuốt thẻ sang trái hoặc phải, hoặc chạm vào nút.","m1":"Vài thẻ đã lọt qua. Xem đó là thẻ nào.","miss":"Phân loại sai","hit":"Phân loại đúng","answer":"Đáp án: {c}","r3":"lượt được tính. Lời giải thích ở cuối.","allSeen":"Bạn đã phân loại hết!","m2":"Tuyệt! Thêm hai ba cái bẫy nữa là không sai câu nào.","m3":"Chuyên gia chính hiệu. Đội của bạn cảm ơn bạn."},"ja":{"game":"Swipe Express","title":"Swipe <span>Express<\/span>","intro":"カードが来たら、正しい側にスワイプ。できるだけ速く。","r1":"できるだけ多くのカードを仕分けよう。休みなく次々に来るよ。","hint":"カードを左か右にスワイプするか、ボタンをタップ。","m1":"何枚か取りこぼしたね。どれか確認しよう。","miss":"仕分けミス","hit":"正しく仕分け","answer":"正解：{c}","r3":"回目だけがカウントされます。解説は最後に。","allSeen":"全部見分けた！","m2":"お見事！あと2、3個のワナを避ければパーフェクト。","m3":"認定エキスパート。チームが感謝しています。"}}</script>
+<script src="../../assets/sqd-i18n.js"></script>
+<script src="../../assets/sqd-core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const FLY=200,TH=90;
+let deck=[],i=0,res=[],lock=false,G=null;
+const cat=s=>G.pick(G.C.categories&&G.C.categories[s]);
+
+function render(){
+  G.count(i+1,deck.length);
+  const c=$('card');
+  c.className='card swipe';c.style.transform='';c.style.opacity='';
+  $('q').textContent=G.txt(deck[i].it,0);
+  $('tagL').style.opacity=0;$('tagR').style.opacity=0;
+  $('cardNext').hidden=i+1>=deck.length;
+  c.classList.add('pop');
+  lock=false;
+}
+function lean(dx){
+  const c=$('card');
+  c.style.transform='translateX('+dx+'px) rotate('+(dx/18)+'deg)';
+  const k=Math.min(1,Math.abs(dx)/TH);
+  $('tagL').style.opacity=dx<0?k:0;$('tagR').style.opacity=dx>0?k:0;
+  $('lBtn').classList.toggle('on',dx<-TH/2);$('rBtn').classList.toggle('on',dx>TH/2);
+}
+function answer(side){
+  if(lock||G.ended)return;
+  lock=true;
+  const d=deck[i],win=side===d.it.s,c=$('card');
+  if(win)G.hit(d.ix+1);else G.miss(d.ix+1);
+  res.push({it:d.it,win});
+  c.classList.remove('drag','back','pop');
+  c.classList.add(win?'f-ok':'f-ko','fly');
+  const w=$('stage').offsetWidth*1.3*(side==='L'?-1:1);
+  c.style.transform='translateX('+w+'px) rotate('+(side==='L'?-18:18)+'deg)';c.style.opacity='0';
+  $('lBtn').classList.remove('on');$('rBtn').classList.remove('on');
+  setTimeout(()=>{
+    if(G.ended)return;
+    i++;
+    if(i>=deck.length){end('all');return}
+    render();
+  },FLY);
+}
+
+/* glisser la carte au doigt ou à la souris */
+let x0=0,dx=0,dragging=false,tStart=0;
+const card=$('card');
+card.addEventListener('pointerdown',e=>{
+  if(lock||G.ended)return;
+  dragging=true;x0=e.clientX;dx=0;tStart=performance.now();
+  card.classList.remove('back','pop');card.classList.add('drag');
+  card.setPointerCapture(e.pointerId);
+});
+card.addEventListener('pointermove',e=>{if(dragging){dx=e.clientX-x0;lean(dx)}});
+function release(){
+  if(!dragging)return;
+  dragging=false;card.classList.remove('drag');
+  const v=Math.abs(dx)/Math.max(1,performance.now()-tStart);
+  if(Math.abs(dx)>TH||(Math.abs(dx)>30&&v>.6))answer(dx<0?'L':'R');
+  else{card.classList.add('back');lean(0)}
+}
+card.addEventListener('pointerup',release);
+card.addEventListener('pointercancel',release);
+
+function end(why){
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const line=r=>({q:G.txt(r.it,0),sub:'<b dir="auto" style="display:block">'+esc(G.t('answer',{c:cat(r.it.s)}))+'</b><span dir="auto" style="display:block">'+esc(G.txt(r.it,1))+'</span>',subHtml:true,win:r.win});
+  G.finish(why,[
+    {cls:'ko',title:G.t('miss'),items:res.filter(r=>!r.win).map(line)},
+    {cls:'ok',title:G.t('hit'),items:res.filter(r=>r.win).map(line)}
+  ]);
+}
+
+SQD.boot({
+  slug:'swipe-express',
+  start(g){
+    G=g;
+    $('lLab').textContent=cat('L');$('rLab').textContent=cat('R');
+    $('tagL').textContent='← '+cat('L');$('tagR').textContent=cat('R')+' →';
+    const n=Number(G.C.perGame)||0,all=G.shuffle(G.C.items.map((it,ix)=>({it,ix})));
+    deck=n>0?all.slice(0,n):all;i=0;res=[];
+    render();
+    G.timer.start(()=>end('time'));
+  },
+  keys(e){if(e.key==='ArrowLeft')answer('L');else if(e.key==='ArrowRight')answer('R')}
+});
+$('lBtn').addEventListener('click',()=>answer('L'));
+$('rBtn').addEventListener('click',()=>answer('R'));
+}
+</script>
+</body>
+</html>
