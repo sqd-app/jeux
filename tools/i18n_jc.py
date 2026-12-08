@@ -1,0 +1,137 @@
+"""Textes propres au Juste Chiffre, 23 langues. Les textes communs sont dans assets/sqd-i18n.js.
+
+r3, m2 et m3 reprennent les textes de Vrai ou Fake ; miss et hit ceux de Plus ou Moins.
+Pour modifier un texte : le changer ici, puis réinjecter dans la démo :
+    python3 tools/i18n_jc.py catalogue/juste-chiffre/index.html
+"""
+import json, os, re, sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+from i18n_core import load
+
+NEW = ['game', 'title', 'intro', 'r1', 'r2j', 'allSeen', 'm1', 'validate', 'pass', 'ph', 'yours', 'right', 'near', 'none']
+FROM_VOF = ['r3', 'm2', 'm3']
+FROM_PM = ['miss', 'hit']
+N = ' '
+
+S = {
+ 'fr': ['Le Juste Chiffre', 'Le juste <span>chiffre</span>', 'Une question, un chiffre à deviner. Plus tu tombes près, plus tu marques.',
+        'pour répondre à un max de questions.', 'si tu tombes tout près, +5 si tu n’es pas loin. Pas de malus.',
+        'Toutes les questions sont passées' + N + '!', 'Pas facile d’estimer' + N + '! Regarde les bonnes réponses.',
+        'Valider', 'Passer', 'Ton estimation', 'Ta réponse' + N + ': {v}', 'Bonne réponse' + N + ': {v}', 'Pas loin', 'Pas de réponse'],
+ 'en': ['The Right Number', 'The right <span>number</span>', 'One question, one number to guess. The closer you get, the more you score.',
+        'to answer as many questions as you can.', 'if you’re spot on, +5 if you’re close. No penalty.',
+        'You’ve done every question!', 'Not easy to estimate! Check the right answers.',
+        'Submit', 'Skip', 'Your guess', 'Your answer: {v}', 'Right answer: {v}', 'Close', 'No answer'],
+ 'es': ['La cifra exacta', 'La cifra <span>exacta</span>', 'Una pregunta, un número que adivinar. Cuanto más cerca, más puntos.',
+        'para responder el máximo de preguntas.', 'si das en el clavo, +5 si te acercas. Sin penalización.',
+        '¡Has hecho todas las preguntas!', '¡No es fácil estimar! Mira las respuestas correctas.',
+        'Validar', 'Pasar', 'Tu estimación', 'Tu respuesta: {v}', 'Respuesta correcta: {v}', 'Cerca', 'Sin respuesta'],
+ 'it': ['Il numero giusto', 'Il numero <span>giusto</span>', 'Una domanda, un numero da indovinare. Più ti avvicini, più punti fai.',
+        'per rispondere a più domande possibile.', 'se fai centro, +5 se ti avvicini. Nessuna penalità.',
+        'Hai fatto tutte le domande!', 'Non è facile stimare! Guarda le risposte giuste.',
+        'Conferma', 'Salta', 'La tua stima', 'La tua risposta: {v}', 'Risposta giusta: {v}', 'Vicino', 'Nessuna risposta'],
+ 'de': ['Die richtige Zahl', 'Die richtige <span>Zahl</span>', 'Eine Frage, eine Zahl zum Raten. Je näher du dran bist, desto mehr Punkte.',
+        'um so viele Fragen wie möglich zu beantworten.', 'wenn du genau triffst, +5 wenn du nah dran bist. Kein Abzug.',
+        'Du hast alle Fragen geschafft!', 'Schätzen ist gar nicht so leicht! Schau dir die richtigen Antworten an.',
+        'Bestätigen', 'Weiter', 'Deine Schätzung', 'Deine Antwort: {v}', 'Richtige Antwort: {v}', 'Nah dran', 'Keine Antwort'],
+ 'nl': ['Het juiste getal', 'Het juiste <span>getal</span>', 'Eén vraag, één getal om te raden. Hoe dichterbij, hoe meer punten.',
+        'om zoveel mogelijk vragen te beantwoorden.', 'als je raak gokt, +5 als je dichtbij zit. Geen strafpunten.',
+        'Je hebt alle vragen gedaan!', 'Schatten is niet makkelijk! Bekijk de juiste antwoorden.',
+        'Bevestigen', 'Overslaan', 'Jouw schatting', 'Jouw antwoord: {v}', 'Juist antwoord: {v}', 'Dichtbij', 'Geen antwoord'],
+ 'pt': ['O número certo', 'O número <span>certo</span>', 'Uma pergunta, um número para adivinhar. Quanto mais perto, mais pontos.',
+        'para responder ao máximo de perguntas.', 'se acertares em cheio, +5 se ficares perto. Sem penalização.',
+        'Fizeste todas as perguntas!', 'Não é fácil estimar! Vê as respostas certas.',
+        'Validar', 'Passar', 'A tua estimativa', 'A tua resposta: {v}', 'Resposta certa: {v}', 'Perto', 'Sem resposta'],
+ 'pt-br': ['O número certo', 'O número <span>certo</span>', 'Uma pergunta, um número para adivinhar. Quanto mais perto, mais pontos.',
+        'para responder o máximo de perguntas.', 'se acertar em cheio, +5 se ficar perto. Sem penalidade.',
+        'Você fez todas as perguntas!', 'Não é fácil estimar! Veja as respostas certas.',
+        'Confirmar', 'Pular', 'Seu palpite', 'Sua resposta: {v}', 'Resposta certa: {v}', 'Perto', 'Sem resposta'],
+ 'ru': ['Точное число', 'Точное <span>число</span>', 'Один вопрос, одно число. Чем ближе, тем больше очков.',
+        'чтобы ответить на как можно больше вопросов.', 'если попадёшь точно, +5 если будешь близко. Без штрафов.',
+        'Все вопросы пройдены!', 'Оценивать непросто! Посмотри правильные ответы.',
+        'Ответить', 'Пропустить', 'Твоя оценка', 'Твой ответ: {v}', 'Правильный ответ: {v}', 'Близко', 'Нет ответа'],
+ 'pl': ['Właściwa liczba', 'Właściwa <span>liczba</span>', 'Jedno pytanie, jedna liczba do zgadnięcia. Im bliżej, tym więcej punktów.',
+        'żeby odpowiedzieć na jak najwięcej pytań.', 'jeśli trafisz w punkt, +5 jeśli będziesz blisko. Bez kar.',
+        'Wszystkie pytania za tobą!', 'Szacowanie nie jest łatwe! Zobacz poprawne odpowiedzi.',
+        'Zatwierdź', 'Pomiń', 'Twój strzał', 'Twoja odpowiedź: {v}', 'Poprawna odpowiedź: {v}', 'Blisko', 'Brak odpowiedzi'],
+ 'ro': ['Cifra exactă', 'Cifra <span>exactă</span>', 'O întrebare, un număr de ghicit. Cu cât ești mai aproape, cu atât mai multe puncte.',
+        'ca să răspunzi la cât mai multe întrebări.', 'dacă nimerești exact, +5 dacă ești aproape. Fără penalizare.',
+        'Ai trecut prin toate întrebările!', 'Nu e ușor de estimat! Vezi răspunsurile corecte.',
+        'Confirmă', 'Sari peste', 'Estimarea ta', 'Răspunsul tău: {v}', 'Răspuns corect: {v}', 'Aproape', 'Fără răspuns'],
+ 'cs': ['Správné číslo', 'Správné <span>číslo</span>', 'Jedna otázka, jedno číslo. Čím blíž, tím víc bodů.',
+        'na zodpovězení co nejvíce otázek.', 'když se trefíš přesně, +5 když budeš blízko. Bez trestů.',
+        'Všechny otázky hotové!', 'Odhadovat není snadné! Podívej se na správné odpovědi.',
+        'Potvrdit', 'Přeskočit', 'Tvůj odhad', 'Tvoje odpověď: {v}', 'Správná odpověď: {v}', 'Blízko', 'Bez odpovědi'],
+ 'sk': ['Správne číslo', 'Správne <span>číslo</span>', 'Jedna otázka, jedno číslo. Čím bližšie, tým viac bodov.',
+        'na zodpovedanie čo najviac otázok.', 'keď sa trafíš presne, +5 keď budeš blízko. Bez trestov.',
+        'Všetky otázky hotové!', 'Odhadovať nie je ľahké! Pozri sa na správne odpovede.',
+        'Potvrdiť', 'Preskočiť', 'Tvoj odhad', 'Tvoja odpoveď: {v}', 'Správna odpoveď: {v}', 'Blízko', 'Bez odpovede'],
+ 'hu': ['A pontos szám', 'A pontos <span>szám</span>', 'Egy kérdés, egy szám. Minél közelebb vagy, annál több pont.',
+        'hogy minél több kérdésre válaszolj.', 'ha telitalálat, +5 ha közel vagy. Nincs levonás.',
+        'Minden kérdésen túl vagy!', 'Nem könnyű megbecsülni! Nézd meg a helyes válaszokat.',
+        'Mehet', 'Kihagyom', 'A tipped', 'A válaszod: {v}', 'Helyes válasz: {v}', 'Közel', 'Nincs válasz'],
+ 'tr': ['Doğru Sayı', 'Doğru <span>sayı</span>', 'Bir soru, tahmin edilecek bir sayı. Ne kadar yaklaşırsan o kadar puan.',
+        'olabildiğince çok soruyu yanıtlamak için.', 'tam isabetse, +5 yakınsan. Ceza yok.',
+        'Tüm soruları bitirdin!', 'Tahmin etmek kolay değil! Doğru cevaplara bak.',
+        'Onayla', 'Geç', 'Tahminin', 'Cevabın: {v}', 'Doğru cevap: {v}', 'Yakın', 'Cevap yok'],
+ 'th': ['ตัวเลขที่ใช่', 'ตัวเลข<span>ที่ใช่</span>', 'หนึ่งคำถาม หนึ่งตัวเลขให้ทาย ยิ่งใกล้ยิ่งได้คะแนน',
+        'เพื่อตอบคำถามให้ได้มากที่สุด', 'ถ้าตอบได้เป๊ะ +5 ถ้าใกล้เคียง ไม่มีหักคะแนน',
+        'ตอบครบทุกคำถามแล้ว!', 'ประมาณไม่ง่ายเลย ดูคำตอบที่ถูกกัน',
+        'ยืนยัน', 'ข้าม', 'ตัวเลขที่คุณทาย', 'คำตอบของคุณ: {v}', 'คำตอบที่ถูก: {v}', 'ใกล้เคียง', 'ไม่ได้ตอบ'],
+ 'zh-hans': ['猜数字', '猜<span>数字</span>', '一个问题，猜一个数字。越接近，得分越高。', '尽可能多地回答问题。', '猜得几乎正好，+5 猜得接近。不扣分。',
+        '所有问题都答完了！', '估算可不容易！看看正确答案。', '确定', '跳过', '你的估计', '你的答案：{v}', '正确答案：{v}', '接近', '未作答'],
+ 'zh-hant': ['猜數字', '猜<span>數字</span>', '一個問題，猜一個數字。越接近，得分越高。', '盡可能多地回答問題。', '猜得幾乎正好，+5 猜得接近。不扣分。',
+        '所有問題都答完了！', '估算可不容易！看看正確答案。', '確定', '跳過', '你的估計', '你的答案：{v}', '正確答案：{v}', '接近', '未作答'],
+ 'ms': ['Nombor Tepat', 'Nombor <span>tepat</span>', 'Satu soalan, satu nombor untuk diteka. Lebih dekat, lebih banyak mata.',
+        'untuk menjawab seberapa banyak soalan.', 'jika tepat, +5 jika hampir. Tiada penalti.',
+        'Semua soalan sudah dijawab!', 'Tak mudah menganggar! Lihat jawapan yang betul.',
+        'Hantar', 'Langkau', 'Anggaran kamu', 'Jawapan kamu: {v}', 'Jawapan betul: {v}', 'Hampir', 'Tiada jawapan'],
+ 'ar': ['الرقم الصحيح', 'الرقم <span>الصحيح</span>', 'سؤال واحد ورقم واحد لتخمينه. كلما اقتربت، زادت نقاطك.',
+        'للإجابة على أكبر عدد من الأسئلة.', 'إذا أصبت تمامًا، و+5 إذا اقتربت. بلا خصم.',
+        'أنهيت كل الأسئلة!', 'التقدير ليس سهلًا! انظر إلى الإجابات الصحيحة.',
+        'تأكيد', 'تخطٍّ', 'تقديرك', 'إجابتك: {v}', 'الإجابة الصحيحة: {v}', 'قريب', 'بلا إجابة'],
+ 'ko': ['정확한 숫자', '정확한 <span>숫자</span>', '질문 하나, 맞힐 숫자 하나. 가까울수록 점수가 올라가요.',
+        '최대한 많은 질문에 답하세요.', '거의 정확하면, 가까우면 +5. 감점은 없어요.',
+        '모든 질문을 풀었어요!', '어림잡기 쉽지 않죠? 정답을 확인해 보세요.',
+        '확인', '건너뛰기', '추정값', '내 답: {v}', '정답: {v}', '근접', '답 없음'],
+ 'vi': ['Con số chính xác', 'Con số <span>chính xác</span>', 'Một câu hỏi, một con số để đoán. Càng gần càng nhiều điểm.',
+        'để trả lời càng nhiều câu hỏi càng tốt.', 'nếu đoán trúng, +5 nếu đoán gần. Không bị trừ điểm.',
+        'Bạn đã làm hết các câu hỏi!', 'Ước lượng không dễ đâu! Xem đáp án đúng nhé.',
+        'Xác nhận', 'Bỏ qua', 'Ước đoán của bạn', 'Câu trả lời của bạn: {v}', 'Đáp án đúng: {v}', 'Gần đúng', 'Không trả lời'],
+ 'ja': ['ピタリ数字', 'ピタリ<span>数字</span>', '質問ひとつ、当てる数字ひとつ。近いほど高得点。', 'できるだけ多くの質問に答えよう。',
+        'ほぼピタリなら、近ければ+5。減点なし。', '全問クリア！', '見積もるのは意外と難しい！正解を確認しよう。',
+        '決定', 'パス', 'あなたの予想', 'あなたの答え：{v}', '正解：{v}', 'おしい', '未回答'],
+}
+
+def build():
+    vof = load(os.path.join(ICI, 'i18n_vof.py'), 'i18n_vof').T
+    pm = load(os.path.join(ICI, 'i18n_pm.py'), 'i18n_pm').build()
+    T = {}
+    for lg, vals in S.items():
+        assert len(vals) == len(NEW), (lg, len(vals))
+        d = dict(zip(NEW, vals))
+        d.update({k: vof[lg][k] for k in FROM_VOF})
+        d.update({k: pm[lg][k] for k in FROM_PM})
+        T[lg] = d
+    assert set(T) == set(vof), set(vof) ^ set(T)
+    for lg, d in T.items():
+        assert '<span>' in d['title'] and '{v}' in d['yours'] and '{v}' in d['right'], lg
+        for k, v in d.items():
+            if '—' in v or '–' in v: sys.exit(f'tiret long : {lg} {k}')
+    return T
+
+if __name__ == '__main__':
+    T = build()
+    js = json.dumps(T, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    if len(sys.argv) < 2:
+        print(js); sys.exit(0)
+    page = sys.argv[1]
+    h = open(page, encoding='utf-8').read()
+    motif = re.compile(r'(<script type="application/json" id="i18n">)(.*?)(</script>)', re.S)
+    if len(motif.findall(h)) != 1:
+        sys.exit('Bloc i18n introuvable (ou en double) dans ' + page)
+    h = motif.sub(lambda m: m.group(1) + js + m.group(3), h)
+    open(page, 'w', encoding='utf-8').write(h)
+    print(page, ':', len(T), 'langues injectées')
