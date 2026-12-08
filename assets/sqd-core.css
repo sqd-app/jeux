@@ -1,0 +1,76 @@
+/* Socle commun des mini-jeux SquadEasy : mise en page, accueil, formulaire, score, mode fun.
+   Chaque jeu ajoute ses propres styles dans sa page. Couleurs client : --c1 (principale) et --c2 (secondaire). */
+:root{--c1:#E9FF60;--c2:#E1C19E;--t1:#000;--t2:#000;--ok:#6FB853;--ko:#E0493C;--soft:#5b5b5b;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff;color:#000}
+body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:18px max(4vw,16px) 28px;min-height:100vh;display:flex;flex-direction:column}
+.pic{width:56px;height:56px;display:block;flex:none}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top .name{font:900 20px/1.1 Epilogue,system-ui,sans-serif;text-transform:uppercase}
+h1,.big{font-family:Epilogue,system-ui,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,10vw,48px)}
+.hero{background:var(--c2);color:var(--t2);padding:24px 20px;margin-bottom:18px}
+.hero h1 span{background:var(--c1);color:var(--t1);padding:0 .12em}
+.hero p{margin:12px 0 0;font-size:17px}
+.rules{display:grid;gap:10px;margin:0 0 20px;padding:0;list-style:none}
+.rules li{display:flex;gap:12px;align-items:baseline}
+.rules b{font:900 18px Epilogue,system-ui,sans-serif;min-width:64px;flex:none;unicode-bidi:isolate;text-align:start}
+[dir=rtl] .rules b{text-align:right}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input{width:100%;font:16px Inter,system-ui,sans-serif;padding:13px 14px;border:2px solid #000;background:#fff;color:#000;min-height:48px;border-radius:0;margin-bottom:12px}
+input[type=email]{direction:ltr;text-align:start}
+[dir=rtl] input[type=email]{text-align:right}
+input:focus{outline:3px solid #000;outline-offset:1px}
+.duo2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.note{font-size:13px;color:var(--soft);margin:2px 0 16px}
+.err{background:#ffe3e0;border-inline-start:4px solid var(--ko);padding:8px 12px;margin:0 0 12px;font-size:14px}
+.btn{appearance:none;border:0;cursor:pointer;font:900 18px Epilogue,system-ui,sans-serif;text-transform:uppercase;color:#000;min-height:56px;padding:0 20px;width:100%;transition:transform .08s;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid #000;outline-offset:3px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.go{background:var(--c1);color:var(--t1);box-shadow:5px 5px 0 #000}
+.alt{background:#fff;border:2px solid #000;box-shadow:4px 4px 0 #000;margin-top:16px}
+.hud{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;gap:8px}
+.hud .n{font:900 34px/1 Epilogue,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.hud small{display:block;font-size:13px;color:var(--soft)}
+.hud .mid{text-align:center;font-weight:700;font-size:14px;color:var(--soft);padding-bottom:4px}
+.hud .end{text-align:end}
+.bar{height:10px;background:#eee;margin-bottom:18px}
+.bar i{display:block;height:100%;width:100%;background:var(--c1);border-inline-end:2px solid #000;transform-origin:left}
+[dir=rtl] .bar i{transform-origin:right}
+.bar.low i{background:var(--ko)}
+.card{background:var(--c2);color:var(--t2);padding:22px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:center;box-shadow:6px 6px 0 #000;outline:0 solid transparent}
+.card .q{font:800 clamp(21px,6.2vw,26px)/1.25 Epilogue,system-ui,sans-serif;margin:0;text-wrap:balance}
+.card.f-ok{outline:6px solid var(--ok);box-shadow:6px 6px 0 var(--ok)}
+.card.f-ko{outline:6px solid var(--ko);box-shadow:6px 6px 0 var(--ko)}
+.plus{position:absolute;font:900 22px Epilogue,system-ui,sans-serif;color:#000;background:var(--ok);padding:2px 8px;pointer-events:none;animation:up .5s ease-out forwards;z-index:9}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+.score{background:var(--c1);color:var(--t1);padding:24px 20px;box-shadow:6px 6px 0 #000;margin-bottom:20px}
+.score .big{font-size:clamp(56px,18vw,88px);font-variant-numeric:tabular-nums}
+.score p{margin:6px 0 0;font-size:17px}
+.team{display:inline-block;background:#000;color:#fff;font-weight:700;padding:4px 10px;margin-top:12px}
+.save{font-size:14px;margin:0 0 22px;padding:10px 12px;background:#f3f3f3}
+.save button{margin-inline-start:8px;font:700 14px Inter,system-ui,sans-serif;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;color:#000}
+h2{font:900 19px Epilogue,system-ui,sans-serif;text-transform:uppercase;margin:0 0 12px}
+.recap{margin-bottom:22px}
+.recap ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.recap li{background:#f3f3f3;padding:12px 14px;border-inline-start:6px solid var(--side)}
+.recap.ko{--side:var(--ko)}.recap.ok{--side:var(--ok)}
+.recap .h{display:flex;gap:10px;align-items:flex-start}
+.recap .h b{flex:1}
+.res{flex:none;font:800 12px/1 Inter,system-ui,sans-serif;text-transform:uppercase;padding:5px 7px;color:#000}
+.res.ok{background:var(--ok)}.res.ko{background:#fff;outline:2px solid #000;outline-offset:-2px}
+.recap p{margin:6px 0 0;font-size:15px}
+.msg{background:var(--c2);color:var(--t2);padding:26px 20px;box-shadow:6px 6px 0 #000}
+.msg p{margin:10px 0 0;font-size:17px}
+.funbar{display:none;background:#000;color:#fff;font-weight:700;font-size:14px;text-align:center;padding:6px 10px;margin:-6px 0 14px}
+body.fun{--c1:#fff;--t1:#000;--c2:#ececec;--t2:#000}
+body.fun .funbar{display:block}
+body.fun .card,body.fun .score{background-image:repeating-linear-gradient(135deg,transparent 0 14px,rgba(0,0,0,.05) 14px 28px)}
+body.fun .score{border:2px solid #000}
+body.fun .bar i{background:#000}
+[hidden]{display:none!important}
+.pop{animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:.5}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop,.plus{animation:none}.btn{transition:none}}
