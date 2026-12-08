@@ -149,6 +149,8 @@ function boot(spec){
     pause(){running=false;cancelAnimationFrame(raf)},
     resume(){if(left>0&&!running&&!G.ended){running=true;last=performance.now();tick()}},
     stop(){running=false;cancelAnimationFrame(raf)},
+    /* pénalité de temps (ex. piège touché) : retire des millisecondes au chrono, jamais de points */
+    penalty(ms){if(!running)return;left=Math.max(0,left-ms);draw();if(left<=0){running=false;if(onEnd)onEnd()}},
     get left(){return left},
     get length(){return LEN}
   };
@@ -168,7 +170,7 @@ function boot(spec){
   };
   function plus(p){
     const b=$('pts').getBoundingClientRect(),s=document.createElement('span');
-    s.className='plus';s.textContent='+'+p;s.style.left=(b.left+window.scrollX-8)+'px';s.style.top=(b.top+window.scrollY+34)+'px';
+    s.className='plus';s.dir='ltr';s.textContent='+'+p;s.style.left=(b.left+window.scrollX-8)+'px';s.style.top=(b.top+window.scrollY+34)+'px';
     document.body.append(s);setTimeout(()=>s.remove(),520);
   }
   function run(fun){
