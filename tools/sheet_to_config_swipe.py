@@ -22,7 +22,7 @@ def nbsp(s):
     # chiffres : milliers, « ≈ », unités et « 24 h 37 » ne se coupent pas en fin de ligne
     s = re.sub(r'(?<=\d) (?=\d{3}(?!\d))', '\u00a0', s)
     s = re.sub(r'≈ ', '≈\u00a0', s)
-    s = re.sub(r'(?<=\d) (?=(?:km/h|km²|kcal|kg|km|m|t|g|h|%)(?![\w²/]))', '\u00a0', s)
+    s = re.sub(r'(?<=\d) (?=(?:km/h|km²|kcal|kg|km|min|m|t|g|h|s|L|%)(?![\w²/]))', '\u00a0', s)
     return re.sub(r'(?<=\d\u00a0h) (?=\d)', '\u00a0', s)
 
 def build(reg, con, endpoint=''):
