@@ -48,17 +48,17 @@ const JEUX=[
  {slug:"swipe-express",nom:"Swipe Express",fam:"Rapidité",txt:"Une carte arrive, tu la balaies du bon côté."},
  {slug:"plus-ou-moins",nom:"Plus ou Moins",fam:"Rapidité",txt:"Deux éléments, tu touches celui qui a le plus."},
  {slug:"reflexe",nom:"Réflexe",fam:"Rapidité",txt:"L'écran passe au vert : touche le plus vite possible."},
- {slug:"attrape-les",nom:"Attrape-les",fam:"Rapidité",txt:"Touche les bonnes bulles, évite les pièges."},
+ {slug:"bubble-rush",nom:"Bubble Rush",fam:"Rapidité",txt:"Des bulles montent : attrape les bonnes, laisse filer les pièges."},
  {slug:"juste-chiffre",nom:"Le Juste Chiffre",fam:"Culture",txt:"Estime le bon nombre. Plus tu es proche, plus tu gagnes."},
- {slug:"remets-dans-l-ordre",nom:"Remets dans l'ordre",fam:"Logique",txt:"4 ou 5 éléments à classer dans le bon ordre."},
+ {slug:"remets-dans-l-ordre",nom:"Line Up",fam:"Logique",txt:"4 ou 5 éléments à classer dans le bon ordre."},
  {slug:"l-intrus",nom:"L'Intrus",fam:"Logique",txt:"4 éléments, un seul n'a rien à faire là."},
  {slug:"mot-mystere",nom:"Mot mystère",fam:"Logique",txt:"Un mot à trouver en 6 essais."},
  {slug:"code-secret",nom:"Code secret",fam:"Logique",txt:"Une combinaison de 4 couleurs à deviner."},
- {slug:"memory",nom:"Memory",fam:"Mémoire",txt:"Retrouve toutes les paires."},
+ {slug:"memory",nom:"Match Up",fam:"Mémoire",txt:"Retrouve toutes les paires."},
  {slug:"coup-d-oeil",nom:"Coup d'œil",fam:"Mémoire",txt:"5 secondes pour regarder, puis une question piège."},
  {slug:"taquin",nom:"Taquin",fam:"Logique",txt:"Le visuel du challenge en puzzle glissant."}
 ];
-const LIVE=new Set(["vrai-ou-fake","swipe-express","plus-ou-moins"]); // slugs dont la démo est en ligne
+const LIVE=new Set(["vrai-ou-fake","swipe-express","plus-ou-moins","bubble-rush"]); // slugs dont la démo est en ligne
 const grid=document.getElementById("grid"),filters=document.querySelector(".filters");
 function render(f){grid.innerHTML="";JEUX.filter(j=>!f||j.fam===f).forEach(j=>{
   const live=LIVE.has(j.slug),el=document.createElement(live?"a":"div");

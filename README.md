@@ -51,13 +51,13 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 | 02 | Swipe Express | Rapidité | Prototype en ligne |
 | 03 | Plus ou Moins | Rapidité | Prototype en ligne |
 | 04 | Réflexe | Rapidité, zéro contenu | Vague 2 |
-| 05 | Attrape-les | Rapidité | Vague 2 |
+| 05 | Bubble Rush | Rapidité | Prototype en ligne |
 | 06 | Le Juste Chiffre | Culture | Vague 2 |
-| 07 | Remets dans l'ordre | Logique | Vague 2 |
+| 07 | Line Up | Logique | Vague 2 |
 | 08 | L'Intrus | Logique | Vague 2 |
 | 09 | Mot mystère | Logique | Vague 2 |
 | 10 | Code secret | Logique, zéro contenu | Vague 2 |
-| 11 | Memory | Mémoire | Vague 1 |
+| 11 | Match Up | Mémoire | Vague 1 |
 | 12 | Coup d'œil | Mémoire | Vague 2 |
 | 13 | Taquin | Logique, zéro contenu | Vague 2 |
 
