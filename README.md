@@ -49,7 +49,7 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 |---|---|---|---|
 | 01 | Vrai ou Fake | Rapidité | Pilote en ligne |
 | 02 | Swipe Express | Rapidité | Prototype en ligne |
-| 03 | Plus ou Moins | Rapidité | Vague 1 |
+| 03 | Plus ou Moins | Rapidité | Prototype en ligne |
 | 04 | Réflexe | Rapidité, zéro contenu | Vague 2 |
 | 05 | Attrape-les | Rapidité | Vague 2 |
 | 06 | Le Juste Chiffre | Culture | Vague 2 |
