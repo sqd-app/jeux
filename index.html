@@ -58,7 +58,7 @@ const JEUX=[
  {slug:"coup-d-oeil",nom:"Coup d'œil",fam:"Mémoire",txt:"5 secondes pour regarder, puis une question piège."},
  {slug:"taquin",nom:"Taquin",fam:"Logique",txt:"Le visuel du challenge en puzzle glissant."}
 ];
-const LIVE=new Set(["vrai-ou-fake"]); // slugs dont la démo est en ligne
+const LIVE=new Set(["vrai-ou-fake","swipe-express"]); // slugs dont la démo est en ligne
 const grid=document.getElementById("grid"),filters=document.querySelector(".filters");
 function render(f){grid.innerHTML="";JEUX.filter(j=>!f||j.fam===f).forEach(j=>{
   const live=LIVE.has(j.slug),el=document.createElement(live?"a":"div");

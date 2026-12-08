@@ -17,7 +17,7 @@ Pour un client, on ne change que le contenu et l'habillage : 2 couleurs, sans lo
 /clients/<client>/<code>/            versions clients
 /collecteur/Code.gs                  collecteur des scores (Apps Script du Registre mini-jeux)
 /tools/                              scripts de génération des versions clients
-/assets/                             éléments communs
+/assets/                             socle commun des jeux (sqd-core.js, sqd-core.css, sqd-i18n.js)
 ```
 
 Le contenu vient du fichier de programmation du client (onglets Réglages + Contenu), rangé dans le Drive : 2. Documents > 8. Mini-jeux SquadEasy.
@@ -31,6 +31,9 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 - `tools/sheet_to_config.py` : onglets Réglages + Contenu → config JSON.
 - `tools/build_vof.py` : reprend la démo Vrai ou Fake, y remplace la config et écrit la version client.
 - `tools/i18n_vof.py` : les textes de l'interface Vrai ou Fake dans les 23 langues, réinjectés dans la démo.
+- `tools/i18n_core.py` : textes communs à tous les jeux (formulaire, score, mode fun), 23 langues → `assets/sqd-i18n.js`.
+- `tools/build_jeu.py <jeu> config.json [sortie]` : version démo ou client de n'importe quel jeu bâti sur le socle commun.
+- Un jeu bâti sur le socle a son `tools/i18n_<jeu>.py` (ses textes propres, 23 langues) et son `tools/sheet_to_config_<jeu>.py`.
 
 ## Règles communes à tous les jeux
 
@@ -45,7 +48,7 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 | # | Jeu | Famille | Statut |
 |---|---|---|---|
 | 01 | Vrai ou Fake | Rapidité | Pilote en ligne |
-| 02 | Swipe Express | Rapidité | Vague 1 |
+| 02 | Swipe Express | Rapidité | Prototype en ligne |
 | 03 | Plus ou Moins | Rapidité | Vague 1 |
 | 04 | Réflexe | Rapidité, zéro contenu | Vague 2 |
 | 05 | Attrape-les | Rapidité | Vague 2 |
