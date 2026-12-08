@@ -54,7 +54,7 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 | 05 | Bubble Rush | Rapidité | Prototype en ligne |
 | 06 | Le Juste Chiffre | Culture | Prototype en ligne |
 | 07 | Line Up | Logique | Prototype en ligne |
-| 08 | L'Intrus | Logique | Vague 2 |
+| 08 | L'Intrus | Logique | Prototype en ligne |
 | 09 | Mot mystère | Logique | Vague 2 |
 | 10 | Code secret | Logique, zéro contenu | Vague 2 |
 | 11 | Match Up | Mémoire | Vague 1 |
