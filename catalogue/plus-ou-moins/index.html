@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Plus ou Moins</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%23EF5DA8' stroke='%23000' stroke-width='4'/%3E%3Crect x='10' y='16' width='20' height='32' rx='4' fill='%23E9FF60' stroke='%23000' stroke-width='4'/%3E%3Crect x='34' y='16' width='20' height='32' rx='4' fill='%23fff' stroke='%23000' stroke-width='4'/%3E%3Cpath d='M14 32h12M20 26v12M38 32h12' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/sqd-core.css">
+<style>
+/* Plus ou Moins : une question, deux choix, on touche le bon */
+.ask{background:var(--c2);color:var(--t2);font:900 clamp(22px,6.4vw,28px)/1.15 Epilogue,system-ui,sans-serif;text-transform:uppercase;padding:18px 18px;box-shadow:6px 6px 0 #000;margin-bottom:22px;min-height:84px;display:flex;align-items:center;text-wrap:balance}
+.opts{display:grid;gap:0}
+.opt{appearance:none;width:100%;background:#fff;color:#000;border:2px solid #000;box-shadow:5px 5px 0 #000;min-height:112px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;touch-action:manipulation;transition:transform .08s}
+.opt:active{transform:scale(.98)}
+.opt:focus-visible{outline:3px solid #000;outline-offset:3px}
+.opt .lab{font:800 clamp(19px,5.4vw,23px)/1.2 Epilogue,system-ui,sans-serif;text-wrap:balance}
+.opt .val{font:900 20px/1 Epilogue,system-ui,sans-serif;background:#000;color:#fff;padding:5px 9px;visibility:hidden;unicode-bidi:isolate}
+.opts.shown .opt .val{visibility:visible}
+.opt.right{background:var(--ok)}
+.opt.wrong{background:var(--ko)}
+.vs{justify-self:center;font:900 15px/1 Epilogue,system-ui,sans-serif;text-transform:uppercase;background:var(--c1);color:var(--t1);border:2px solid #000;padding:7px 12px;margin:-4px 0;position:relative;z-index:2;border-radius:999px}
+.recap .vals{display:grid;gap:2px;margin-top:6px;font-size:15px}
+.recap .vals .good{font-weight:700}
+body.fun .opt.right{background:#000;color:#fff}body.fun .opt.right .val{background:#fff;color:#000}
+@media(prefers-reduced-motion:reduce){.opt{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="10" fill="#EF5DA8" stroke="#000" stroke-width="4"/><rect x="10" y="16" width="20" height="32" rx="4" fill="#E9FF60" stroke="#000" stroke-width="4"/><rect x="34" y="16" width="20" height="32" rx="4" fill="#fff" stroke="#000" stroke-width="4"/><path d="M14 32h12M20 26v12M38 32h12" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>
+    <span class="name" data-t="game"></span>
+  </div>
+
+  <section id="s-play" hidden>
+    <div class="ask" id="ask" dir="auto" aria-live="polite"></div>
+    <div class="opts" id="opts">
+      <button class="opt" id="o0" type="button"><span class="lab" id="l0" dir="auto"></span><span class="val" id="v0" dir="auto"></span></button>
+      <div class="vs" data-t="vs"></div>
+      <button class="opt" id="o1" type="button"><span class="lab" id="l1" dir="auto"></span><span class="val" id="v1" dir="auto"></span></button>
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="cfg">{"client":"Exemple SquadEasy","op":"DEMO-PLUSMOINS","colors":{"primary":"#E9FF60","secondary":"#E1C19E"},"duration":60,"perGame":0,"pointsPerGood":10,"opens":"","closes":"","endpoint":"","theme":{"fr":"Le monde en chiffres : entre deux choix, trouve celui qui en a le plus… ou le moins.","en":"The world in numbers: out of two choices, find the one with more… or less."},"items":[{"w":0,"src":"SETE (tour Eiffel) / US National Park Service","fr":["Le plus haut ?","La tour Eiffel","330 m","La statue de la Liberté (socle compris)","93 m"],"en":["Which is taller?","The Eiffel Tower","330 m","The Statue of Liberty (with pedestal)","93 m"]},{"w":0,"src":"ONU (World Population Prospects 2024)","fr":["Le plus peuplé ?","L’Inde","≈ 1,45 milliard","La Chine","≈ 1,42 milliard"],"en":["Which has more people?","India","≈ 1.45 billion","China","≈ 1.42 billion"]},{"w":0,"src":"CIA World Factbook","fr":["Le plus grand (superficie totale) ?","Le Canada","≈ 9,98 millions de km²","Les États-Unis","≈ 9,83 millions de km²"],"en":["Which is bigger (total area)?","Canada","≈ 9.98 million km²","The United States","≈ 9.83 million km²"]},{"w":1,"src":"Britannica","fr":["Le plus haut ?","Le mont Blanc","≈ 4 805 m","Le Kilimandjaro","5 895 m"],"en":["Which is higher?","Mont Blanc","≈ 4,805 m","Kilimanjaro","5,895 m"]},{"w":0,"src":"Britannica","fr":["Le plus d’os ?","Un nouveau-né","environ 300","Un adulte","206"],"en":["More bones?","A newborn baby","about 300","An adult","206"]},{"w":0,"src":"Britannica","fr":["Le plus rapide ?","Le guépard","≈ 110 km/h","L’autruche","≈ 70 km/h"],"en":["Which is faster?","The cheetah","≈ 110 km/h","The ostrich","≈ 70 km/h"]},{"w":1,"src":"NOAA Fisheries","fr":["Le plus lourd ?","L’éléphant d’Afrique","jusqu’à ≈ 6 t","La baleine bleue","jusqu’à ≈ 150 t"],"en":["Which is heavier?","The African elephant","up to ≈ 6 t","The blue whale","up to ≈ 150 t"]},{"w":0,"src":"World Rugby / IFAB","fr":["Le plus de joueurs par équipe sur le terrain ?","Le rugby à XV","15","Le football","11"],"en":["More players per team on the field?","Rugby union","15","Football (soccer)","11"]},{"w":0,"src":"USDA FoodData Central","fr":["Le plus d’eau (en %) ?","Le concombre","≈ 95 %","La pastèque","≈ 92 %"],"en":["More water (in %)?","Cucumber","≈ 95%","Watermelon","≈ 92%"]},{"w":0,"src":"USDA FoodData Central","fr":["Le plus de calories (pour 100 g) ?","L’avocat","≈ 160 kcal","La banane","≈ 90 kcal"],"en":["More calories (per 100 g)?","Avocado","≈ 160 kcal","Banana","≈ 90 kcal"]},{"w":0,"src":"CTBUH (Council on Tall Buildings)","fr":["Le plus haut ?","Burj Khalifa (Dubaï)","828 m","Shanghai Tower","632 m"],"en":["Which is taller?","Burj Khalifa (Dubai)","828 m","Shanghai Tower","632 m"]},{"w":0,"src":"Britannica","fr":["Le plus long ?","La Volga","≈ 3 530 km","Le Danube","≈ 2 850 km"],"en":["Which is longer?","The Volga","≈ 3,530 km","The Danube","≈ 2,850 km"]},{"w":1,"src":"NOAA","fr":["Le plus grand ?","L’océan Atlantique","≈ 106 millions de km²","L’océan Pacifique","≈ 165 millions de km²"],"en":["Which is bigger?","The Atlantic Ocean","≈ 106 million km²","The Pacific Ocean","≈ 165 million km²"]},{"w":0,"src":"NOAA / mesure Chine-Népal (2020)","fr":["Le plus de mètres ?","La profondeur de la fosse des Mariannes","≈ 10 900 m","La hauteur de l’Everest","8 849 m"],"en":["More metres?","The depth of the Mariana Trench","≈ 10,900 m","The height of Everest","8,849 m"]},{"w":0,"src":"Union européenne / gouvernement des États-Unis","fr":["Le plus d’étoiles sur le drapeau ?","Les États-Unis","50","L’Union européenne","12"],"en":["More stars on the flag?","The United States","50","The European Union","12"]},{"w":0,"src":"AVMA (vétérinaires américains)","fr":["Le plus de dents (adulte) ?","Le chien","42","L’humain","32"],"en":["More teeth (adult)?","A dog","42","A human","32"]},{"w":0,"src":"NOAA Ocean Exploration","fr":["Le plus de cœurs ?","La pieuvre","3","L’humain","1"],"en":["More hearts?","An octopus","3","A human","1"]},{"w":0,"src":"Gouvernements suisse et belge","fr":["Le plus de langues officielles ?","La Suisse","4","La Belgique","3"],"en":["More official languages?","Switzerland","4","Belgium","3"]},{"w":1,"src":"NASA / Britannica","fr":["Le plus grand désert ?","Le Sahara","≈ 9 millions de km²","L’Antarctique","≈ 14 millions de km²"],"en":["Which is the bigger desert?","The Sahara","≈ 9 million km²","Antarctica","≈ 14 million km²"]},{"w":0,"src":"CIA World Factbook","fr":["Le plus de fuseaux horaires ?","La France (avec l’outre-mer)","12","La Russie","11"],"en":["More time zones?","France (with overseas territories)","12","Russia","11"]},{"w":1,"src":"NASA","fr":["Le plus de kilomètres ?","Le tour de la Terre à l’équateur","≈ 40 075 km","La distance Terre-Lune","≈ 384 400 km"],"en":["More kilometres?","Around the Earth at the equator","≈ 40,075 km","From the Earth to the Moon","≈ 384,400 km"]},{"w":0,"src":"ONU / Eurostat","fr":["Le moins d’habitants ?","L’Islande","≈ 390 000","Le Luxembourg","≈ 670 000"],"en":["Fewer people?","Iceland","≈ 390,000","Luxembourg","≈ 670,000"]},{"w":0,"src":"NASA","fr":["Le plus court ?","Une journée sur Terre","24 h","Une journée sur Mars","≈ 24 h 37"],"en":["Which is shorter?","A day on Earth","24 h","A day on Mars","≈ 24 h 37 min"]},{"w":1,"src":"Britannica","fr":["Le plus léger ?","Un litre d’eau","1 kg","Un litre d’huile","≈ 0,92 kg"],"en":["Which is lighter?","One litre of water","1 kg","One litre of oil","≈ 0.92 kg"]},{"w":0,"src":"USDA FoodData Central","fr":["Le moins de calories (pour 100 g) ?","La pomme","≈ 52 kcal","Le raisin","≈ 69 kcal"],"en":["Fewer calories (per 100 g)?","Apple","≈ 52 kcal","Grapes","≈ 69 kcal"]}]}</script>
+<script type="application/json" id="i18n">{"fr":{"game":"Plus ou Moins","title":"Plus ou <span>moins<\/span>","intro":"Deux choix, une seule bonne réponse. Touche celui qui en a le plus… ou le moins.","r1":"pour enchaîner un max de duels. Lis bien la question.","allSeen":"Tous les duels sont faits !","m1":"Pas si évident, hein ? Regarde les vrais chiffres.","miss":"Les ratés","hit":"Les bons choix","vs":"ou","r3":"seule partie compte. Les explications arrivent à la fin.","m2":"Solide ! Encore deux ou trois pièges et c’est le sans-faute.","m3":"Expert·e certifié·e. Ton équipe peut te remercier."},"en":{"game":"More or Less","title":"More or <span>less<\/span>","intro":"Two choices, one right answer. Tap the one with more… or less.","r1":"to take on as many face-offs as you can. Read the question carefully.","allSeen":"All face-offs done!","m1":"Not so obvious, right? Check the real numbers.","miss":"Missed","hit":"Got it","vs":"or","r3":"game counts. Explanations come at the end.","m2":"Solid! Two or three more traps and it’s a perfect run.","m3":"Certified expert. Your team owes you one."},"es":{"game":"Más o menos","title":"Más o <span>menos<\/span>","intro":"Dos opciones, una sola respuesta correcta. Toca la que tenga más… o menos.","r1":"para encadenar el máximo de duelos. Lee bien la pregunta.","allSeen":"¡Todos los duelos hechos!","m1":"No era tan obvio, ¿eh? Mira las cifras reales.","miss":"Fallos","hit":"Aciertos","vs":"o","r3":"sola partida cuenta. Las explicaciones llegan al final.","m2":"¡Muy bien! Dos o tres trampas más y es un pleno.","m3":"Experto certificado. Tu equipo te lo agradece."},"it":{"game":"Più o meno","title":"Più o <span>meno<\/span>","intro":"Due scelte, una sola risposta giusta. Tocca quella che ne ha di più… o di meno.","r1":"per affrontare più sfide possibile. Leggi bene la domanda.","allSeen":"Tutte le sfide fatte!","m1":"Non così ovvio, eh? Guarda i numeri veri.","miss":"Sbagliate","hit":"Giuste","vs":"o","r3":"sola partita conta. Le spiegazioni arrivano alla fine.","m2":"Ottimo! Ancora due o tre trappole ed è un percorso netto.","m3":"Esperto certificato. La tua squadra ti ringrazia."},"de":{"game":"Mehr oder weniger","title":"Mehr oder <span>weniger<\/span>","intro":"Zwei Optionen, nur eine ist richtig. Tipp auf die, die mehr hat… oder weniger.","r1":"um so viele Duelle wie möglich zu schaffen. Lies die Frage genau.","allSeen":"Alle Duelle geschafft!","m1":"Gar nicht so klar, oder? Schau dir die echten Zahlen an.","miss":"Daneben","hit":"Richtig","vs":"oder","r3":"Runde zählt. Die Erklärungen gibt’s am Ende.","m2":"Stark! Noch zwei, drei Fallen und es ist fehlerfrei.","m3":"Zertifizierte Expertise. Dein Team kann dir danken."},"nl":{"game":"Meer of minder","title":"Meer of <span>minder<\/span>","intro":"Twee keuzes, één goed antwoord. Tik op degene met meer… of minder.","r1":"om zoveel mogelijk duels te spelen. Lees de vraag goed.","allSeen":"Alle duels gespeeld!","m1":"Niet zo vanzelfsprekend, hè? Bekijk de echte cijfers.","miss":"Mis","hit":"Goed","vs":"of","r3":"spel telt. De uitleg krijg je aan het eind.","m2":"Sterk! Nog twee of drie valkuilen en je hebt een foutloze ronde.","m3":"Gecertificeerde expert. Je team mag je dankbaar zijn."},"pt":{"game":"Mais ou menos","title":"Mais ou <span>menos<\/span>","intro":"Duas opções, uma só resposta certa. Toca na que tem mais… ou menos.","r1":"para fazer o máximo de duelos. Lê bem a pergunta.","allSeen":"Todos os duelos feitos!","m1":"Não era assim tão óbvio, pois não? Vê os números reais.","miss":"Erradas","hit":"Certas","vs":"ou","r3":"partida conta. As explicações chegam no fim.","m2":"Muito bem! Mais duas ou três armadilhas e é um pleno.","m3":"Especialista certificado. A tua equipa agradece."},"pt-br":{"game":"Mais ou menos","title":"Mais ou <span>menos<\/span>","intro":"Duas opções, uma só resposta certa. Toque na que tem mais… ou menos.","r1":"para fazer o máximo de duelos. Leia bem a pergunta.","allSeen":"Todos os duelos feitos!","m1":"Não era tão óbvio, né? Veja os números reais.","miss":"Erradas","hit":"Certas","vs":"ou","r3":"partida vale. As explicações aparecem no final.","m2":"Mandou bem! Mais duas ou três pegadinhas e é gabarito.","m3":"Especialista certificado. Sua equipe agradece."},"ru":{"game":"Больше или меньше","title":"Больше или <span>меньше<\/span>","intro":"Два варианта, правильный один. Выбери, где больше… или меньше.","r1":"чтобы пройти как можно больше дуэлей. Читай вопрос внимательно.","allSeen":"Все дуэли пройдены!","m1":"Не так уж очевидно, правда? Посмотри на настоящие цифры.","miss":"Ошибки","hit":"Верно","vs":"или","r3":"игра засчитывается. Объяснения в конце.","m2":"Отлично! Ещё пара ловушек, и будет без ошибок.","m3":"Сертифицированный эксперт. Команда тебе благодарна."},"pl":{"game":"Więcej czy mniej","title":"Więcej czy <span>mniej<\/span>","intro":"Dwie opcje, jedna dobra odpowiedź. Dotknij tej, która ma więcej… albo mniej.","r1":"żeby rozegrać jak najwięcej pojedynków. Czytaj uważnie pytanie.","allSeen":"Wszystkie pojedynki rozegrane!","m1":"Nie takie oczywiste, co? Zobacz prawdziwe liczby.","miss":"Pudła","hit":"Trafione","vs":"czy","r3":"gra się liczy. Wyjaśnienia na końcu.","m2":"Świetnie! Jeszcze dwie, trzy pułapki i będzie bez błędu.","m3":"Certyfikowany ekspert. Twoja drużyna ci dziękuje."},"ro":{"game":"Mai mult sau mai puțin","title":"Mai mult sau <span>mai puțin<\/span>","intro":"Două variante, un singur răspuns corect. Atinge-o pe cea care are mai mult… sau mai puțin.","r1":"ca să joci cât mai multe dueluri. Citește bine întrebarea.","allSeen":"Toate duelurile gata!","m1":"Nu era chiar evident, nu? Vezi cifrele reale.","miss":"Greșite","hit":"Corecte","vs":"sau","r3":"joc contează. Explicațiile vin la final.","m2":"Bravo! Încă două-trei capcane și e fără greșeală.","m3":"Expert certificat. Echipa ta îți mulțumește."},"cs":{"game":"Více nebo méně","title":"Více nebo <span>méně<\/span>","intro":"Dvě možnosti, jedna správná odpověď. Klepni na tu, která má víc… nebo míň.","r1":"na co nejvíc soubojů. Čti otázku pozorně.","allSeen":"Všechny souboje hotové!","m1":"Není to tak jasné, co? Podívej se na skutečná čísla.","miss":"Vedle","hit":"Správně","vs":"nebo","r3":"hra se počítá. Vysvětlení přijdou na konci.","m2":"Super! Ještě dvě tři pasti a je to bez chyby.","m3":"Certifikovaný expert. Tvůj tým ti děkuje."},"sk":{"game":"Viac alebo menej","title":"Viac alebo <span>menej<\/span>","intro":"Dve možnosti, jedna správna odpoveď. Ťukni na tú, ktorá má viac… alebo menej.","r1":"na čo najviac súbojov. Čítaj otázku pozorne.","allSeen":"Všetky súboje hotové!","m1":"Nie je to také jasné, čo? Pozri sa na skutočné čísla.","miss":"Vedľa","hit":"Správne","vs":"alebo","r3":"hra sa počíta. Vysvetlenia prídu na konci.","m2":"Super! Ešte dve-tri pasce a je to bez chyby.","m3":"Certifikovaný expert. Tvoj tím ti ďakuje."},"hu":{"game":"Több vagy kevesebb","title":"Több vagy <span>kevesebb<\/span>","intro":"Két lehetőség, egy jó válasz. Koppints arra, amelyikből több van… vagy kevesebb.","r1":"hogy minél több párbajt lejátssz. Figyelmesen olvasd el a kérdést.","allSeen":"Minden párbaj kész!","m1":"Nem is olyan egyértelmű, ugye? Nézd meg a valódi számokat.","miss":"Mellé","hit":"Talált","vs":"vagy","r3":"játék számít. A magyarázatok a végén jönnek.","m2":"Szép! Még két-három csapda, és hibátlan.","m3":"Hivatalos szakértő. A csapatod hálás neked."},"tr":{"game":"Çok mu Az mı","title":"Çok mu <span>az mı<\/span>","intro":"İki seçenek, tek doğru cevap. Daha çok olana dokun… ya da daha az olana.","r1":"olabildiğince çok düello yapmak için. Soruyu dikkatli oku.","allSeen":"Tüm düellolar bitti!","m1":"O kadar da kolay değil, değil mi? Gerçek rakamlara bak.","miss":"Kaçanlar","hit":"Bilinenler","vs":"veya","r3":"oyun sayılır. Açıklamalar sonda.","m2":"Harika! İki üç tuzak daha ve hatasız.","m3":"Sertifikalı uzman. Takımın sana teşekkür ediyor."},"th":{"game":"มากหรือน้อย","title":"มากหรือ<span>น้อย<\/span>","intro":"สองตัวเลือก คำตอบถูกมีข้อเดียว แตะอันที่มากกว่า… หรือน้อยกว่า","r1":"เพื่อดวลให้ได้มากที่สุด อ่านคำถามให้ดี","allSeen":"ดวลครบทุกข้อแล้ว!","m1":"ไม่ง่ายอย่างที่คิดใช่ไหม ดูตัวเลขจริงกัน","miss":"ตอบผิด","hit":"ตอบถูก","vs":"หรือ","r3":"รอบเท่านั้นที่นับ คำอธิบายอยู่ตอนท้าย","m2":"เยี่ยม! อีกสองสามกับดักก็ไร้ที่ติแล้ว","m3":"ผู้เชี่ยวชาญตัวจริง ทีมของคุณต้องขอบคุณ"},"zh-hans":{"game":"比多少","title":"比<span>多少<\/span>","intro":"两个选项，只有一个正确。点更多的那个……或更少的那个。","r1":"尽可能多地完成对决。仔细看问题。","allSeen":"所有对决完成！","m1":"没那么简单吧？看看真实数字。","miss":"答错","hit":"答对","vs":"或","r3":"局计分，解释在最后揭晓。","m2":"很棒！再避开两三个陷阱就是满分。","m3":"认证专家。你的团队要感谢你。"},"zh-hant":{"game":"比多少","title":"比<span>多少<\/span>","intro":"兩個選項，只有一個正確。點更多的那個……或更少的那個。","r1":"盡可能多地完成對決。仔細看問題。","allSeen":"所有對決完成！","m1":"沒那麼簡單吧？看看真實數字。","miss":"答錯","hit":"答對","vs":"或","r3":"局計分，解說在最後揭曉。","m2":"很棒！再避開兩三個陷阱就是滿分。","m3":"認證專家。你的團隊要謝謝你。"},"ms":{"game":"Lebih atau Kurang","title":"Lebih atau <span>kurang<\/span>","intro":"Dua pilihan, satu jawapan betul. Ketik yang lebih banyak… atau lebih sedikit.","r1":"untuk menyelesaikan seberapa banyak pertarungan. Baca soalan dengan teliti.","allSeen":"Semua pertarungan selesai!","m1":"Tak semudah itu, kan? Lihat angka sebenar.","miss":"Salah","hit":"Betul","vs":"atau","r3":"permainan sahaja dikira. Penjelasan diberi di akhir.","m2":"Hebat! Dua tiga perangkap lagi dan tanpa silap.","m3":"Pakar bertauliah. Pasukan kamu berterima kasih."},"ar":{"game":"أكثر أم أقل","title":"أكثر أم <span>أقل<\/span>","intro":"خياران وإجابة صحيحة واحدة. اضغط على الأكثر… أو الأقل.","r1":"لخوض أكبر عدد من المواجهات. اقرأ السؤال جيدًا.","allSeen":"انتهت كل المواجهات!","m1":"ليس بهذه البساطة، أليس كذلك؟ انظر إلى الأرقام الحقيقية.","miss":"إجابات خاطئة","hit":"إجابات صحيحة","vs":"أم","r3":"جولة تُحتسب. الشروحات في النهاية.","m2":"رائع! تجنّب فخين أو ثلاثة أخرى وتكون النتيجة كاملة.","m3":"خبير معتمد. فريقك ممتن لك."},"ko":{"game":"많을까 적을까","title":"많을까 <span>적을까<\/span>","intro":"두 가지 중 정답은 하나. 더 많은 쪽을 누르세요… 아니면 더 적은 쪽.","r1":"최대한 많은 대결을 해 보세요. 질문을 잘 읽으세요.","allSeen":"모든 대결 완료!","m1":"생각보다 쉽지 않죠? 실제 숫자를 확인해 보세요.","miss":"오답","hit":"정답","vs":"또는","r3":"판만 점수로 인정돼요. 해설은 마지막에 나와요.","m2":"멋져요! 함정 두세 개만 더 피하면 만점이에요.","m3":"공인 전문가! 팀이 고마워할 거예요."},"vi":{"game":"Nhiều hay Ít","title":"Nhiều hay <span>ít<\/span>","intro":"Hai lựa chọn, một đáp án đúng. Chạm vào cái nhiều hơn… hoặc ít hơn.","r1":"để đấu càng nhiều lượt càng tốt. Đọc kỹ câu hỏi.","allSeen":"Đã xong mọi lượt đấu!","m1":"Không dễ như tưởng nhỉ? Xem số liệu thật nhé.","miss":"Sai","hit":"Đúng","vs":"hay","r3":"lượt được tính. Lời giải thích ở cuối.","m2":"Tuyệt! Thêm hai ba cái bẫy nữa là không sai câu nào.","m3":"Chuyên gia chính hiệu. Đội của bạn cảm ơn bạn."},"ja":{"game":"多い？少ない？","title":"多い？<span>少ない？<\/span>","intro":"選択肢は2つ、正解は1つ。多い方をタップ…または少ない方。","r1":"できるだけ多く対決しよう。問題文をよく読んで。","allSeen":"全対決クリア！","m1":"意外と難しいでしょ？本当の数字を見てみよう。","miss":"不正解","hit":"正解","vs":"または","r3":"回目だけがカウントされます。解説は最後に。","m2":"お見事！あと2、3個のワナを避ければパーフェクト。","m3":"認定エキスパート。チームが感謝しています。"}}</script>
+<script src="../../assets/sqd-i18n.js"></script>
+<script src="../../assets/sqd-core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SHOW=700; /* le temps de voir les vrais chiffres (le chrono continue) */
+let deck=[],i=0,res=[],lock=false,G=null;
+/* un duel : [question, choix A, valeur A, choix B, valeur B] ; w = 0 si A est la bonne réponse, 1 si c'est B */
+const side=(it,k)=>({lab:G.txt(it,1+2*k),val:G.txt(it,2+2*k)});
+
+function render(){
+  const d=deck[i];
+  G.count(i+1,deck.length);
+  $('ask').textContent=G.txt(d.it,0);
+  for(let p=0;p<2;p++){
+    const s=side(d.it,d.order[p]);
+    $('l'+p).textContent=s.lab;$('v'+p).textContent=s.val;
+    $('o'+p).classList.remove('right','wrong');
+  }
+  $('opts').classList.remove('shown');
+  const a=$('ask');a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop');
+  lock=false;
+}
+function answer(p){
+  if(lock||G.ended)return;
+  lock=true;
+  const d=deck[i],good=d.order.indexOf(d.it.w),win=p===good;
+  if(win)G.hit(d.ix+1);else G.miss(d.ix+1);
+  res.push({it:d.it,win});
+  $('o'+good).classList.add('right');if(!win)$('o'+p).classList.add('wrong');
+  $('opts').classList.add('shown');
+  setTimeout(()=>{
+    if(G.ended)return;
+    i++;
+    if(i>=deck.length){end('all');return}
+    render();
+  },SHOW);
+}
+function end(why){
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const line=r=>{
+    const rows=[0,1].map(k=>{const s=side(r.it,k),ok=k===r.it.w;
+      return '<span dir="auto" class="'+(ok?'good':'')+'">'+(ok?'✓ ':'')+esc(s.lab)+' : '+esc(s.val)+'</span>'}).join('');
+    return {q:G.txt(r.it,0),sub:'<span class="vals">'+rows+'</span>',subHtml:true,win:r.win};
+  };
+  G.finish(why,[
+    {cls:'ko',title:G.t('miss'),items:res.filter(r=>!r.win).map(line)},
+    {cls:'ok',title:G.t('hit'),items:res.filter(r=>r.win).map(line)}
+  ]);
+}
+
+SQD.boot({
+  slug:'plus-ou-moins',
+  start(g){
+    G=g;
+    const n=Number(G.C.perGame)||0,all=G.shuffle(G.C.items.map((it,ix)=>({it,ix,order:Math.random()<.5?[0,1]:[1,0]})));
+    deck=n>0?all.slice(0,n):all;i=0;res=[];
+    render();
+    G.timer.start(()=>end('time'));
+  },
+  keys(e){if(e.key==='ArrowUp'||e.key==='1')answer(0);else if(e.key==='ArrowDown'||e.key==='2')answer(1)}
+});
+$('o0').addEventListener('click',()=>answer(0));
+$('o1').addEventListener('click',()=>answer(1));
+}
+</script>
+</body>
+</html>
