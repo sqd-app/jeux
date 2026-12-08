@@ -48,13 +48,13 @@ const $=id=>document.getElementById(id);
 const CFG=JSON.parse($('cfg').textContent);
 const DUR=Math.max(30,Math.min(300,Number(CFG.duration)||60)),PPG=Number(CFG.pointsPerGood)||10;
 const PEN=Math.max(0,Number(CFG.penalty??3));
-const MAX=6; /* bulles à l'écran au maximum */
+const MAX=5; /* bulles à l'écran au maximum */
 let G=null,queue=[],bubs=[],out=new Map(),loop=0,lastSpawn=0,lastX=-999,hiddenAt=0;
 
 /* rythme : plus le chrono avance, plus les bulles arrivent vite */
 const prog=()=>1-G.timer.left/G.timer.length;
-const every=()=>900-320*prog();
-const rise=()=>5400-1700*prog();
+const every=()=>1300-300*prog();
+const rise=()=>7500-2000*prog();
 
 function pick(){
   const onScreen=new Set(bubs.map(b=>b.ix));
