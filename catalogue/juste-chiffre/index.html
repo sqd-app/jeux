@@ -117,7 +117,9 @@ function end(why){
   const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const line=r=>{
     const yours=Number.isNaN(r.x)?G.t('none'):G.t('yours',{v:withUnit(r.x,r.it)});
-    return {q:G.txt(r.it,0),win:r.pts>0,chip:r.pts>0&&r.pts<PPG?'≈ '+G.t('near'):undefined,subHtml:true,
+    const near=r.pts>0&&r.pts<PPG;
+    return {q:G.txt(r.it,0),win:r.pts>0,pts:r.pts,label:near?G.t('near'):undefined,cls:near?'near':undefined,
+      chip:near?'≈ '+G.t('near'):undefined,subHtml:true,
       sub:'<span class="ans"><span dir="auto">'+esc(yours)+'</span><b dir="auto">'+esc(G.t('right',{v:withUnit(r.it.v,r.it)}))+'</b>'+
           '<span dir="auto">'+esc(G.txt(r.it,2))+'</span></span>'};
   };
@@ -125,8 +127,6 @@ function end(why){
     {cls:'ko',title:G.t('miss'),items:res.filter(r=>!r.pts).map(line)},
     {cls:'ok',title:G.t('hit'),items:res.filter(r=>r.pts).map(line)}
   ]);
-  /* puce orange pour les réponses « pas loin » */
-  for(const el of document.querySelectorAll('#recap .res'))if(el.textContent.startsWith('≈'))el.classList.add('near');
 }
 
 SQD.boot({
