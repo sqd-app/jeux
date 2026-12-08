@@ -181,11 +181,14 @@ function boot(spec){
     spec.start(G);
   }
 
-  /* récap de fin : des groupes [{cls:'ko'|'ok', title, items:[{q, sub, win, chip}]}] */
+  /* récap de fin : des groupes [{cls:'ko'|'ok', title, items:[{q, sub, win, chip, pts, label, cls}]}] */
   function li(r){
     const el=document.createElement('li'),h=document.createElement('div'),b=document.createElement('b'),chip=document.createElement('span');
     h.className='h';b.textContent=r.q;b.dir='auto';
     chip.className='res '+(r.win?'ok':'ko');chip.textContent=r.chip||((r.win?'✓ ':'✗ ')+(r.win?t('ok'):t('ko')));
+    /* jeux à points variables : on affiche les points gagnés devant l'étiquette (« +5 · Pas loin ») */
+    if(r.pts!=null&&!G.fun){chip.textContent='';const b=document.createElement('bdi');b.dir='ltr';b.textContent=r.pts>0?'+'+r.pts:'0';chip.append(b,' · '+(r.label||(r.win?t('ok'):t('ko'))))}
+    if(r.cls)chip.classList.add(r.cls);
     h.append(b,chip);el.append(h);
     if(r.sub){const p=document.createElement('p');p.dir='auto';if(r.subHtml)p.innerHTML=r.sub;else p.textContent=r.sub;el.append(p)}
     return el;
