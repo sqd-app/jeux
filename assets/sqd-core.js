@@ -11,7 +11,8 @@
      slug: 'swipe-express',          // envoyé au collecteur avec le score
      start(G) {...},                 // lance une partie (G.fun = true en mode fun)
      keys(e, G) {...},               // optionnel : clavier pendant la partie
-     rules: [...]                    // optionnel : les 3 lignes de règles (badge + clé de texte)
+     rules: [...],                   // optionnel : les 3 lignes de règles (badge + clé de texte)
+     homeExtra(t) {...}              // optionnel : HTML ajouté sous les règles de l'accueil (ex. un exemple), refait à chaque langue
    })
 */
 (function(){
@@ -64,6 +65,7 @@ function boot(spec){
     '<div class="funbar" data-t="funTag"></div>'+
     '<section id="s-home" hidden><div class="hero"><h1 id="homeTitle"></h1><p id="homeIntro" dir="auto"></p></div>'+
     '<ul class="rules">'+rules.map((r,i)=>'<li><b id="rule'+i+'" dir="ltr"></b><span data-t="'+r.k+'"></span></li>').join('')+'</ul>'+
+    (spec.homeExtra?'<div id="homeExtra"></div>':'')+
     '<form id="form" novalidate><div class="err" id="formErr" hidden></div>'+
     '<label for="email" data-t="email"></label><input id="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>'+
     '<div class="duo2"><div><label for="fn" data-t="first"></label><input id="fn" autocomplete="given-name" maxlength="60" required></div>'+
@@ -88,6 +90,7 @@ function boot(spec){
     $('homeTitle').innerHTML=t('title');
     $('homeIntro').textContent=pick(C.theme)||t('intro');
     rules.forEach((r,i)=>{$('rule'+i).textContent=typeof r.b==='function'?r.b():r.b});
+    if(spec.homeExtra)$('homeExtra').innerHTML=spec.homeExtra(t);
   }
   const fmtDate=d=>{try{return new Date(d+'T00:00:00').toLocaleDateString(LOCALE[L]||L,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
   function msg(title,body,fun){$('msgTitle').textContent=title;$('msgTxt').textContent=body;$('funBtn').hidden=!fun;show('msg')}
