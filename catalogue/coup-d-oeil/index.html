@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Coup d'œil</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%2396E6B3' stroke='%23000' stroke-width='4'/%3E%3Cpath d='M8 32 C18 16 46 16 56 32 C46 48 18 48 8 32Z' fill='%23fff' stroke='%23000' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23E9FF60' stroke='%23000' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23000'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/sqd-core.css">
+<style>
+/* Coup d'œil : une image quelques secondes (chrono en pause), puis une question à 4 choix */
+.look{position:relative;border:2px solid #000;box-shadow:6px 6px 0 #000;background:#fff;overflow:hidden}
+.look img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.look .tag{position:absolute;inset-inline-start:10px;top:10px;background:#000;color:#fff;font:800 14px/1 Inter,system-ui,sans-serif;padding:7px 10px}
+.look .lbar{position:absolute;left:0;right:0;bottom:0;height:8px;background:rgba(0,0,0,.15)}
+.look .lbar i{display:block;height:100%;background:var(--c1);border-inline-end:2px solid #000;width:100%;transform-origin:left}
+[dir=rtl] .look .lbar i{transform-origin:right}
+.ask{background:var(--c2);color:var(--t2);font:900 clamp(19px,5.4vw,23px)/1.2 Epilogue,system-ui,sans-serif;padding:16px 18px;box-shadow:6px 6px 0 #000;margin-bottom:18px;min-height:86px;display:flex;align-items:center;text-wrap:balance}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{appearance:none;min-height:78px;padding:10px;background:#fff;color:#000;border:2px solid #000;box-shadow:4px 4px 0 #000;font:800 clamp(15px,4.4vw,18px)/1.2 Epilogue,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;text-wrap:balance}
+.opt:active{transform:scale(.97)}
+.opt.right{background:var(--ok)}.opt.wrong{background:var(--ko)}
+.opt:focus-visible{outline:3px solid #000;outline-offset:3px}
+.recap .vals{display:grid;gap:3px;margin-top:6px;font-size:15px}
+.recap .thumb{width:132px;aspect-ratio:3/2;object-fit:cover;border:2px solid #000;margin:2px 0 4px;display:block}
+@media(prefers-reduced-motion:reduce){.look .lbar i{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="10" fill="#96E6B3" stroke="#000" stroke-width="4"/><path d="M8 32 C18 16 46 16 56 32 C46 48 18 48 8 32Z" fill="#fff" stroke="#000" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="#E9FF60" stroke="#000" stroke-width="4"/><circle cx="32" cy="32" r="3" fill="#000"/></svg>
+    <span class="name" data-t="game"></span>
+  </div>
+
+  <section id="s-play" hidden>
+    <div class="look" id="look" hidden><img id="pic" alt=""><span class="tag" data-t="look"></span><span class="lbar"><i id="lookBar"></i></span></div>
+    <div id="quiz" hidden>
+      <div class="ask" id="ask" dir="auto" aria-live="polite"></div>
+      <div class="opts" id="opts">
+        <button type="button" class="opt" id="o0" dir="auto"></button><button type="button" class="opt" id="o1" dir="auto"></button>
+        <button type="button" class="opt" id="o2" dir="auto"></button><button type="button" class="opt" id="o3" dir="auto"></button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="cfg">{"client":"Exemple SquadEasy","op":"DEMO-COUPDOEIL","colors":{"primary":"#E9FF60","secondary":"#E1C19E"},"duration":60,"look":5,"perGame":0,"pointsPerGood":10,"opens":"","closes":"","endpoint":"","theme":{"fr":"Mémoire visuelle : 5 secondes pour tout voir, une question pour tout perdre.","en":"Visual memory: 5 seconds to see it all, one question to lose it all."},"items":[{"img":"img/01.svg","src":"Illustration SquadEasy","fr":["Combien de plantes y avait-il ?","3","2","4","5","Deux sur l’étagère, une au sol. Celle du sol, tout le monde l’oublie."],"en":["How many plants were there?","3","2","4","5","Two on the shelf, one on the floor. Everyone forgets the floor one."]},{"img":"img/02.svg","src":"Illustration SquadEasy","fr":["Quelle couleur de ballon n’y était PAS ?","Violet","Bleu","Jaune","Vert","Bleu, jaune, rouge et vert. Pas l’ombre d’un violet."],"en":["Which balloon colour was NOT there?","Purple","Blue","Yellow","Green","Blue, yellow, red and green. Not a hint of purple."]},{"img":"img/03.svg","src":"Illustration SquadEasy","fr":["Combien de voitures rouges ?","2","1","3","0","Deux rouges sur six voitures. La blanche et la noire servaient de leurres."],"en":["How many red cars?","2","1","3","0","Two red cars out of six. The white and black ones were decoys."]},{"img":"img/04.svg","src":"Illustration SquadEasy","fr":["Combien de poissons ?","7","5","6","8","Sept poissons : cinq orange, un jaune et un violet."],"en":["How many fish?","7","5","6","8","Seven fish: five orange, one yellow and one purple."]},{"img":"img/05.svg","src":"Illustration SquadEasy","fr":["Quelle heure indiquait l’horloge ?","3 h 45","9 h 15","4 h 45","3 h 15","La grande aiguille sur le 9, la petite presque sur le 4 : 3 h 45."],"en":["What time did the clock show?","3:45","9:15","4:45","3:15","Minute hand on the 9, hour hand almost on the 4: 3:45."]},{"img":"img/06.svg","src":"Illustration SquadEasy","fr":["Combien de fenêtres avait la maison ?","5","4","6","7","Trois en haut, deux en bas. La porte ne compte pas."],"en":["How many windows did the house have?","5","4","6","7","Three upstairs, two downstairs. The door doesn’t count."]},{"img":"img/07.svg","src":"Illustration SquadEasy","fr":["Quel fruit était le plus nombreux ?","Les citrons","Les oranges","Les pommes","Les kiwis","Quatre citrons, trois oranges, deux pommes. Et zéro kiwi."],"en":["Which fruit was there the most of?","Lemons","Oranges","Apples","Kiwis","Four lemons, three oranges, two apples. And zero kiwis."]},{"img":"img/08.svg","src":"Illustration SquadEasy","fr":["Combien d’étoiles brillaient dans le ciel ?","5","4","6","7","Cinq étoiles. Les fenêtres allumées ne comptent pas."],"en":["How many stars were shining in the sky?","5","4","6","7","Five stars. The lit windows don’t count."]},{"img":"img/09.svg","src":"Illustration SquadEasy","fr":["Quelle forme était au centre ?","Un triangle","Un cercle","Un carré","Une étoile","Un triangle violet, le seul de la grille."],"en":["Which shape was in the middle?","A triangle","A circle","A square","A star","A purple triangle, the only one in the grid."]},{"img":"img/10.svg","src":"Illustration SquadEasy","fr":["Où était le chat ?","Sur le canapé","Sous la table","Devant la fenêtre","Dans le carton","Roulé en boule sur le canapé. Évidemment."],"en":["Where was the cat?","On the sofa","Under the table","By the window","In the box","Curled up on the sofa. Obviously."]}]}</script>
+<script type="application/json" id="i18n">{"fr":{"game":"Coup d’œil","title":"Coup <span>d’œil<\/span>","intro":"Une image s’affiche quelques secondes, puis disparaît. Une question tombe. T’as bien regardé ?","r1":"pour répondre. Le chrono s’arrête pendant que tu regardes.","allSeen":"Plus d’images, t’as tout vu !","m1":"Les détails, c’est traître ! Regarde le récap.","look":"Regarde bien…","good":"Bonne réponse : {v}","yours":"Tu as répondu : {v}","r2":"par bonne réponse. Pas de malus si tu te plantes.","r3":"seule partie compte. Les explications arrivent à la fin.","m2":"Solide ! Encore deux ou trois pièges et c’est le sans-faute.","m3":"Expert·e certifié·e. Ton équipe peut te remercier.","miss":"Ce qui t’a piégé","hit":"Ce que tu as réussi"},"en":{"game":"Quick Look","title":"Quick <span>Look<\/span>","intro":"A picture shows for a few seconds, then vanishes. Then comes a question. Were you watching?","r1":"to answer. The clock stops while you look.","allSeen":"No more pictures, you’ve seen it all!","m1":"Details are sneaky! Check the recap.","look":"Look closely…","good":"Right answer: {v}","yours":"You answered: {v}","r2":"per right answer. No penalty if you get it wrong.","r3":"game counts. Explanations come at the end.","m2":"Solid! Two or three more traps and it’s a perfect run.","m3":"Certified expert. Your team owes you one.","miss":"What tricked you","hit":"What you got right"},"es":{"game":"Golpe de vista","title":"Golpe de <span>vista<\/span>","intro":"Una imagen aparece unos segundos y desaparece. Luego llega una pregunta. ¿Estabas atento?","r1":"para responder. El tiempo se detiene mientras miras.","allSeen":"¡No quedan más imágenes, lo has visto todo!","m1":"¡Los detalles engañan! Mira el resumen.","look":"Mira bien…","good":"Respuesta correcta: {v}","yours":"Respondiste: {v}","r2":"por respuesta correcta. Sin penalización si fallas.","r3":"sola partida cuenta. Las explicaciones llegan al final.","m2":"¡Muy bien! Dos o tres trampas más y es un pleno.","m3":"Experto certificado. Tu equipo te lo agradece.","miss":"Lo que te pilló","hit":"Lo que acertaste"},"it":{"game":"Colpo d’occhio","title":"Colpo <span>d’occhio<\/span>","intro":"Un’immagine appare per qualche secondo, poi sparisce. Arriva una domanda. Hai guardato bene?","r1":"per rispondere. Il tempo si ferma mentre guardi.","allSeen":"Immagini finite, hai visto tutto!","m1":"I dettagli ingannano! Guarda il riepilogo.","look":"Guarda bene…","good":"Risposta giusta: {v}","yours":"Hai risposto: {v}","r2":"per ogni risposta giusta. Nessuna penalità se sbagli.","r3":"sola partita conta. Le spiegazioni arrivano alla fine.","m2":"Ottimo! Ancora due o tre trappole ed è un percorso netto.","m3":"Esperto certificato. La tua squadra ti ringrazia.","miss":"Cosa ti ha fregato","hit":"Cosa hai indovinato"},"de":{"game":"Auf einen Blick","title":"Auf einen <span>Blick<\/span>","intro":"Ein Bild erscheint ein paar Sekunden und verschwindet. Dann kommt eine Frage. Hast du genau hingeschaut?","r1":"zum Antworten. Die Zeit stoppt, während du schaust.","allSeen":"Keine Bilder mehr, du hast alles gesehen!","m1":"Details sind tückisch! Schau dir die Auswertung an.","look":"Schau genau hin…","good":"Richtige Antwort: {v}","yours":"Deine Antwort: {v}","r2":"pro richtiger Antwort. Kein Abzug, wenn du danebenliegst.","r3":"Runde zählt. Die Erklärungen gibt’s am Ende.","m2":"Stark! Noch zwei, drei Fallen und es ist fehlerfrei.","m3":"Zertifizierte Expertise. Dein Team kann dir danken.","miss":"Was dich reingelegt hat","hit":"Was du richtig hattest"},"nl":{"game":"In één oogopslag","title":"In één <span>oogopslag<\/span>","intro":"Een afbeelding verschijnt een paar seconden en verdwijnt. Dan volgt een vraag. Heb je goed gekeken?","r1":"om te antwoorden. De tijd stopt terwijl je kijkt.","allSeen":"Geen afbeeldingen meer, je hebt alles gezien!","m1":"Details zijn verraderlijk! Bekijk het overzicht.","look":"Kijk goed…","good":"Juiste antwoord: {v}","yours":"Jouw antwoord: {v}","r2":"per goed antwoord. Geen strafpunten als je het mis hebt.","r3":"spel telt. De uitleg krijg je aan het eind.","m2":"Sterk! Nog twee of drie valkuilen en je hebt een foutloze ronde.","m3":"Gecertificeerde expert. Je team mag je dankbaar zijn.","miss":"Waar je in trapte","hit":"Wat je goed had"},"pt":{"game":"Num relance","title":"Num <span>relance<\/span>","intro":"Uma imagem aparece alguns segundos e desaparece. Depois vem uma pergunta. Estiveste atento?","r1":"para responder. O tempo para enquanto olhas.","allSeen":"Não há mais imagens, viste tudo!","m1":"Os detalhes enganam! Vê o resumo.","look":"Olha bem…","good":"Resposta certa: {v}","yours":"Respondeste: {v}","r2":"por cada resposta certa. Sem penalização se errares.","r3":"partida conta. As explicações chegam no fim.","m2":"Muito bem! Mais duas ou três armadilhas e é um pleno.","m3":"Especialista certificado. A tua equipa agradece.","miss":"O que te apanhou","hit":"O que acertaste"},"pt-br":{"game":"Olhada rápida","title":"Olhada <span>rápida<\/span>","intro":"Uma imagem aparece por alguns segundos e some. Depois vem uma pergunta. Você prestou atenção?","r1":"para responder. O tempo para enquanto você olha.","allSeen":"Acabaram as imagens, você viu tudo!","m1":"Os detalhes enganam! Veja o resumo.","look":"Olhe bem…","good":"Resposta certa: {v}","yours":"Você respondeu: {v}","r2":"por resposta certa. Sem penalidade se você errar.","r3":"partida vale. As explicações aparecem no final.","m2":"Mandou bem! Mais duas ou três pegadinhas e é gabarito.","m3":"Especialista certificado. Sua equipe agradece.","miss":"O que te pegou","hit":"O que você acertou"},"ru":{"game":"Один взгляд","title":"Один <span>взгляд<\/span>","intro":"Картинка появляется на несколько секунд и исчезает. Потом вопрос. Ты внимательно смотрел?","r1":"на ответы. Время стоит, пока ты смотришь.","allSeen":"Картинки закончились, ты всё увидел!","m1":"Детали коварны! Посмотри итоги.","look":"Смотри внимательно…","good":"Правильный ответ: {v}","yours":"Твой ответ: {v}","r2":"за каждый верный ответ. За ошибки штрафа нет.","r3":"игра засчитывается. Объяснения в конце.","m2":"Отлично! Ещё пара ловушек, и будет без ошибок.","m3":"Сертифицированный эксперт. Команда тебе благодарна.","miss":"На чём ты попался","hit":"Что ты угадал"},"pl":{"game":"Rzut oka","title":"Rzut <span>oka<\/span>","intro":"Obrazek pojawia się na kilka sekund i znika. Potem pada pytanie. Patrzyłeś uważnie?","r1":"na odpowiedzi. Czas stoi, kiedy patrzysz.","allSeen":"Koniec obrazków, wszystko widziałeś!","m1":"Szczegóły są podstępne! Zobacz podsumowanie.","look":"Patrz uważnie…","good":"Dobra odpowiedź: {v}","yours":"Twoja odpowiedź: {v}","r2":"za każdą dobrą odpowiedź. Bez kar za pomyłki.","r3":"gra się liczy. Wyjaśnienia na końcu.","m2":"Świetnie! Jeszcze dwie, trzy pułapki i będzie bez błędu.","m3":"Certyfikowany ekspert. Twoja drużyna ci dziękuje.","miss":"Co cię zmyliło","hit":"Twoje trafienia"},"ro":{"game":"Dintr-o privire","title":"Dintr-o <span>privire<\/span>","intro":"O imagine apare câteva secunde, apoi dispare. Urmează o întrebare. Ai fost atent?","r1":"ca să răspunzi. Timpul se oprește cât te uiți.","allSeen":"Gata imaginile, ai văzut tot!","m1":"Detaliile sunt înșelătoare! Vezi rezumatul.","look":"Uită-te bine…","good":"Răspuns corect: {v}","yours":"Ai răspuns: {v}","r2":"pentru fiecare răspuns corect. Fără penalizare dacă greșești.","r3":"joc contează. Explicațiile vin la final.","m2":"Bravo! Încă două-trei capcane și e fără greșeală.","m3":"Expert certificat. Echipa ta îți mulțumește.","miss":"Ce te-a păcălit","hit":"Ce ai nimerit"},"cs":{"game":"Jeden pohled","title":"Jeden <span>pohled<\/span>","intro":"Obrázek se na pár vteřin ukáže a zmizí. Pak přijde otázka. Díval ses pořádně?","r1":"na odpovědi. Čas se zastaví, když se díváš.","allSeen":"Obrázky došly, viděl jsi všechno!","m1":"Detaily jsou zrádné! Podívej se na přehled.","look":"Dívej se pořádně…","good":"Správná odpověď: {v}","yours":"Tvoje odpověď: {v}","r2":"za každou správnou odpověď. Za chybu žádná penalizace.","r3":"hra se počítá. Vysvětlení přijdou na konci.","m2":"Super! Ještě dvě tři pasti a je to bez chyby.","m3":"Certifikovaný expert. Tvůj tým ti děkuje.","miss":"Co tě nachytalo","hit":"Co ti vyšlo"},"sk":{"game":"Jeden pohľad","title":"Jeden <span>pohľad<\/span>","intro":"Obrázok sa na pár sekúnd ukáže a zmizne. Potom príde otázka. Pozeral si dobre?","r1":"na odpovede. Čas sa zastaví, keď sa pozeráš.","allSeen":"Obrázky sa minuli, videl si všetko!","m1":"Detaily sú zradné! Pozri sa na prehľad.","look":"Pozeraj dobre…","good":"Správna odpoveď: {v}","yours":"Tvoja odpoveď: {v}","r2":"za každú správnu odpoveď. Za chybu žiadna penalizácia.","r3":"hra sa počíta. Vysvetlenia prídu na konci.","m2":"Super! Ešte dve-tri pasce a je to bez chyby.","m3":"Certifikovaný expert. Tvoj tím ti ďakuje.","miss":"Čo ťa nachytalo","hit":"Čo ti vyšlo"},"hu":{"game":"Egy pillantás","title":"Egy <span>pillantás<\/span>","intro":"Egy kép pár másodpercre megjelenik, majd eltűnik. Jön egy kérdés. Jól figyeltél?","r1":"a válaszokra. Az idő megáll, amíg nézed a képet.","allSeen":"Elfogytak a képek, mindent láttál!","m1":"A részletek csalókák! Nézd meg az összesítőt.","look":"Figyelj jól…","good":"Helyes válasz: {v}","yours":"A válaszod: {v}","r2":"minden jó válaszért. Hibáért nincs levonás.","r3":"játék számít. A magyarázatok a végén jönnek.","m2":"Szép! Még két-három csapda, és hibátlan.","m3":"Hivatalos szakértő. A csapatod hálás neked.","miss":"Ami becsapott","hit":"Amit eltaláltál"},"tr":{"game":"Bir bakış","title":"Bir <span>bakış<\/span>","intro":"Bir resim birkaç saniye görünür, sonra kaybolur. Ardından bir soru gelir. İyi baktın mı?","r1":"cevaplamak için. Sen bakarken süre durur.","allSeen":"Resimler bitti, her şeyi gördün!","m1":"Detaylar sinsidir! Özete bak.","look":"İyi bak…","good":"Doğru cevap: {v}","yours":"Senin cevabın: {v}","r2":"her doğru cevap için. Yanlışa ceza yok.","r3":"oyun sayılır. Açıklamalar sonda.","m2":"Harika! İki üç tuzak daha ve hatasız.","m3":"Sertifikalı uzman. Takımın sana teşekkür ediyor.","miss":"Seni yanıltanlar","hit":"Bildiklerin"},"th":{"game":"แวบเดียว","title":"แวบ<span>เดียว<\/span>","intro":"ภาพจะขึ้นมาไม่กี่วินาทีแล้วหายไป จากนั้นมีคำถาม ดูดีแล้วหรือยัง?","r1":"สำหรับตอบ เวลาจะหยุดตอนที่ดูภาพ","allSeen":"ภาพหมดแล้ว ดูครบทุกภาพ!","m1":"รายละเอียดหลอกตาได้ ดูสรุปกัน","look":"ดูดี ๆ นะ…","good":"คำตอบที่ถูก: {v}","yours":"คุณตอบ: {v}","r2":"ต่อคำตอบที่ถูก ตอบผิดไม่หักคะแนน","r3":"รอบเท่านั้นที่นับ คำอธิบายอยู่ตอนท้าย","m2":"เยี่ยม! อีกสองสามกับดักก็ไร้ที่ติแล้ว","m3":"ผู้เชี่ยวชาญตัวจริง ทีมของคุณต้องขอบคุณ","miss":"ข้อที่พลาด","hit":"ข้อที่ตอบถูก"},"zh-hans":{"game":"一眼记忆","title":"一眼<span>记忆<\/span>","intro":"图片会显示几秒钟然后消失，接着出现一个问题。你看仔细了吗？","r1":"用于答题。看图时计时暂停。","allSeen":"图片看完了，你全都见过了！","m1":"细节最会骗人！看看总结。","look":"看仔细……","good":"正确答案：{v}","yours":"你的答案：{v}","r2":"每答对一题得分，答错不扣分。","r3":"局计分，解释在最后揭晓。","m2":"很棒！再避开两三个陷阱就是满分。","m3":"认证专家。你的团队要感谢你。","miss":"你被难住的","hit":"你答对的"},"zh-hant":{"game":"一眼記憶","title":"一眼<span>記憶<\/span>","intro":"圖片會顯示幾秒鐘然後消失，接著出現一個問題。你看仔細了嗎？","r1":"用於答題。看圖時計時暫停。","allSeen":"圖片看完了，你全都見過了！","m1":"細節最會騙人！看看總結。","look":"看仔細……","good":"正確答案：{v}","yours":"你的答案：{v}","r2":"每答對一題得分，答錯不扣分。","r3":"局計分，解說在最後揭曉。","m2":"很棒！再避開兩三個陷阱就是滿分。","m3":"認證專家。你的團隊要謝謝你。","miss":"你被難住的","hit":"你答對的"},"ms":{"game":"Sekilas Pandang","title":"Sekilas <span>Pandang<\/span>","intro":"Gambar muncul beberapa saat, kemudian hilang. Lepas itu soalan. Kamu tengok betul-betul?","r1":"untuk menjawab. Masa berhenti semasa kamu melihat.","allSeen":"Gambar sudah habis, kamu dah tengok semua!","m1":"Butiran memang licik! Lihat ringkasan.","look":"Tengok betul-betul…","good":"Jawapan betul: {v}","yours":"Jawapan kamu: {v}","r2":"untuk setiap jawapan betul. Tiada penalti jika salah.","r3":"permainan sahaja dikira. Penjelasan diberi di akhir.","m2":"Hebat! Dua tiga perangkap lagi dan tanpa silap.","m3":"Pakar bertauliah. Pasukan kamu berterima kasih.","miss":"Yang memerangkap kamu","hit":"Yang kamu betul"},"ar":{"game":"نظرة سريعة","title":"نظرة <span>سريعة<\/span>","intro":"تظهر صورة لبضع ثوانٍ ثم تختفي. ثم يأتي سؤال. هل كنت منتبهًا؟","r1":"للإجابة. يتوقف الوقت أثناء مشاهدة الصورة.","allSeen":"انتهت الصور، شاهدت كل شيء!","m1":"التفاصيل خادعة! انظر إلى الملخص.","look":"انظر جيدًا…","good":"الإجابة الصحيحة: {v}","yours":"إجابتك: {v}","r2":"لكل إجابة صحيحة. لا خصم عند الخطأ.","r3":"جولة تُحتسب. الشروحات في النهاية.","m2":"رائع! تجنّب فخين أو ثلاثة أخرى وتكون النتيجة كاملة.","m3":"خبير معتمد. فريقك ممتن لك.","miss":"ما أوقعك في الفخ","hit":"ما أصبت فيه"},"ko":{"game":"한눈에 보기","title":"한눈에 <span>보기<\/span>","intro":"그림이 몇 초 동안 나왔다가 사라져요. 그다음 질문이 나와요. 잘 봤나요?","r1":"동안 답하세요. 그림을 보는 동안에는 시간이 멈춰요.","allSeen":"그림을 모두 봤어요!","m1":"디테일은 은근히 까다롭죠? 요약을 확인해 보세요.","look":"잘 보세요…","good":"정답: {v}","yours":"내 답: {v}","r2":"정답마다 획득. 틀려도 감점 없어요.","r3":"판만 점수로 인정돼요. 해설은 마지막에 나와요.","m2":"멋져요! 함정 두세 개만 더 피하면 만점이에요.","m3":"공인 전문가! 팀이 고마워할 거예요.","miss":"헷갈렸던 문제","hit":"맞힌 문제"},"vi":{"game":"Liếc mắt","title":"Liếc <span>mắt<\/span>","intro":"Một bức hình hiện ra vài giây rồi biến mất. Sau đó là câu hỏi. Bạn đã nhìn kỹ chưa?","r1":"để trả lời. Thời gian dừng lại khi bạn xem hình.","allSeen":"Hết hình rồi, bạn đã xem hết!","m1":"Chi tiết dễ đánh lừa lắm! Xem phần tổng kết.","look":"Nhìn kỹ nhé…","good":"Đáp án đúng: {v}","yours":"Bạn trả lời: {v}","r2":"cho mỗi câu đúng. Sai không bị trừ điểm.","r3":"lượt được tính. Lời giải thích ở cuối.","m2":"Tuyệt! Thêm hai ba cái bẫy nữa là không sai câu nào.","m3":"Chuyên gia chính hiệu. Đội của bạn cảm ơn bạn.","miss":"Câu làm bạn mắc bẫy","hit":"Câu bạn trả lời đúng"},"ja":{"game":"ひと目チェック","title":"ひと目<span>チェック<\/span>","intro":"画像が数秒だけ表示されて消えます。そのあと質問。ちゃんと見てた？","r1":"で答えよう。画像を見ている間はタイマーが止まるよ。","allSeen":"画像は全部見たよ！","m1":"細かいところは手強い！まとめを確認しよう。","look":"よく見て…","good":"正解：{v}","yours":"あなたの答え：{v}","r2":"正解ごとに獲得。間違えても減点なし。","r3":"回目だけがカウントされます。解説は最後に。","m2":"お見事！あと2、3個のワナを避ければパーフェクト。","m3":"認定エキスパート。チームが感謝しています。","miss":"引っかかった問題","hit":"正解した問題"}}</script>
+<script src="../../assets/sqd-i18n.js"></script>
+<script src="../../assets/sqd-core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CFG=JSON.parse($('cfg').textContent);
+const LOOK=Math.max(2,Math.min(10,Number(CFG.look)||5))*1000,FLASH=260;
+let G=null,deck=[],i=0,res=[],lock=true,lookT=0;
+/* une image : img + [question, bonne réponse, fausse 1, fausse 2, fausse 3, explication] ; bonne réponse = 1 */
+
+function preload(k){if(deck[k]){const im=new Image();im.src=deck[k].it.img}}
+async function show(){
+  const d=deck[i];lock=true;
+  G.count(i+1,deck.length);
+  G.timer.pause(); /* le chrono ne tourne pas pendant qu'on regarde */
+  $('quiz').hidden=true;const pic=$('pic');pic.src=d.it.img;
+  try{await pic.decode()}catch(e){}
+  if(G.ended)return;
+  $('look').hidden=false;
+  const bar=$('lookBar');bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;
+  bar.style.transition='transform '+LOOK+'ms linear';bar.style.transform='scaleX(0)';
+  preload(i+1);
+  lookT=setTimeout(ask,LOOK);
+}
+function ask(){
+  if(G.ended)return;
+  const d=deck[i];
+  $('look').hidden=true;$('quiz').hidden=false;
+  $('ask').textContent=G.txt(d.it,0);
+  d.order.forEach((k,p)=>{const b=$('o'+p);b.textContent=G.txt(d.it,1+k);b.classList.remove('right','wrong')});
+  const a=$('ask');a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop');
+  G.timer.resume();lock=false;
+}
+function answer(p){
+  if(lock||G.ended)return;
+  lock=true;
+  const d=deck[i],k=d.order[p],win=k===0;
+  if(win)G.hit(d.ix+1);else G.miss(d.ix+1);
+  res.push({it:d.it,win,k});
+  $('o'+p).classList.add(win?'right':'wrong');
+  setTimeout(()=>{if(G.ended)return;i++;if(i>=deck.length){end('all');return}show()},FLASH);
+}
+function end(why){
+  clearTimeout(lookT);
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fill=(key,v)=>esc(G.t(key,{v:'\u0001'})).replace('\u0001','<bdi>'+esc(v)+'</bdi>');
+  const line=r=>{
+    let h='<span class="vals"><img class="thumb" src="'+esc(r.it.img)+'" alt="">';
+    if(!r.win)h+='<span>'+fill('yours',G.txt(r.it,1+r.k))+'</span>';
+    h+='<b>'+fill('good',G.txt(r.it,1))+'</b>';
+    const ex=G.txt(r.it,5);if(ex)h+='<span dir="auto">'+esc(ex)+'</span>';
+    return {q:G.txt(r.it,0),sub:h+'</span>',subHtml:true,win:r.win};
+  };
+  G.finish(why,[
+    {cls:'ko',title:G.t('miss'),items:res.filter(r=>!r.win).map(line)},
+    {cls:'ok',title:G.t('hit'),items:res.filter(r=>r.win).map(line)}
+  ]);
+}
+for(let p=0;p<4;p++)$('o'+p).addEventListener('click',()=>answer(p));
+
+SQD.boot({
+  slug:'coup-d-oeil',
+  duration:60,
+  keys(e){const m={'1':0,'2':1,'3':2,'4':3}[e.key];if(m!=null)answer(m)},
+  start(g){
+    G=g;
+    const n=Number(G.C.perGame)||0,all=G.shuffle(G.C.items.map((it,ix)=>({it,ix,order:G.shuffle([0,1,2,3])})));
+    deck=n>0?all.slice(0,n):all;i=0;res=[];
+    G.timer.start(()=>end('time'));
+    preload(0);show();
+  }
+});
+}
+</script>
+</body>
+</html>
