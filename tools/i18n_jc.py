@@ -105,6 +105,32 @@ S = {
         '決定', 'パス', 'あなたの予想', 'あなたの答え：{v}', '正解：{v}', 'おしい', '未回答'],
 }
 
+TOL = {
+ "fr": "+{p} à {a} près · +{q} à {b} près",
+ "en": "+{p} within {a} · +{q} within {b}",
+ "es": "+{p} con un margen de {a} · +{q} con {b}",
+ "it": "+{p} entro {a} · +{q} entro {b}",
+ "de": "+{p} bei höchstens {a} · +{q} bei {b}",
+ "nl": "+{p} binnen {a} · +{q} binnen {b}",
+ "pt": "+{p} com margem de {a} · +{q} com {b}",
+ "pt-br": "+{p} com margem de {a} · +{q} com {b}",
+ "ru": "+{p} при точности {a} · +{q} при {b}",
+ "pl": "+{p} przy {a} · +{q} przy {b}",
+ "ro": "+{p} la {a} · +{q} la {b}",
+ "cs": "+{p} do {a} · +{q} do {b}",
+ "sk": "+{p} do {a} · +{q} do {b}",
+ "hu": "+{p} {a} eltérésig · +{q} {b} eltérésig",
+ "tr": "+{p}: {a} içinde · +{q}: {b} içinde",
+ "th": "+{p} ถ้าคลาดไม่เกิน {a} · +{q} ถ้าไม่เกิน {b}",
+ "zh-hans": "误差 {a} 内 +{p} · {b} 内 +{q}",
+ "zh-hant": "誤差 {a} 內 +{p} · {b} 內 +{q}",
+ "ms": "+{p} dalam {a} · +{q} dalam {b}",
+ "ar": "+{p} بفارق {a} · +{q} بفارق {b}",
+ "ko": "{a} 이내 +{p} · {b} 이내 +{q}",
+ "vi": "+{p} nếu lệch tối đa {a} · +{q} nếu lệch tối đa {b}",
+ "ja": "{a}以内で+{p} · {b}以内で+{q}"
+}
+
 def build():
     vof = load(os.path.join(ICI, 'i18n_vof.py'), 'i18n_vof').T
     pm = load(os.path.join(ICI, 'i18n_pm.py'), 'i18n_pm').build()
@@ -114,6 +140,7 @@ def build():
         d = dict(zip(NEW, vals))
         d.update({k: vof[lg][k] for k in FROM_VOF})
         d.update({k: pm[lg][k] for k in FROM_PM})
+        d['tol'] = TOL[lg]  # marges affichées sous la question ; {a} et {b} = « ±2 km »
         T[lg] = d
     assert set(T) == set(vof), set(vof) ^ set(T)
     for lg, d in T.items():
