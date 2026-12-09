@@ -2,7 +2,7 @@
 
 Démo : https://sqd-app.github.io/jeux/catalogue/code-secret/
 
-Zéro contenu. Le jeu tire un code de 4 couleurs parmi 6, chacune au plus une fois. Le joueur compose sa proposition puis Valider : un pion noir par couleur bien placée, un pion blanc par couleur présente mais mal placée. 8 essais par code, ou Passer. Les codes s'enchaînent jusqu'à la fin du chrono. Code craqué : flash vert. Raté ou passé : flash rouge, sans révéler le code. À la fin : « Ce qui t'a piégé » puis « Ce que tu as réussi », avec chaque code et le nombre d'essais.
+Zéro contenu. Le jeu tire un code de 4 couleurs parmi 6, chacune au plus une fois. Le joueur compose sa proposition puis Valider : une pastille s'affiche sous chaque couleur (verte = bien placée, jaune = dans le code mais ailleurs, grise = absente). Une ligne ratée est marquée ✗ et les couleurs absentes sont grisées dans la palette. 6 essais par code, ou Passer. Les codes s'enchaînent jusqu'à la fin du chrono. Code craqué : flash vert. Raté ou passé : flash rouge, sans révéler le code. À la fin : « Ce qui t'a piégé » puis « Ce que tu as réussi », avec chaque code et le nombre d'essais.
 
 - Barème : 10 pts par code craqué, 0 sinon. Un code entamé au moment du gong compte comme raté. Pas de malus.
 - Chrono : 120 s par défaut.
