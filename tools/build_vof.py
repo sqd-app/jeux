@@ -1,24 +1,15 @@
 """Génère une version client de Vrai ou Fake.
 
-Reprend la démo (catalogue/vrai-ou-fake/index.html) et remplace sa config
-(bloc <script type="application/json" id="cfg">) par celle du client.
-Un seul moteur à maintenir : la démo.
+Vrai ou Fake est bâti sur le socle commun depuis le 9/12/2026 : ce script appelle simplement
+tools/build_jeu.py (remplace la config de la démo et recale les liens vers /assets).
 
-Usage : python3 build_vof.py config.json clients/<client>/<code>/index.html [moteur.html]
+Usage : python3 tools/build_vof.py config.json clients/<client>/<code>/index.html
 """
-import json, os, re, sys
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_jeu import build
 
-ici = os.path.dirname(os.path.abspath(__file__))
-cfg, out = sys.argv[1:3]
-eng = sys.argv[3] if len(sys.argv) > 3 else os.path.join(ici, '..', 'catalogue', 'vrai-ou-fake', 'index.html')
-
-c = json.load(open(cfg, encoding='utf-8'))
-s = json.dumps(c, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-h = open(eng, encoding='utf-8').read()
-motif = re.compile(r'(<script type="application/json" id="cfg">)(.*?)(</script>)', re.S)
-if len(motif.findall(h)) != 1:
-    sys.exit('Bloc de config introuvable (ou en double) dans ' + eng)
-h = motif.sub(lambda m: m.group(1) + s + m.group(3), h)
-os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-open(out, 'w', encoding='utf-8').write(h)
-print(out, len(h.encode()), 'octets,', len(c.get('items', [])), 'affirmations')
+if __name__ == '__main__':
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    build('vrai-ou-fake', sys.argv[1], sys.argv[2])
