@@ -118,7 +118,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .card[data-d="4"]{background:var(--deep);z-index:6;opacity:0}
 .face{position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;justify-content:space-between;border-radius:inherit;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .15s;opacity:0}
 .card[data-d="0"] .face{opacity:1;transition:opacity .2s .1s,outline-color .15s}
-.pile.moving .card[data-d="0"] .face{transition:opacity .2s .3s,outline-color .15s}
+.pile.moving .card[data-d="0"] .face{transition:opacity .2s .4s,outline-color .15s}
 .card.ok .face{outline-color:var(--ok)}.card.ko .face{outline-color:var(--ko)}
 .card.fly{transition:transform .38s cubic-bezier(.55,0,.8,.2),opacity .38s;transform:translate(115%,-14%) rotate(18deg)!important;opacity:0;z-index:12}
 .ctop{display:flex;justify-content:space-between;align-items:center;min-height:30px}
@@ -135,7 +135,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 @keyframes pileIn{from{opacity:0;transform:translateY(70px) scale(.92)}to{opacity:1;transform:none}}
 .pile.enter .card[data-d="0"] .face{transition:none}
 /* +10 qui s'envole de la carte */
-.fly10{position:absolute;z-index:30;font:800 40px/1 'Epilogue',sans-serif;letter-spacing:-.04em;color:var(--ok);pointer-events:none;text-shadow:0 2px 0 rgba(255,255,255,.8);animation:fly10 1s var(--out) forwards}
+.fly10{position:absolute;z-index:30;font:800 34px/1 'Epilogue',sans-serif;letter-spacing:-.04em;color:var(--ok);pointer-events:none;text-shadow:0 2px 0 rgba(255,255,255,.8);will-change:transform,opacity}
 @keyframes fly10{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}18%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-120px) scale(.9)}}
 
 /* ---------- récap ---------- */
@@ -265,18 +265,24 @@ function setDepth(c,d){c.dataset.d=d;c.style.setProperty('--d',d)}
 /* la pile se construit au lancement : les cartes arrivent du fond une par une */
 function buildPile(){const p=$('pile');p.innerHTML='';cards=[];
  const n=Math.min(DEPTH,deck.length);for(let k=0;k<n;k++){const c=makeCard(k);setDepth(c,DEPTH);p.append(c);cards.push(c)}
- cards.forEach((c,k)=>setDepth(c,k));restart(p,'enter');$('n').textContent=1}
+ cards.forEach((c,k)=>setDepth(c,k));restart(p,'enter');setTimeout(()=>p.classList.remove('enter'),700);$('n').textContent=1}
 /* la carte de devant part, toutes les autres avancent d'un cran, une nouvelle arrive au fond */
 function advance(){const p=$('pile');p.classList.add('moving');clearTimeout(window._mv);window._mv=setTimeout(()=>p.classList.remove('moving'),600);cards.shift();cards.forEach((c,k)=>setDepth(c,k));
  const next=i+cards.length;if(next<deck.length){const c=makeCard(next);setDepth(c,DEPTH);p.append(c);cards.push(c);requestAnimationFrame(()=>requestAnimationFrame(()=>setDepth(c,cards.length-1)))}
  restart($('n'),'roll');$('n').textContent=i+1}
-function burst10(card){const a=$('app').getBoundingClientRect(),r=card.getBoundingClientRect();const s=document.createElement('span');s.className='fly10';s.textContent='+'+PPG;s.style.left=(r.left-a.left+r.width/2)+'px';s.style.top=(r.top-a.top+r.height*.3)+'px';$('app').append(s);setTimeout(()=>s.remove(),1050)}
+function burst10(card,done){const a=$('app').getBoundingClientRect(),r=card.getBoundingClientRect(),p=$('pts').getBoundingClientRect();
+ const s=document.createElement('span');s.className='fly10';s.textContent='+'+PPG;$('app').append(s);
+ const w=s.offsetWidth,h=s.offsetHeight;const x0=r.right-a.left-w-6,y0=r.top-a.top-h-4;const x1=p.left-a.left+p.width/2-w/2,y1=p.top-a.top+p.height/2-h/2;
+ s.style.left=x0+'px';s.style.top=y0+'px';
+ if(reduce){s.remove();done();return}
+ const anim=s.animate([{opacity:0,transform:'translate(0,8px) scale(.5)'},{opacity:1,transform:'translate(0,-10px) scale(1.15)',offset:.25},{opacity:1,transform:'translate(0,-14px) scale(1)',offset:.4},{opacity:1,offset:.85},{opacity:0,transform:'translate('+(x1-x0)+'px,'+(y1-y0)+'px) scale(.35)'}],{duration:820,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+ anim.onfinish=()=>{s.remove();done()}}
 
 function answer(v,btn){
  if(lock||ended||!cards.length)return;lock=true;restart(btn,'hit');
  const it=deck[i],win=(v===it.a),c=cards[0];
  res.push({it,win});c.classList.add(win?'ok':'ko');
- if(win){burst10(c);const from=score;score+=PPG;const p=$('pts');setTimeout(()=>{countTo(p,from,score,380,x=>x+' pts');restart(p,'bump')},260)}
+ if(win){const from=score;score+=PPG;const p=$('pts');burst10(c,()=>{countTo(p,from,score,320,x=>x+' pts');restart(p,'bump')})}
  setTimeout(()=>{c.classList.add('fly');setTimeout(()=>c.remove(),400);
    if(ended)return;i++;if(i>=deck.length){cards.shift();finish('all');return}advance();lock=false},420);
 }
