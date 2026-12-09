@@ -29,7 +29,7 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 ## Outils
 
 - `tools/sheet_to_config.py` : onglets Réglages + Contenu → config JSON.
-- `tools/build_vof.py` : reprend la démo Vrai ou Fake, y remplace la config et écrit la version client.
+- `tools/build_vof.py` : version client de Vrai ou Fake (raccourci vers `build_jeu.py vrai-ou-fake`).
 - `tools/i18n_vof.py` : les textes de l'interface Vrai ou Fake dans les 23 langues, réinjectés dans la démo.
 - `tools/i18n_core.py` : textes communs à tous les jeux (formulaire, score, mode fun), 23 langues → `assets/sqd-i18n.js`.
 - `tools/build_jeu.py <jeu> config.json [sortie]` : version démo ou client de n'importe quel jeu bâti sur le socle commun.
