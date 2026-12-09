@@ -1,0 +1,202 @@
+[
+ {
+  "img": "img/01.svg",
+  "fr": [
+   "Combien de plantes y avait-il ?",
+   "3",
+   "2",
+   "4",
+   "5",
+   "Deux sur l’étagère, une au sol. Celle du sol, tout le monde l’oublie."
+  ],
+  "en": [
+   "How many plants were there?",
+   "3",
+   "2",
+   "4",
+   "5",
+   "Two on the shelf, one on the floor. Everyone forgets the floor one."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/02.svg",
+  "fr": [
+   "Quelle couleur de ballon n’y était PAS ?",
+   "Violet",
+   "Bleu",
+   "Jaune",
+   "Vert",
+   "Bleu, jaune, rouge et vert. Pas l’ombre d’un violet."
+  ],
+  "en": [
+   "Which balloon colour was NOT there?",
+   "Purple",
+   "Blue",
+   "Yellow",
+   "Green",
+   "Blue, yellow, red and green. Not a hint of purple."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/03.svg",
+  "fr": [
+   "Combien de voitures rouges ?",
+   "2",
+   "1",
+   "3",
+   "0",
+   "Deux rouges sur six voitures. La blanche et la noire servaient de leurres."
+  ],
+  "en": [
+   "How many red cars?",
+   "2",
+   "1",
+   "3",
+   "0",
+   "Two red cars out of six. The white and black ones were decoys."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/04.svg",
+  "fr": [
+   "Combien de poissons ?",
+   "7",
+   "5",
+   "6",
+   "8",
+   "Sept poissons : cinq orange, un jaune et un violet."
+  ],
+  "en": [
+   "How many fish?",
+   "7",
+   "5",
+   "6",
+   "8",
+   "Seven fish: five orange, one yellow and one purple."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/05.svg",
+  "fr": [
+   "Quelle heure indiquait l’horloge ?",
+   "3 h 45",
+   "9 h 15",
+   "4 h 45",
+   "3 h 15",
+   "La grande aiguille sur le 9, la petite presque sur le 4 : 3 h 45."
+  ],
+  "en": [
+   "What time did the clock show?",
+   "3:45",
+   "9:15",
+   "4:45",
+   "3:15",
+   "Minute hand on the 9, hour hand almost on the 4: 3:45."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/06.svg",
+  "fr": [
+   "Combien de fenêtres avait la maison ?",
+   "5",
+   "4",
+   "6",
+   "7",
+   "Trois en haut, deux en bas. La porte ne compte pas."
+  ],
+  "en": [
+   "How many windows did the house have?",
+   "5",
+   "4",
+   "6",
+   "7",
+   "Three upstairs, two downstairs. The door doesn’t count."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/07.svg",
+  "fr": [
+   "Quel fruit était le plus nombreux ?",
+   "Les citrons",
+   "Les oranges",
+   "Les pommes",
+   "Les kiwis",
+   "Quatre citrons, trois oranges, deux pommes. Et zéro kiwi."
+  ],
+  "en": [
+   "Which fruit was there the most of?",
+   "Lemons",
+   "Oranges",
+   "Apples",
+   "Kiwis",
+   "Four lemons, three oranges, two apples. And zero kiwis."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/08.svg",
+  "fr": [
+   "Combien d’étoiles brillaient dans le ciel ?",
+   "5",
+   "4",
+   "6",
+   "7",
+   "Cinq étoiles. Les fenêtres allumées ne comptent pas."
+  ],
+  "en": [
+   "How many stars were shining in the sky?",
+   "5",
+   "4",
+   "6",
+   "7",
+   "Five stars. The lit windows don’t count."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/09.svg",
+  "fr": [
+   "Quelle forme était au centre ?",
+   "Un triangle",
+   "Un cercle",
+   "Un carré",
+   "Une étoile",
+   "Un triangle violet, le seul de la grille."
+  ],
+  "en": [
+   "Which shape was in the middle?",
+   "A triangle",
+   "A circle",
+   "A square",
+   "A star",
+   "A purple triangle, the only one in the grid."
+  ],
+  "src": "Illustration SquadEasy"
+ },
+ {
+  "img": "img/10.svg",
+  "fr": [
+   "Où était le chat ?",
+   "Sur le canapé",
+   "Sous la table",
+   "Devant la fenêtre",
+   "Dans le carton",
+   "Roulé en boule sur le canapé. Évidemment."
+  ],
+  "en": [
+   "Where was the cat?",
+   "On the sofa",
+   "Under the table",
+   "By the window",
+   "In the box",
+   "Curled up on the sofa. Obviously."
+  ],
+  "src": "Illustration SquadEasy"
+ }
+]
