@@ -53,12 +53,12 @@ const JEUX=[
  {slug:"line-up",nom:"Line Up",fam:"Logique",txt:"4 éléments à remettre dans le bon ordre, vite."},
  {slug:"l-intrus",nom:"L'Intrus",fam:"Logique",txt:"4 éléments, un seul n'a rien à faire là."},
  {slug:"mot-mystere",nom:"Mot mystère",fam:"Logique",txt:"Un indice, un mot caché, 6 essais pour le trouver."},
- {slug:"code-secret",nom:"Code secret",fam:"Logique",txt:"Une combinaison de 4 couleurs à deviner."},
+ {slug:"code-secret",nom:"Code secret",fam:"Logique",txt:"4 couleurs cachées, 8 essais : craque le code."},
  {slug:"memory",nom:"Match Up",fam:"Mémoire",txt:"Retrouve toutes les paires."},
  {slug:"coup-d-oeil",nom:"Coup d'œil",fam:"Mémoire",txt:"5 secondes pour regarder, puis une question piège."},
  {slug:"taquin",nom:"Taquin",fam:"Logique",txt:"Le visuel du challenge en puzzle glissant."}
 ];
-const LIVE=new Set(["vrai-ou-fake","swipe-express","plus-ou-moins","bubble-rush","juste-chiffre","line-up","l-intrus","mot-mystere"]); // slugs dont la démo est en ligne
+const LIVE=new Set(["vrai-ou-fake","swipe-express","plus-ou-moins","bubble-rush","juste-chiffre","line-up","l-intrus","mot-mystere","code-secret"]); // slugs dont la démo est en ligne
 const grid=document.getElementById("grid"),filters=document.querySelector(".filters");
 function render(f){grid.innerHTML="";JEUX.filter(j=>!f||j.fam===f).forEach(j=>{
   const live=LIVE.has(j.slug),el=document.createElement(live?"a":"div");
