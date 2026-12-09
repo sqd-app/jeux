@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Code secret</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%23B2B0FF' stroke='%23000' stroke-width='4'/%3E%3Ccircle cx='15' cy='32' r='6.5' fill='%23E0493C' stroke='%23000' stroke-width='3'/%3E%3Ccircle cx='26.5' cy='32' r='6.5' fill='%233D6FE0' stroke='%23000' stroke-width='3'/%3E%3Ccircle cx='38' cy='32' r='6.5' fill='%23F5C623' stroke='%23000' stroke-width='3'/%3E%3Ccircle cx='49.5' cy='32' r='6.5' fill='%236FB853' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/sqd-core.css">
+<style>
+/* Code secret : 4 couleurs parmi 6 (sans doublon), 8 essais par code */
+.ask{background:var(--c2);color:var(--t2);font:800 clamp(15px,4.3vw,18px)/1.25 Inter,system-ui,sans-serif;padding:11px 16px;box-shadow:5px 5px 0 #000;margin-bottom:12px;text-wrap:balance}
+.board{display:grid;gap:5px;justify-content:center;outline:0 solid transparent;outline-offset:5px}
+.board.f-ok{outline:5px solid var(--ok)}.board.f-ko{outline:5px solid var(--ko)}
+.row{display:flex;align-items:center;gap:8px;padding:3px 8px;border:2px solid transparent}
+.row.cur{border-color:#000;background:#fff}
+.slots{display:flex;gap:7px}
+.peg{width:var(--peg);height:var(--peg);border-radius:50%;border:2px dashed #b8b8b8;background:transparent;display:flex;align-items:center;justify-content:center;font-size:calc(var(--peg)*.42);line-height:1;color:#fff;padding:0;appearance:none}
+.peg.set{border:2px solid #000}
+button.peg{cursor:pointer}
+.fb{display:grid;grid-template-columns:repeat(2,calc(var(--peg)*.32));gap:3px;margin-inline-start:4px}
+.fb i{width:calc(var(--peg)*.32);height:calc(var(--peg)*.32);border-radius:50%;border:1.5px solid #c9c9c9;display:block}
+.fb i.b{background:#000;border-color:#000}.fb i.w{background:#fff;border-color:#000}
+.c0{background:#E0493C}.c1{background:#3D6FE0}.c2{background:#6FB853}.c3{background:#F5C623;color:#000}.c4{background:#9B5DE5}.c5{background:#F28C28;color:#000}
+.tools{display:flex;justify-content:space-between;align-items:center;min-height:26px;margin:8px 0 4px;gap:8px}
+.alert{font-size:13px;font-weight:700;color:var(--ko)}
+.skip{appearance:none;border:2px solid #000;background:#fff;color:#000;font:700 13px/1 Inter,system-ui,sans-serif;padding:6px 12px;cursor:pointer}
+.pal{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}
+.pal .peg{width:46px;height:46px;font-size:19px;border:2px solid #000;box-shadow:3px 3px 0 #000;cursor:pointer;touch-action:manipulation}
+.pal .peg:disabled{opacity:.25;box-shadow:none;cursor:default}
+.pal .peg:active{transform:scale(.94)}
+.acts{display:flex;gap:10px}
+.acts button{appearance:none;flex:1;height:48px;border:2px solid #000;font:800 16px/1 Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.acts .del{background:#fff;color:#000;flex:0 0 76px}
+.acts .ok{background:var(--c1);color:var(--t1);box-shadow:4px 4px 0 #000}
+.hint{text-align:center;font-size:12px;color:var(--soft);margin:10px 0 0}
+.recap .vals{display:grid;gap:4px;margin-top:6px;font-size:15px}
+.mini{display:inline-flex;gap:4px;vertical-align:middle}.mini .peg{--peg:22px;font-size:10px}
+@media(max-height:720px){.hint,.ask{display:none}.board{gap:3px}.row{padding:1px 6px}.tools{margin:5px 0 2px}.pal .peg{width:40px;height:40px;font-size:16px}.acts button{height:42px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="10" fill="#B2B0FF" stroke="#000" stroke-width="4"/><circle cx="15" cy="32" r="6.5" fill="#E0493C" stroke="#000" stroke-width="3"/><circle cx="26.5" cy="32" r="6.5" fill="#3D6FE0" stroke="#000" stroke-width="3"/><circle cx="38" cy="32" r="6.5" fill="#F5C623" stroke="#000" stroke-width="3"/><circle cx="49.5" cy="32" r="6.5" fill="#6FB853" stroke="#000" stroke-width="3"/></svg>
+    <span class="name" data-t="game"></span>
+  </div>
+
+  <section id="s-play" hidden>
+    <div class="ask" data-t="ask" dir="auto"></div>
+    <div class="board" id="board" dir="ltr"></div>
+    <div class="tools"><span class="alert" id="msg" aria-live="assertive"></span><button type="button" class="skip" id="skip" data-t="skip"></button></div>
+    <div class="pal" id="pal" dir="ltr"></div>
+    <div class="acts" dir="ltr"><button type="button" class="del" id="del" aria-label="⌫">⌫</button><button type="button" class="ok" id="check" data-t="check"></button></div>
+    <p class="hint" data-t="hint"></p>
+  </section>
+</div>
+
+<script type="application/json" id="cfg">{"client":"Exemple SquadEasy","op":"DEMO-CODESECRET","colors":{"primary":"#E9FF60","secondary":"#E1C19E"},"duration":120,"pointsPerGood":10,"opens":"","closes":"","endpoint":"","theme":{"fr":"100 % logique : déduis, élimine, craque le code.","en":"100% logic: deduce, eliminate, crack the code."},"items":[]}</script>
+<script type="application/json" id="i18n">{"fr":{"game":"Code secret","title":"Code <span>secret<\/span>","intro":"4 couleurs cachées, 8 essais. Craque un max de codes avant la fin du chrono.","r1":"pour craquer un max de codes.","r2c":"par code craqué. Pas de malus.","allSeen":"Plus de codes en stock !","m1":"Ces codes ne se laissent pas faire ! Regarde le récap.","hint":"● Noir : bonne couleur, bien placée. ○ Blanc : bonne couleur, mal placée. Chaque couleur sert une fois au plus.","ask":"Trouve les 4 couleurs, dans le bon ordre.","check":"Valider","skip":"Passer","codeN":"Code {v}","tries":"Craqué en {v} essais","tries1":"Craqué du premier coup !","secret":"Le code : {v}","short":"Il manque des couleurs","r3":"seule partie compte. Les explications arrivent à la fin.","m2":"Solide ! Encore deux ou trois pièges et c’est le sans-faute.","m3":"Expert·e certifié·e. Ton équipe peut te remercier.","miss":"Ce qui t’a piégé","hit":"Ce que tu as réussi"},"en":{"game":"Secret Code","title":"Secret <span>Code<\/span>","intro":"4 hidden colours, 8 tries. Crack as many codes as you can before time runs out.","r1":"to crack as many codes as you can.","r2c":"per code cracked. No penalty.","allSeen":"No more codes!","m1":"These codes fought back! Check the recap.","hint":"● Black: right colour, right spot. ○ White: right colour, wrong spot. Each colour is used once at most.","ask":"Find the 4 colours, in the right order.","check":"Check","skip":"Skip","codeN":"Code {v}","tries":"Cracked in {v} tries","tries1":"Cracked first time!","secret":"The code: {v}","short":"Some colours are missing","r3":"game counts. Explanations come at the end.","m2":"Solid! Two or three more traps and it’s a perfect run.","m3":"Certified expert. Your team owes you one.","miss":"What tricked you","hit":"What you got right"},"es":{"game":"Código secreto","title":"Código <span>secreto<\/span>","intro":"4 colores ocultos, 8 intentos. Descifra el máximo de códigos antes de que acabe el tiempo.","r1":"para descifrar el máximo de códigos.","r2c":"por código descifrado. Sin penalización.","allSeen":"¡No quedan más códigos!","m1":"¡Estos códigos se resistieron! Mira el resumen.","hint":"● Negro: color correcto, bien colocado. ○ Blanco: color correcto, mal colocado. Cada color se usa una vez como máximo.","ask":"Encuentra los 4 colores, en el orden correcto.","check":"Validar","skip":"Pasar","codeN":"Código {v}","tries":"Descifrado en {v} intentos","tries1":"¡A la primera!","secret":"El código: {v}","short":"Faltan colores","r3":"sola partida cuenta. Las explicaciones llegan al final.","m2":"¡Muy bien! Dos o tres trampas más y es un pleno.","m3":"Experto certificado. Tu equipo te lo agradece.","miss":"Lo que te pilló","hit":"Lo que acertaste"},"it":{"game":"Codice segreto","title":"Codice <span>segreto<\/span>","intro":"4 colori nascosti, 8 tentativi. Decifra più codici possibile prima della fine.","r1":"per decifrare più codici possibile.","r2c":"per codice decifrato. Nessuna penalità.","allSeen":"Codici finiti!","m1":"Codici tosti, eh? Guarda il riepilogo.","hint":"● Nero: colore giusto, al posto giusto. ○ Bianco: colore giusto, posto sbagliato. Ogni colore si usa al massimo una volta.","ask":"Trova i 4 colori, nell’ordine giusto.","check":"Conferma","skip":"Salta","codeN":"Codice {v}","tries":"Decifrato in {v} tentativi","tries1":"Al primo colpo!","secret":"Il codice: {v}","short":"Mancano dei colori","r3":"sola partita conta. Le spiegazioni arrivano alla fine.","m2":"Ottimo! Ancora due o tre trappole ed è un percorso netto.","m3":"Esperto certificato. La tua squadra ti ringrazia.","miss":"Cosa ti ha fregato","hit":"Cosa hai indovinato"},"de":{"game":"Geheimcode","title":"Geheim<span>code<\/span>","intro":"4 versteckte Farben, 8 Versuche. Knack so viele Codes wie möglich, bevor die Zeit abläuft.","r1":"um so viele Codes wie möglich zu knacken.","r2c":"pro geknacktem Code. Kein Abzug.","allSeen":"Keine Codes mehr!","m1":"Die Codes haben sich gewehrt! Schau dir die Auswertung an.","hint":"● Schwarz: richtige Farbe, richtige Stelle. ○ Weiß: richtige Farbe, falsche Stelle. Jede Farbe höchstens einmal.","ask":"Finde die 4 Farben in der richtigen Reihenfolge.","check":"Prüfen","skip":"Weiter","codeN":"Code {v}","tries":"In {v} Versuchen geknackt","tries1":"Beim ersten Versuch!","secret":"Der Code: {v}","short":"Es fehlen Farben","r3":"Runde zählt. Die Erklärungen gibt’s am Ende.","m2":"Stark! Noch zwei, drei Fallen und es ist fehlerfrei.","m3":"Zertifizierte Expertise. Dein Team kann dir danken.","miss":"Was dich reingelegt hat","hit":"Was du richtig hattest"},"nl":{"game":"Geheime code","title":"Geheime <span>code<\/span>","intro":"4 verborgen kleuren, 8 pogingen. Kraak zoveel mogelijk codes voor de tijd op is.","r1":"om zoveel mogelijk codes te kraken.","r2c":"per gekraakte code. Geen strafpunten.","allSeen":"Geen codes meer!","m1":"Taaie codes, hè? Bekijk het overzicht.","hint":"● Zwart: juiste kleur, juiste plek. ○ Wit: juiste kleur, verkeerde plek. Elke kleur hooguit één keer.","ask":"Vind de 4 kleuren, in de juiste volgorde.","check":"Controleer","skip":"Overslaan","codeN":"Code {v}","tries":"Gekraakt in {v} pogingen","tries1":"In één keer goed!","secret":"De code: {v}","short":"Er ontbreken kleuren","r3":"spel telt. De uitleg krijg je aan het eind.","m2":"Sterk! Nog twee of drie valkuilen en je hebt een foutloze ronde.","m3":"Gecertificeerde expert. Je team mag je dankbaar zijn.","miss":"Waar je in trapte","hit":"Wat je goed had"},"pt":{"game":"Código secreto","title":"Código <span>secreto<\/span>","intro":"4 cores escondidas, 8 tentativas. Decifra o máximo de códigos antes do fim do tempo.","r1":"para decifrar o máximo de códigos.","r2c":"por código decifrado. Sem penalização.","allSeen":"Não há mais códigos!","m1":"Estes códigos resistiram! Vê o resumo.","hint":"● Preto: cor certa, no sítio certo. ○ Branco: cor certa, sítio errado. Cada cor usa-se no máximo uma vez.","ask":"Encontra as 4 cores, pela ordem certa.","check":"Validar","skip":"Passar","codeN":"Código {v}","tries":"Decifrado em {v} tentativas","tries1":"À primeira!","secret":"O código: {v}","short":"Faltam cores","r3":"partida conta. As explicações chegam no fim.","m2":"Muito bem! Mais duas ou três armadilhas e é um pleno.","m3":"Especialista certificado. A tua equipa agradece.","miss":"O que te apanhou","hit":"O que acertaste"},"pt-br":{"game":"Código secreto","title":"Código <span>secreto<\/span>","intro":"4 cores escondidas, 8 tentativas. Decifre o máximo de códigos antes do tempo acabar.","r1":"para decifrar o máximo de códigos.","r2c":"por código decifrado. Sem penalidade.","allSeen":"Acabaram os códigos!","m1":"Esses códigos resistiram! Veja o resumo.","hint":"● Preto: cor certa, no lugar certo. ○ Branco: cor certa, lugar errado. Cada cor é usada no máximo uma vez.","ask":"Encontre as 4 cores, na ordem certa.","check":"Validar","skip":"Pular","codeN":"Código {v}","tries":"Decifrado em {v} tentativas","tries1":"De primeira!","secret":"O código: {v}","short":"Faltam cores","r3":"partida vale. As explicações aparecem no final.","m2":"Mandou bem! Mais duas ou três pegadinhas e é gabarito.","m3":"Especialista certificado. Sua equipe agradece.","miss":"O que te pegou","hit":"O que você acertou"},"ru":{"game":"Секретный код","title":"Секретный <span>код<\/span>","intro":"4 скрытых цвета, 8 попыток. Взломай как можно больше кодов, пока идёт время.","r1":"чтобы взломать как можно больше кодов.","r2c":"за каждый взломанный код. Без штрафов.","allSeen":"Коды закончились!","m1":"Коды оказались крепкими! Посмотри итоги.","hint":"● Чёрный: цвет и место верны. ○ Белый: цвет верный, место нет. Каждый цвет не больше одного раза.","ask":"Найди 4 цвета в правильном порядке.","check":"Проверить","skip":"Пропустить","codeN":"Код {v}","tries":"Взломан с {v} попыток","tries1":"С первой попытки!","secret":"Код: {v}","short":"Не хватает цветов","r3":"игра засчитывается. Объяснения в конце.","m2":"Отлично! Ещё пара ловушек, и будет без ошибок.","m3":"Сертифицированный эксперт. Команда тебе благодарна.","miss":"На чём ты попался","hit":"Что ты угадал"},"pl":{"game":"Tajny kod","title":"Tajny <span>kod<\/span>","intro":"4 ukryte kolory, 8 prób. Złam jak najwięcej kodów przed końcem czasu.","r1":"żeby złamać jak najwięcej kodów.","r2c":"za każdy złamany kod. Bez kar.","allSeen":"Koniec kodów!","m1":"Te kody się nie dały! Zobacz podsumowanie.","hint":"● Czarny: dobry kolor, dobre miejsce. ○ Biały: dobry kolor, złe miejsce. Każdy kolor najwyżej raz.","ask":"Znajdź 4 kolory w dobrej kolejności.","check":"Sprawdź","skip":"Pomiń","codeN":"Kod {v}","tries":"Złamany w {v} próbach","tries1":"Za pierwszym razem!","secret":"Kod: {v}","short":"Brakuje kolorów","r3":"gra się liczy. Wyjaśnienia na końcu.","m2":"Świetnie! Jeszcze dwie, trzy pułapki i będzie bez błędu.","m3":"Certyfikowany ekspert. Twoja drużyna ci dziękuje.","miss":"Co cię zmyliło","hit":"Twoje trafienia"},"ro":{"game":"Codul secret","title":"Codul <span>secret<\/span>","intro":"4 culori ascunse, 8 încercări. Sparge cât mai multe coduri până se termină timpul.","r1":"ca să spargi cât mai multe coduri.","r2c":"pentru fiecare cod spart. Fără penalizare.","allSeen":"Gata codurile!","m1":"Codurile astea au rezistat! Vezi rezumatul.","hint":"● Negru: culoare bună, la locul ei. ○ Alb: culoare bună, loc greșit. Fiecare culoare cel mult o dată.","ask":"Găsește cele 4 culori, în ordinea corectă.","check":"Verifică","skip":"Sari","codeN":"Codul {v}","tries":"Spart din {v} încercări","tries1":"Din prima!","secret":"Codul: {v}","short":"Lipsesc culori","r3":"joc contează. Explicațiile vin la final.","m2":"Bravo! Încă două-trei capcane și e fără greșeală.","m3":"Expert certificat. Echipa ta îți mulțumește.","miss":"Ce te-a păcălit","hit":"Ce ai nimerit"},"cs":{"game":"Tajný kód","title":"Tajný <span>kód<\/span>","intro":"4 skryté barvy, 8 pokusů. Prolom co nejvíc kódů, než vyprší čas.","r1":"na prolomení co nejvíce kódů.","r2c":"za každý prolomený kód. Bez trestů.","allSeen":"Kódy došly!","m1":"Ty kódy se nedaly! Podívej se na přehled.","hint":"● Černá: správná barva i místo. ○ Bílá: správná barva, špatné místo. Každá barva nejvýš jednou.","ask":"Najdi 4 barvy ve správném pořadí.","check":"Ověřit","skip":"Přeskočit","codeN":"Kód {v}","tries":"Prolomeno na {v} pokusů","tries1":"Hned napoprvé!","secret":"Kód: {v}","short":"Chybí barvy","r3":"hra se počítá. Vysvětlení přijdou na konci.","m2":"Super! Ještě dvě tři pasti a je to bez chyby.","m3":"Certifikovaný expert. Tvůj tým ti děkuje.","miss":"Co tě nachytalo","hit":"Co ti vyšlo"},"sk":{"game":"Tajný kód","title":"Tajný <span>kód<\/span>","intro":"4 skryté farby, 8 pokusov. Prelom čo najviac kódov, kým vyprší čas.","r1":"na prelomenie čo najviac kódov.","r2c":"za každý prelomený kód. Bez trestov.","allSeen":"Kódy sa minuli!","m1":"Tie kódy sa nedali! Pozri sa na prehľad.","hint":"● Čierna: správna farba aj miesto. ○ Biela: správna farba, zlé miesto. Každá farba najviac raz.","ask":"Nájdi 4 farby v správnom poradí.","check":"Overiť","skip":"Preskočiť","codeN":"Kód {v}","tries":"Prelomené na {v} pokusov","tries1":"Hneď na prvýkrát!","secret":"Kód: {v}","short":"Chýbajú farby","r3":"hra sa počíta. Vysvetlenia prídu na konci.","m2":"Super! Ešte dve-tri pasce a je to bez chyby.","m3":"Certifikovaný expert. Tvoj tím ti ďakuje.","miss":"Čo ťa nachytalo","hit":"Čo ti vyšlo"},"hu":{"game":"Titkos kód","title":"Titkos <span>kód<\/span>","intro":"4 rejtett szín, 8 próba. Törj fel minél több kódot, amíg tart az idő.","r1":"hogy minél több kódot feltörj.","r2c":"minden feltört kódért. Nincs levonás.","allSeen":"Elfogytak a kódok!","m1":"Ezek a kódok nem adták magukat! Nézd meg az összesítőt.","hint":"● Fekete: jó szín, jó helyen. ○ Fehér: jó szín, rossz helyen. Minden szín legfeljebb egyszer.","ask":"Találd meg a 4 színt, jó sorrendben.","check":"Ellenőrzés","skip":"Kihagyom","codeN":"{v}. kód","tries":"{v} próbából feltörve","tries1":"Elsőre feltörve!","secret":"A kód: {v}","short":"Hiányzó színek","r3":"játék számít. A magyarázatok a végén jönnek.","m2":"Szép! Még két-három csapda, és hibátlan.","m3":"Hivatalos szakértő. A csapatod hálás neked.","miss":"Ami becsapott","hit":"Amit eltaláltál"},"tr":{"game":"Gizli şifre","title":"Gizli <span>şifre<\/span>","intro":"4 gizli renk, 8 deneme. Süre bitmeden olabildiğince çok şifre kır.","r1":"olabildiğince çok şifre kırmak için.","r2c":"her kırılan şifre için. Ceza yok.","allSeen":"Şifreler bitti!","m1":"Bu şifreler direndi! Özete bak.","hint":"● Siyah: doğru renk, doğru yer. ○ Beyaz: doğru renk, yanlış yer. Her renk en fazla bir kez.","ask":"4 rengi doğru sırayla bul.","check":"Kontrol et","skip":"Geç","codeN":"Şifre {v}","tries":"{v} denemede kırıldı","tries1":"İlk denemede!","secret":"Şifre: {v}","short":"Renk eksik","r3":"oyun sayılır. Açıklamalar sonda.","m2":"Harika! İki üç tuzak daha ve hatasız.","m3":"Sertifikalı uzman. Takımın sana teşekkür ediyor.","miss":"Seni yanıltanlar","hit":"Bildiklerin"},"th":{"game":"รหัสลับ","title":"รหัส<span>ลับ<\/span>","intro":"4 สีที่ซ่อนอยู่ 8 ครั้ง ไขรหัสให้ได้มากที่สุดก่อนหมดเวลา","r1":"เพื่อไขรหัสให้ได้มากที่สุด","r2c":"ต่อรหัสที่ไขได้ ไม่มีหักคะแนน","allSeen":"รหัสหมดแล้ว!","m1":"รหัสพวกนี้ไม่ง่ายเลย ดูสรุปกัน","hint":"● ดำ: สีถูก ตำแหน่งถูก ○ ขาว: สีถูก ตำแหน่งผิด แต่ละสีใช้ได้ไม่เกินหนึ่งครั้ง","ask":"หา 4 สีให้ถูกลำดับ","check":"ตรวจ","skip":"ข้าม","codeN":"รหัส {v}","tries":"ไขได้ใน {v} ครั้ง","tries1":"ไขได้ตั้งแต่ครั้งแรก!","secret":"รหัส: {v}","short":"สียังไม่ครบ","r3":"รอบเท่านั้นที่นับ คำอธิบายอยู่ตอนท้าย","m2":"เยี่ยม! อีกสองสามกับดักก็ไร้ที่ติแล้ว","m3":"ผู้เชี่ยวชาญตัวจริง ทีมของคุณต้องขอบคุณ","miss":"ข้อที่พลาด","hit":"ข้อที่ตอบถูก"},"zh-hans":{"game":"秘密代码","title":"秘密<span>代码<\/span>","intro":"4 种隐藏颜色，8 次机会。在时间结束前破解尽可能多的代码。","r1":"尽可能多地破解代码。","r2c":"每破解一个代码。不扣分。","allSeen":"没有更多代码了！","m1":"这些代码真难破！看看总结。","hint":"● 黑：颜色和位置都对。○ 白：颜色对，位置不对。每种颜色最多用一次。","ask":"按正确顺序找出 4 种颜色。","check":"确认","skip":"跳过","codeN":"代码 {v}","tries":"{v} 次破解","tries1":"一次破解！","secret":"代码：{v}","short":"颜色不够","r3":"局计分，解释在最后揭晓。","m2":"很棒！再避开两三个陷阱就是满分。","m3":"认证专家。你的团队要感谢你。","miss":"你被难住的","hit":"你答对的"},"zh-hant":{"game":"秘密代碼","title":"秘密<span>代碼<\/span>","intro":"4 種隱藏顏色，8 次機會。在時間結束前破解盡可能多的代碼。","r1":"盡可能多地破解代碼。","r2c":"每破解一個代碼。不扣分。","allSeen":"沒有更多代碼了！","m1":"這些代碼真難破！看看總結。","hint":"● 黑：顏色和位置都對。○ 白：顏色對，位置不對。每種顏色最多用一次。","ask":"按正確順序找出 4 種顏色。","check":"確認","skip":"跳過","codeN":"代碼 {v}","tries":"{v} 次破解","tries1":"一次破解！","secret":"代碼：{v}","short":"顏色不夠","r3":"局計分，解說在最後揭曉。","m2":"很棒！再避開兩三個陷阱就是滿分。","m3":"認證專家。你的團隊要謝謝你。","miss":"你被難住的","hit":"你答對的"},"ms":{"game":"Kod Rahsia","title":"Kod <span>Rahsia<\/span>","intro":"4 warna tersembunyi, 8 cubaan. Pecahkan seberapa banyak kod sebelum masa tamat.","r1":"untuk memecahkan seberapa banyak kod.","r2c":"bagi setiap kod dipecahkan. Tiada penalti.","allSeen":"Kod sudah habis!","m1":"Kod ini degil! Lihat ringkasan.","hint":"● Hitam: warna betul, tempat betul. ○ Putih: warna betul, tempat salah. Setiap warna paling banyak sekali.","ask":"Cari 4 warna, ikut susunan yang betul.","check":"Semak","skip":"Langkau","codeN":"Kod {v}","tries":"Dipecahkan dalam {v} cubaan","tries1":"Kali pertama terus!","secret":"Kod: {v}","short":"Warna tidak cukup","r3":"permainan sahaja dikira. Penjelasan diberi di akhir.","m2":"Hebat! Dua tiga perangkap lagi dan tanpa silap.","m3":"Pakar bertauliah. Pasukan kamu berterima kasih.","miss":"Yang memerangkap kamu","hit":"Yang kamu betul"},"ar":{"game":"الرمز السري","title":"الرمز <span>السري<\/span>","intro":"4 ألوان مخفية و8 محاولات. اكسر أكبر عدد من الرموز قبل انتهاء الوقت.","r1":"لكسر أكبر عدد من الرموز.","r2c":"لكل رمز تكسره. بلا خصم.","allSeen":"انتهت الرموز!","m1":"هذه الرموز قاومت! انظر إلى الملخص.","hint":"● أسود: اللون والمكان صحيحان. ○ أبيض: اللون صحيح والمكان خطأ. كل لون مرة واحدة على الأكثر.","ask":"اعثر على الألوان الأربعة بالترتيب الصحيح.","check":"تحقّق","skip":"تخطَّ","codeN":"الرمز {v}","tries":"كُسر في {v} محاولات","tries1":"من أول محاولة!","secret":"الرمز: {v}","short":"الألوان غير كافية","r3":"جولة تُحتسب. الشروحات في النهاية.","m2":"رائع! تجنّب فخين أو ثلاثة أخرى وتكون النتيجة كاملة.","m3":"خبير معتمد. فريقك ممتن لك.","miss":"ما أوقعك في الفخ","hit":"ما أصبت فيه"},"ko":{"game":"비밀 코드","title":"비밀 <span>코드<\/span>","intro":"숨은 색 4개, 기회는 8번. 시간 안에 최대한 많은 코드를 풀어 보세요.","r1":"최대한 많은 코드를 풀어 보세요.","r2c":"코드 하나 풀 때마다. 감점은 없어요.","allSeen":"코드가 더 없어요!","m1":"만만치 않은 코드였죠? 요약을 확인해 보세요.","hint":"● 검정: 색과 자리 모두 맞음. ○ 흰색: 색은 맞지만 자리가 다름. 각 색은 한 번까지만.","ask":"4가지 색을 올바른 순서로 찾으세요.","check":"확인","skip":"건너뛰기","codeN":"코드 {v}","tries":"{v}번 만에 풂","tries1":"한 번에 풀었어요!","secret":"정답: {v}","short":"색이 부족해요","r3":"판만 점수로 인정돼요. 해설은 마지막에 나와요.","m2":"멋져요! 함정 두세 개만 더 피하면 만점이에요.","m3":"공인 전문가! 팀이 고마워할 거예요.","miss":"헷갈렸던 문제","hit":"맞힌 문제"},"vi":{"game":"Mã bí mật","title":"Mã <span>bí mật<\/span>","intro":"4 màu ẩn, 8 lượt. Phá càng nhiều mã càng tốt trước khi hết giờ.","r1":"để phá được càng nhiều mã càng tốt.","r2c":"cho mỗi mã phá được. Không bị trừ điểm.","allSeen":"Hết mã rồi!","m1":"Mấy mã này lì thật! Xem phần tổng kết.","hint":"● Đen: đúng màu, đúng chỗ. ○ Trắng: đúng màu, sai chỗ. Mỗi màu dùng tối đa một lần.","ask":"Tìm 4 màu theo đúng thứ tự.","check":"Kiểm tra","skip":"Bỏ qua","codeN":"Mã {v}","tries":"Phá sau {v} lượt","tries1":"Phá ngay lần đầu!","secret":"Mã: {v}","short":"Chưa đủ màu","r3":"lượt được tính. Lời giải thích ở cuối.","m2":"Tuyệt! Thêm hai ba cái bẫy nữa là không sai câu nào.","m3":"Chuyên gia chính hiệu. Đội của bạn cảm ơn bạn.","miss":"Câu làm bạn mắc bẫy","hit":"Câu bạn trả lời đúng"},"ja":{"game":"シークレットコード","title":"シークレット<span>コード<\/span>","intro":"隠れた4色、チャンスは8回。時間内にできるだけ多くのコードを解こう。","r1":"できるだけ多くのコードを解こう。","r2c":"コードを1つ解くごとに。減点なし。","allSeen":"コードはもうない！","m1":"手強いコードだったね！まとめを確認しよう。","hint":"● 黒：色も位置も正解。○ 白：色は正解、位置が違う。各色は1回まで。","ask":"4色を正しい順番で当てよう。","check":"判定","skip":"スキップ","codeN":"コード {v}","tries":"{v}回で解読","tries1":"一発で解読！","secret":"正解：{v}","short":"色が足りない","r3":"回目だけがカウントされます。解説は最後に。","m2":"お見事！あと2、3個のワナを避ければパーフェクト。","m3":"認定エキスパート。チームが感謝しています。","miss":"引っかかった問題","hit":"正解した問題"}}</script>
+<script src="../../assets/sqd-i18n.js"></script>
+<script src="../../assets/sqd-core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CFG=JSON.parse($('cfg').textContent);
+const DUR=Math.max(60,Math.min(180,Number(CFG.duration)||120)),PPG=Number(CFG.pointsPerGood)||10;
+const PEGS=4,COLORS=6,TRIES=8,FLASH=650;
+const SYM=['●','▲','■','◆','★','✚']; /* un symbole par couleur, pour les daltoniens */
+let G=null,n=0,res=[],row=0,cur=[],secret=[],lock=false;
+
+const peg=(c,tag)=>{const e=document.createElement(tag||'span');e.className='peg'+(c!=null?' set c'+c:'');if(c!=null)e.textContent=SYM[c];return e};
+function newCode(){
+  n++;row=0;cur=[];
+  secret=G.shuffle([0,1,2,3,4,5]).slice(0,PEGS);
+  const cnt=$('count');if(cnt)cnt.textContent=G.t('codeN',{v:n});
+  const b=$('board');b.className='board';b.replaceChildren();
+  for(let r=0;r<TRIES;r++){
+    const rw=document.createElement('div');rw.className='row';
+    const sl=document.createElement('div');sl.className='slots';
+    for(let p=0;p<PEGS;p++){const s=peg(null,'button');s.type='button';s.dataset.p=p;s.tabIndex=-1;s.addEventListener('click',()=>{if(r===row)clearAt(p)});sl.append(s)}
+    const fb=document.createElement('div');fb.className='fb';for(let p=0;p<PEGS;p++)fb.append(document.createElement('i'));
+    rw.append(sl,fb);b.append(rw);
+  }
+  $('msg').textContent='';paint();size();lock=false;
+}
+function paint(){
+  const rows=$('board').children;
+  for(let r=0;r<rows.length;r++)rows[r].classList.toggle('cur',r===row);
+  const sl=rows[row].querySelector('.slots').children;
+  for(let p=0;p<PEGS;p++){const c=cur[p];sl[p].className='peg'+(c!=null?' set c'+c:'');sl[p].textContent=c!=null?SYM[c]:''}
+  for(const b of $('pal').children)b.disabled=cur.includes(Number(b.dataset.c));
+}
+function add(c){
+  if(lock||G.ended||cur.includes(c))return;
+  const p=[0,1,2,3].find(k=>cur[k]==null);if(p==null)return;
+  cur[p]=c;$('msg').textContent='';paint();
+}
+function clearAt(p){if(lock||G.ended)return;delete cur[p];paint()}
+function back(){
+  if(lock||G.ended)return;
+  for(let p=PEGS-1;p>=0;p--)if(cur[p]!=null){delete cur[p];break}
+  paint();
+}
+function check(){
+  if(lock||G.ended)return;
+  if([0,1,2,3].some(p=>cur[p]==null)){$('msg').textContent=G.t('short');return}
+  let b=0,w=0;
+  cur.forEach((c,p)=>{if(secret[p]===c)b++;else if(secret.includes(c))w++});
+  const fb=$('board').children[row].querySelector('.fb').children;
+  for(let k=0;k<PEGS;k++)fb[k].className=k<b?'b':k<b+w?'w':'';
+  if(b===PEGS)return done(true,row+1);
+  if(row===TRIES-1)return done(false,null);
+  row++;cur=[];paint();
+}
+function done(win,tries){
+  lock=true;
+  if(win)G.hit(n);else G.miss(n);
+  res.push({n,win,tries,code:secret.slice()});
+  $('board').classList.add(win?'f-ok':'f-ko');
+  setTimeout(()=>{if(!G.ended)newCode()},FLASH);
+}
+function size(){
+  const root=document.documentElement;
+  let p=Math.max(22,Math.min(38,Math.floor(innerHeight*.045)));
+  root.style.setProperty('--peg',p+'px');
+  while(p>22&&root.scrollHeight>innerHeight){p-=2;root.style.setProperty('--peg',p+'px')}
+}
+function end(why){
+  const pegs=code=>'<span class="mini">'+code.map(c=>'<span class="peg set c'+c+'">'+SYM[c]+'</span>').join('')+'</span>';
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  /* le code en cours au moment du gong compte comme raté, s'il a été entamé */
+  if(why==='time'&&!lock&&(row>0||cur.some(c=>c!=null))){G.miss(n);res.push({n,win:false,tries:null,code:secret.slice()})}
+  const line=r=>{
+    let h='<span class="vals"><span><b>'+esc(G.t('secret',{v:'\u0001'})).replace('\u0001','</b>'+pegs(r.code)+'<b>')+'</b></span>';
+    if(r.win)h+='<span>'+esc(r.tries===1?G.t('tries1'):G.t('tries',{v:r.tries}))+'</span>';
+    return {q:G.t('codeN',{v:r.n}),sub:h+'</span>',subHtml:true,win:r.win};
+  };
+  G.finish(why,[
+    {cls:'ko',title:G.t('miss'),items:res.filter(r=>!r.win).map(line)},
+    {cls:'ok',title:G.t('hit'),items:res.filter(r=>r.win).map(line)}
+  ]);
+}
+
+for(let c=0;c<COLORS;c++){const b=peg(c,'button');b.type='button';b.dataset.c=c;b.setAttribute('aria-label',SYM[c]);b.addEventListener('click',()=>add(c));$('pal').append(b)}
+$('del').addEventListener('click',back);
+$('check').addEventListener('click',check);
+$('skip').addEventListener('click',()=>{if(!lock&&!G.ended)done(false,null)});
+addEventListener('resize',()=>{if(G&&!G.ended)size()});
+
+SQD.boot({
+  slug:'code-secret',
+  duration:120,
+  rules:[{b:()=>DUR+' s',k:'r1'},{b:()=>'+'+PPG,k:'r2c'},{b:'1',k:'r3'}],
+  keys(e){
+    if(e.key==='Enter'){e.preventDefault();check()}
+    else if(e.key==='Backspace'){e.preventDefault();back()}
+    else if(/^[1-6]$/.test(e.key))add(Number(e.key)-1);
+  },
+  start(g){
+    G=g;n=0;res=[];
+    newCode();
+    G.timer.start(()=>end('time'));
+  }
+});
+}
+</script>
+</body>
+</html>
