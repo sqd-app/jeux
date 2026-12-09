@@ -95,6 +95,8 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 @keyframes bump{30%{transform:scale(1.16)}100%{transform:none}}
 
 /* ---------- barre du haut ---------- */
+.top .pts,.rtop .pts{font-size:18px;line-height:1.4;padding:6px 12px;border-radius:10px}
+
 .top{padding:calc(20px + env(safe-area-inset-top)) 20px 0;position:relative;z-index:15}
 .top .row{display:flex;justify-content:space-between;align-items:center}
 .count{display:flex;align-items:baseline;gap:4px}
@@ -151,6 +153,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .ratio .big{font:800 168px/.78 'Epilogue',sans-serif;letter-spacing:-.05em}
 .ratio .of{font:800 64px/1 'Epilogue',sans-serif;letter-spacing:-.04em;color:var(--soft)}
 .mood{font:700 20px/1.2 'Epilogue',sans-serif;letter-spacing:-.02em;margin-bottom:20px}
+.saved .delay{display:flex;align-items:center;gap:5px;margin-top:4px;font-weight:400;font-size:12px;line-height:1.35;color:var(--soft)}
 .saved{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--c1) 30%,transparent);border-radius:var(--r12);padding:12px 16px;font-weight:600;font-size:14px;margin-bottom:20px}
 .toggle{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--tile);border-radius:999px;padding:4px;margin-bottom:20px}
 .toggle button{position:relative;z-index:1;border:0;background:none;height:36px;font-weight:600;font-size:14px;color:var(--soft);cursor:pointer;transition:color .2s}
@@ -232,7 +235,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       <div class="rtop in" style="--i:0"><span class="tag" id="why">Temps écoulé !</span><span class="pts" id="endPts">0 pts</span></div>
       <div class="ratio in" style="--i:1"><span class="big" id="good">0</span><span class="of" id="seen">/ 20</span></div>
       <p class="mood in" style="--i:2" id="mood"></p>
-      <div class="saved in" style="--i:3"><svg width="20" height="20" viewBox="0 0 256 256"><path fill="currentColor" d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg><span id="savedTxt"></span></div>
+      <div class="saved in" style="--i:3"><svg width="20" height="20" viewBox="0 0 256 256"><path fill="currentColor" d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z"/></svg><div><span id="savedTxt"></span><small class="delay"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>Tes points peuvent mettre un peu de temps à arriver dans l’app.</small></div></div>
       <div class="toggle in" style="--i:4" id="tog"><span class="knob"></span><button class="on" id="tKo"></button><button id="tOk"></button></div>
       <div class="list" id="list"></div>
       <div class="cta"><button class="btn main" id="again">Rejouer pour le fun</button></div>
