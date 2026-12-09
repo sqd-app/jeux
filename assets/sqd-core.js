@@ -13,6 +13,7 @@
      keys(e, G) {...},               // optionnel : clavier pendant la partie
      rules: [...],                   // optionnel : les 3 lignes de règles (badge + clé de texte)
      homeExtra(t) {...}              // optionnel : HTML ajouté sous les règles de l'accueil (ex. un exemple), refait à chaque langue
+     storeKey: 'vof'                 // optionnel : préfixe de la mémoire « déjà joué » du téléphone (défaut : slug)
    })
 */
 (function(){
@@ -104,7 +105,7 @@ function boot(spec){
 
   /* une seule partie qui compte par email : mémoire du téléphone + vérification par le collecteur */
   const P={email:'',fn:'',ln:''};
-  const key=()=>'sqd-'+spec.slug+':'+C.op+':'+P.email;
+  const key=()=>'sqd-'+(spec.storeKey||spec.slug)+':'+C.op+':'+P.email;
   const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   const already=()=>msg(t('already'),t('alreadyTxt'),true);
   $('form').addEventListener('submit',async e=>{
