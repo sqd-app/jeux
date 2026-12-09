@@ -58,7 +58,7 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 | 09 | Mot mystère | Logique | Prototype en ligne |
 | 10 | Code secret | Logique, zéro contenu | Prototype en ligne |
 | 11 | Match Up | Mémoire | Prototype en ligne |
-| 12 | Coup d'œil | Mémoire | Vague 2 |
+| 12 | Coup d'œil | Mémoire | Prototype en ligne |
 | 13 | Taquin | Logique, zéro contenu | Vague 2 |
 
 Vague 1 = après validation du pilote Vrai ou Fake. Vague 2 = le reste, sur le même modèle.

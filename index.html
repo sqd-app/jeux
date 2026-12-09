@@ -55,10 +55,10 @@ const JEUX=[
  {slug:"mot-mystere",nom:"Mot mystère",fam:"Logique",txt:"Un indice, un mot caché, 6 essais pour le trouver."},
  {slug:"code-secret",nom:"Code secret",fam:"Logique",txt:"4 couleurs cachées, 8 essais : craque le code."},
  {slug:"match-up",nom:"Match Up",fam:"Mémoire",txt:"Retourne les cartes, retrouve les paires."},
- {slug:"coup-d-oeil",nom:"Coup d'œil",fam:"Mémoire",txt:"5 secondes pour regarder, puis une question piège."},
+ {slug:"coup-d-oeil",nom:"Coup d'œil",fam:"Mémoire",txt:"Une image quelques secondes, puis une question piège."},
  {slug:"taquin",nom:"Taquin",fam:"Logique",txt:"Le visuel du challenge en puzzle glissant."}
 ];
-const LIVE=new Set(["vrai-ou-fake","swipe-express","plus-ou-moins","bubble-rush","juste-chiffre","line-up","l-intrus","mot-mystere","code-secret","match-up"]); // slugs dont la démo est en ligne
+const LIVE=new Set(["vrai-ou-fake","swipe-express","plus-ou-moins","bubble-rush","juste-chiffre","line-up","l-intrus","mot-mystere","code-secret","match-up","coup-d-oeil"]); // slugs dont la démo est en ligne
 const grid=document.getElementById("grid"),filters=document.querySelector(".filters");
 function render(f){grid.innerHTML="";JEUX.filter(j=>!f||j.fam===f).forEach(j=>{
   const live=LIVE.has(j.slug),el=document.createElement(live?"a":"div");
