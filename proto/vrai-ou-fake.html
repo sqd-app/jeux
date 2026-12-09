@@ -194,10 +194,11 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.in{opacity:1;transform:none}}
 
 /* réglages (prototype uniquement) */
-.dev{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;font:600 12px 'Inter',sans-serif}
-.dev summary{list-style:none;cursor:pointer;background:#000;color:#fff;opacity:.35;font-size:11px;border-radius:999px;padding:5px 9px}
+.dev{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:50;font:600 12px 'Inter',sans-serif}
+.dev summary{list-style:none;cursor:pointer;width:34px;height:34px;border-radius:999px;background:#000;color:#fff;opacity:.45;display:flex;align-items:center;justify-content:center;font-size:16px}
 .dev summary::-webkit-details-marker{display:none}.dev[open] summary{opacity:.85}
-.dev div{display:flex;flex-direction:column;gap:6px;margin-top:6px;align-items:flex-end}
+.dev div{position:absolute;left:0;top:42px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:rgba(0,0,0,.8);padding:10px;border-radius:14px;width:170px}
+.dev hr{width:100%;border:0;border-top:1px solid rgba(255,255,255,.2);margin:2px 0}
 .dev button{font:600 12px 'Inter',sans-serif;border:0;border-radius:999px;padding:6px 10px;background:#000;color:#fff;opacity:.8;cursor:pointer}
 </style>
 </head>
@@ -258,7 +259,13 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
   </section>
 </div></div>
 
-<details class="dev"><summary>Réglages proto</summary><div>
+<details class="dev"><summary title="Navigation du prototype">☰</summary><div>
+  <button onclick="goHome()">Accueil</button>
+  <button onclick="start();closeDev()">Jeu</button>
+  <button onclick="goEnd(.7)">Récap · 14 / 20</button>
+  <button onclick="goEnd(1)">Récap · sans-faute</button>
+  <button onclick="goEnd(.2)">Récap · raté</button>
+  <hr>
   <button onclick="setColors('#B2B0FF','#E9FF60')">Couleurs app</button>
   <button onclick="setColors('#E9FF60','#E1C19E')">Démo jaune</button>
   <button onclick="setColors('#003DA5','#FFC72C')">Client foncé</button>
@@ -275,7 +282,7 @@ let deck=[],i=0,res=[],score=0,lock=false,t0=0,left=0,raf=0,ended=false,lastSec=
 
 function ink(hex){const c=hex.replace('#','');const [r,g,b]=[0,2,4].map(k=>parseInt(c.substr(k,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b>.5?'#1E1E1E':'#FFFFFF'}
 function setColors(a,b){const s=document.documentElement.style;s.setProperty('--c1',a);s.setProperty('--t1',ink(a));s.setProperty('--c2',b);s.setProperty('--t2',ink(b))}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);document.querySelector('.dev').style.display=id==='home'?'':'none'}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function countTo(el,from,to,ms,fmt){if(reduce){el.textContent=fmt(to);return}const s=performance.now();(function f(n){const p=Math.min(1,(n-s)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(f)})(s)}
 function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
@@ -325,6 +332,13 @@ function tick(now){left=Math.max(0,DUR*1000-(now-t0));const s=Math.ceil(left/100
 function start(){deck=shuffle(ITEMS.slice()).slice(0,PER);i=0;res=[];score=0;streak=0;bonus=0;setStreak();ended=false;lock=false;lastSec=0;
  $('pts').textContent='0 pts';$('of').textContent='/ '+deck.length;show('play');buildPile();t0=performance.now();raf=requestAnimationFrame(tick)}
 $('go').onclick=start;$('again').onclick=start;
+function closeDev(){document.querySelector('.dev').open=false}
+function goHome(){cancelAnimationFrame(raf);ended=true;show('home');closeDev()}
+/* récap simulé : une partie de 20 avec le taux de réussite voulu, séries comprises */
+function goEnd(rate){cancelAnimationFrame(raf);deck=shuffle(ITEMS.slice()).slice(0,PER);res=[];score=0;bonus=0;streak=0;ended=false;
+ const n=deck.length,wins=Math.round(n*rate),flags=shuffle(Array.from({length:n},(_,k)=>k<wins));
+ deck.forEach((it,k)=>{const win=flags[k];res.push({it,win});if(win){streak++;score+=PPG;if(streak%3===0){score+=PPG;bonus+=PPG}}else streak=0});
+ closeDev();finish('time')}
 
 function finish(why){if(ended)return;ended=true;cancelAnimationFrame(raf);
  const good=res.filter(r=>r.win).length,seen=res.length,ratio=seen?good/seen:0;
