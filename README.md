@@ -55,7 +55,7 @@ Le contenu vient du fichier de programmation du client (onglets Réglages + Cont
 | 06 | Le Juste Chiffre | Culture | Prototype en ligne |
 | 07 | Line Up | Logique | Prototype en ligne |
 | 08 | L'Intrus | Logique | Prototype en ligne |
-| 09 | Mot mystère | Logique | Vague 2 |
+| 09 | Mot mystère | Logique | Prototype en ligne |
 | 10 | Code secret | Logique, zéro contenu | Vague 2 |
 | 11 | Match Up | Mémoire | Vague 1 |
 | 12 | Coup d'œil | Mémoire | Vague 2 |
