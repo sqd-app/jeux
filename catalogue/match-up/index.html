@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Match Up</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%2396E6B3' stroke='%23000' stroke-width='4'/%3E%3Crect x='11' y='14' width='18' height='36' rx='3' fill='%23E9FF60' stroke='%23000' stroke-width='4'/%3E%3Crect x='35' y='14' width='18' height='36' rx='3' fill='%23E9FF60' stroke='%23000' stroke-width='4'/%3E%3Cpath d='M16 32h8M40 32h8' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@800;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/sqd-core.css">
+<style>
+/* Match Up : 6 paires (12 cartes) par tableau, on retourne deux cartes à la fois */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.tile{appearance:none;border:0;padding:0;background:none;height:var(--ch);perspective:700px;cursor:pointer;touch-action:manipulation}
+.tile .in{position:relative;display:block;width:100%;height:100%;transition:transform .28s;transform-style:preserve-3d}
+.tile.up .in,.tile.done .in{transform:rotateY(180deg)}
+.tile .f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;border:2px solid #000;box-shadow:4px 4px 0 #000;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.tile .back{background:var(--c1);color:var(--t1);font:900 calc(var(--ch)*.36)/1 Epilogue,system-ui,sans-serif}
+.tile .face{transform:rotateY(180deg);background:#fff;color:#000;font:800 clamp(14px,4vw,17px)/1.15 Epilogue,system-ui,sans-serif;overflow-wrap:break-word;hyphens:manual}
+.tile .face.b{background:var(--c2);color:var(--t2);font:700 clamp(13px,3.7vw,15px)/1.2 Inter,system-ui,sans-serif}
+.tile.done .face{border-color:var(--ok);box-shadow:4px 4px 0 var(--ok);opacity:.55}
+.tile.bad .face{border-color:var(--ko);box-shadow:4px 4px 0 var(--ko)}
+.tile:focus-visible{outline:3px solid #000;outline-offset:3px}
+.hint{text-align:center;font-size:13px;color:var(--soft);margin:14px 0 0}
+.recap .vals{display:grid;gap:2px;margin-top:6px;font-size:15px}
+@media(max-height:720px){.hint{display:none}}
+@media(prefers-reduced-motion:reduce){.tile .in{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="10" fill="#96E6B3" stroke="#000" stroke-width="4"/><rect x="11" y="14" width="18" height="36" rx="3" fill="#E9FF60" stroke="#000" stroke-width="4"/><rect x="35" y="14" width="18" height="36" rx="3" fill="#E9FF60" stroke="#000" stroke-width="4"/><path d="M16 32h8M40 32h8" stroke="#000" stroke-width="4"/></svg>
+    <span class="name" data-t="game"></span>
+  </div>
+
+  <section id="s-play" hidden>
+    <div class="tiles" id="tiles"></div>
+    <p class="hint" data-t="hint"></p>
+  </section>
+</div>
+
+<script type="application/json" id="cfg">{"client":"Exemple SquadEasy","op":"DEMO-MATCHUP","colors":{"primary":"#E9FF60","secondary":"#E1C19E"},"duration":90,"perGame":0,"pointsPerGood":10,"opens":"","closes":"","endpoint":"","theme":{"fr":"Merci en 18 langues : retrouve chaque mot et sa langue.","en":"Thank you in 18 languages: match each word with its language."},"items":[{"src":"Ethnologue","fr":["Gracias","Espagnol","Plus de 480 millions de personnes ont l’espagnol pour langue maternelle."],"en":["Gracias","Spanish","Over 480 million people speak Spanish as their first language."]},{"src":"Britannica","fr":["Obrigado","Portugais","Un homme dit « obrigado », une femme « obrigada » : en portugais, le merci s’accorde."],"en":["Obrigado","Portuguese","Men say “obrigado”, women say “obrigada”: in Portuguese, thanks agree with you."]},{"src":"Britannica","fr":["Danke","Allemand","Pour un grand merci : « Danke schön ». Pour un énorme : « Vielen Dank »."],"en":["Danke","German","Big thanks: “Danke schön”. Huge thanks: “Vielen Dank”."]},{"src":"Britannica","fr":["Grazie","Italien","Grazie vient du latin « gratia », comme notre « gratitude »."],"en":["Grazie","Italian","Grazie comes from the Latin “gratia”, like “gratitude”."]},{"src":"Britannica","fr":["Arigatō","Japonais","Version polie : « arigatō gozaimasu ». Au bureau, c’est celle-là."],"en":["Arigatō","Japanese","The polite version is “arigatō gozaimasu”. At work, use that one."]},{"src":"Ethnologue","fr":["Xièxie","Chinois (mandarin)","Le mandarin est la langue maternelle la plus parlée au monde : plus de 900 millions de locuteurs."],"en":["Xièxie","Mandarin Chinese","Mandarin is the world’s most spoken first language: over 900 million speakers."]},{"src":"ONU","fr":["Shukran","Arabe","L’arabe est l’une des 6 langues officielles de l’ONU."],"en":["Shukran","Arabic","Arabic is one of the 6 official languages of the UN."]},{"src":"Britannica","fr":["Spasibo","Russe","Il viendrait de « Spasi Bog » : « que Dieu te garde »."],"en":["Spasibo","Russian","It is said to come from “Spasi Bog”: “God save you”."]},{"src":"UNESCO","fr":["Asante","Swahili","L’UNESCO lui a consacré une journée mondiale : le 7 juillet."],"en":["Asante","Swahili","UNESCO gave it its own world day: 7 July."]},{"src":"Britannica","fr":["Kiitos","Finnois","Le finnois n’a rien de scandinave : il est cousin de l’estonien et du hongrois."],"en":["Kiitos","Finnish","Finnish isn’t Scandinavian at all: it’s a cousin of Estonian and Hungarian."]},{"src":"Britannica","fr":["Dziękuję","Polonais","Ça se prononce à peu près « djièn-kou-yè ». Courage."],"en":["Dziękuję","Polish","It sounds roughly like “jen-koo-yeh”. Good luck."]},{"src":"Britannica","fr":["Gamsahamnida","Coréen","Il s’écrit en hangeul, un alphabet inventé au XVe siècle."],"en":["Gamsahamnida","Korean","It’s written in Hangul, an alphabet invented in the 15th century."]},{"src":"Britannica","fr":["Efcharistó","Grec","Ce mot a donné « eucharistie » : rendre grâce."],"en":["Efcharistó","Greek","It gave us the word “Eucharist”: giving thanks."]},{"src":"Britannica","fr":["Teşekkürler","Turc","Plus court et plus familier : « sağ ol »."],"en":["Teşekkürler","Turkish","Shorter and more casual: “sağ ol”."]},{"src":"Britannica","fr":["Mahalo","Hawaïen","L’alphabet hawaïen ne compte qu’une douzaine de lettres."],"en":["Mahalo","Hawaiian","The Hawaiian alphabet has only about a dozen letters."]},{"src":"Ethnologue","fr":["Dhanyavaad","Hindi","L’hindi fait partie des langues les plus parlées de la planète."],"en":["Dhanyavaad","Hindi","Hindi is one of the most spoken languages on the planet."]},{"src":"Britannica","fr":["Tack","Suédois","« Ja tack » veut dire « oui, merci ». Les Suédois en mettent partout."],"en":["Tack","Swedish","“Ja tack” means “yes, please”. Swedes use it everywhere."]},{"src":"Britannica","fr":["Dank je","Néerlandais","Version polie : « dank u wel »."],"en":["Dank je","Dutch","The polite version is “dank u wel”."]}]}</script>
+<script type="application/json" id="i18n">{"fr":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Des cartes retournées, des paires cachées. Retrouve-les, vite.","r1":"pour retrouver un max de paires.","r2m":"par paire trouvée. Pas de malus si tu te trompes.","allSeen":"Toutes les paires sont trouvées !","m1":"Pas simple de tout retenir ! Regarde le récap.","hint":"Retourne deux cartes. Si elles vont ensemble, elles restent.","r3":"seule partie compte. Les explications arrivent à la fin.","m2":"Solide ! Encore deux ou trois pièges et c’est le sans-faute.","m3":"Expert·e certifié·e. Ton équipe peut te remercier.","miss":"Ce qui t’a piégé","hit":"Ce que tu as réussi"},"en":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Face-down cards, hidden pairs. Find them, fast.","r1":"to find as many pairs as you can.","r2m":"per pair found. No penalty for mistakes.","allSeen":"Every pair found!","m1":"Hard to remember it all! Check the recap.","hint":"Flip two cards. If they go together, they stay.","r3":"game counts. Explanations come at the end.","m2":"Solid! Two or three more traps and it’s a perfect run.","m3":"Certified expert. Your team owes you one.","miss":"What tricked you","hit":"What you got right"},"es":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Cartas boca abajo, parejas escondidas. Encuéntralas, rápido.","r1":"para encontrar el máximo de parejas.","r2m":"por pareja encontrada. Sin penalización si fallas.","allSeen":"¡Todas las parejas encontradas!","m1":"¡No es fácil acordarse de todo! Mira el resumen.","hint":"Da la vuelta a dos cartas. Si van juntas, se quedan.","r3":"sola partida cuenta. Las explicaciones llegan al final.","m2":"¡Muy bien! Dos o tres trampas más y es un pleno.","m3":"Experto certificado. Tu equipo te lo agradece.","miss":"Lo que te pilló","hit":"Lo que acertaste"},"it":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Carte coperte, coppie nascoste. Trovale, veloce.","r1":"per trovare più coppie possibile.","r2m":"per coppia trovata. Nessuna penalità se sbagli.","allSeen":"Tutte le coppie trovate!","m1":"Difficile ricordare tutto! Guarda il riepilogo.","hint":"Gira due carte. Se vanno insieme, restano scoperte.","r3":"sola partita conta. Le spiegazioni arrivano alla fine.","m2":"Ottimo! Ancora due o tre trappole ed è un percorso netto.","m3":"Esperto certificato. La tua squadra ti ringrazia.","miss":"Cosa ti ha fregato","hit":"Cosa hai indovinato"},"de":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Verdeckte Karten, versteckte Paare. Finde sie, schnell.","r1":"um so viele Paare wie möglich zu finden.","r2m":"pro gefundenem Paar. Kein Abzug bei Fehlern.","allSeen":"Alle Paare gefunden!","m1":"Gar nicht leicht, sich alles zu merken! Schau dir die Auswertung an.","hint":"Dreh zwei Karten um. Passen sie zusammen, bleiben sie offen.","r3":"Runde zählt. Die Erklärungen gibt’s am Ende.","m2":"Stark! Noch zwei, drei Fallen und es ist fehlerfrei.","m3":"Zertifizierte Expertise. Dein Team kann dir danken.","miss":"Was dich reingelegt hat","hit":"Was du richtig hattest"},"nl":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Omgedraaide kaarten, verborgen paren. Vind ze, snel.","r1":"om zoveel mogelijk paren te vinden.","r2m":"per gevonden paar. Geen strafpunten bij fouten.","allSeen":"Alle paren gevonden!","m1":"Lastig om alles te onthouden! Bekijk het overzicht.","hint":"Draai twee kaarten om. Horen ze bij elkaar, dan blijven ze liggen.","r3":"spel telt. De uitleg krijg je aan het eind.","m2":"Sterk! Nog twee of drie valkuilen en je hebt een foutloze ronde.","m3":"Gecertificeerde expert. Je team mag je dankbaar zijn.","miss":"Waar je in trapte","hit":"Wat je goed had"},"pt":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Cartas viradas, pares escondidos. Encontra-os, depressa.","r1":"para encontrar o máximo de pares.","r2m":"por par encontrado. Sem penalização se errares.","allSeen":"Todos os pares encontrados!","m1":"Não é fácil decorar tudo! Vê o resumo.","hint":"Vira duas cartas. Se formarem par, ficam viradas.","r3":"partida conta. As explicações chegam no fim.","m2":"Muito bem! Mais duas ou três armadilhas e é um pleno.","m3":"Especialista certificado. A tua equipa agradece.","miss":"O que te apanhou","hit":"O que acertaste"},"pt-br":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Cartas viradas, pares escondidos. Encontre todos, rápido.","r1":"para encontrar o máximo de pares.","r2m":"por par encontrado. Sem penalidade se errar.","allSeen":"Todos os pares encontrados!","m1":"Não é fácil lembrar de tudo! Veja o resumo.","hint":"Vire duas cartas. Se formarem par, ficam abertas.","r3":"partida vale. As explicações aparecem no final.","m2":"Mandou bem! Mais duas ou três pegadinhas e é gabarito.","m3":"Especialista certificado. Sua equipe agradece.","miss":"O que te pegou","hit":"O que você acertou"},"ru":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Карты рубашкой вверх, спрятанные пары. Найди их, быстро.","r1":"чтобы найти как можно больше пар.","r2m":"за каждую найденную пару. Без штрафов за ошибки.","allSeen":"Все пары найдены!","m1":"Всё запомнить непросто! Посмотри итоги.","hint":"Переверни две карты. Если они пара, они остаются открытыми.","r3":"игра засчитывается. Объяснения в конце.","m2":"Отлично! Ещё пара ловушек, и будет без ошибок.","m3":"Сертифицированный эксперт. Команда тебе благодарна.","miss":"На чём ты попался","hit":"Что ты угадал"},"pl":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Odwrócone karty, ukryte pary. Znajdź je, szybko.","r1":"żeby znaleźć jak najwięcej par.","r2m":"za każdą znalezioną parę. Bez kar za pomyłki.","allSeen":"Wszystkie pary znalezione!","m1":"Trudno wszystko zapamiętać! Zobacz podsumowanie.","hint":"Odwróć dwie karty. Jeśli pasują, zostają odkryte.","r3":"gra się liczy. Wyjaśnienia na końcu.","m2":"Świetnie! Jeszcze dwie, trzy pułapki i będzie bez błędu.","m3":"Certyfikowany ekspert. Twoja drużyna ci dziękuje.","miss":"Co cię zmyliło","hit":"Twoje trafienia"},"ro":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Cărți întoarse, perechi ascunse. Găsește-le, repede.","r1":"ca să găsești cât mai multe perechi.","r2m":"pentru fiecare pereche găsită. Fără penalizare dacă greșești.","allSeen":"Toate perechile găsite!","m1":"Nu e ușor să ții minte tot! Vezi rezumatul.","hint":"Întoarce două cărți. Dacă se potrivesc, rămân la vedere.","r3":"joc contează. Explicațiile vin la final.","m2":"Bravo! Încă două-trei capcane și e fără greșeală.","m3":"Expert certificat. Echipa ta îți mulțumește.","miss":"Ce te-a păcălit","hit":"Ce ai nimerit"},"cs":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Otočené karty, skryté páry. Najdi je, rychle.","r1":"na nalezení co nejvíce párů.","r2m":"za každý nalezený pár. Bez trestů za chyby.","allSeen":"Všechny páry nalezeny!","m1":"Zapamatovat si všechno není snadné! Podívej se na přehled.","hint":"Otoč dvě karty. Když k sobě patří, zůstanou otočené.","r3":"hra se počítá. Vysvětlení přijdou na konci.","m2":"Super! Ještě dvě tři pasti a je to bez chyby.","m3":"Certifikovaný expert. Tvůj tým ti děkuje.","miss":"Co tě nachytalo","hit":"Co ti vyšlo"},"sk":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Otočené karty, skryté páry. Nájdi ich, rýchlo.","r1":"na nájdenie čo najviac párov.","r2m":"za každý nájdený pár. Bez trestov za chyby.","allSeen":"Všetky páry nájdené!","m1":"Zapamätať si všetko nie je ľahké! Pozri sa na prehľad.","hint":"Otoč dve karty. Keď k sebe patria, zostanú otočené.","r3":"hra sa počíta. Vysvetlenia prídu na konci.","m2":"Super! Ešte dve-tri pasce a je to bez chyby.","m3":"Certifikovaný expert. Tvoj tím ti ďakuje.","miss":"Čo ťa nachytalo","hit":"Čo ti vyšlo"},"hu":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Lefordított kártyák, rejtett párok. Találd meg őket, gyorsan.","r1":"hogy minél több párt megtalálj.","r2m":"minden megtalált párért. Nincs levonás, ha tévedsz.","allSeen":"Minden pár megvan!","m1":"Nem könnyű mindent megjegyezni! Nézd meg az összesítőt.","hint":"Fordíts fel két kártyát. Ha összetartoznak, felfordítva maradnak.","r3":"játék számít. A magyarázatok a végén jönnek.","m2":"Szép! Még két-három csapda, és hibátlan.","m3":"Hivatalos szakértő. A csapatod hálás neked.","miss":"Ami becsapott","hit":"Amit eltaláltál"},"tr":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Ters kartlar, gizli eşler. Hepsini bul, hızlı.","r1":"olabildiğince çok eş bulmak için.","r2m":"bulunan her eş için. Yanılırsan ceza yok.","allSeen":"Tüm eşler bulundu!","m1":"Hepsini aklında tutmak kolay değil! Özete bak.","hint":"İki kart çevir. Eşleşirlerse açık kalırlar.","r3":"oyun sayılır. Açıklamalar sonda.","m2":"Harika! İki üç tuzak daha ve hatasız.","m3":"Sertifikalı uzman. Takımın sana teşekkür ediyor.","miss":"Seni yanıltanlar","hit":"Bildiklerin"},"th":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"ไพ่คว่ำ คู่ที่ซ่อนอยู่ หาให้เจอ เร็วเข้า","r1":"เพื่อหาคู่ให้ได้มากที่สุด","r2m":"ต่อคู่ที่หาเจอ ผิดก็ไม่หักคะแนน","allSeen":"เจอครบทุกคู่แล้ว!","m1":"จำให้หมดไม่ง่ายเลย ดูสรุปกัน","hint":"เปิดไพ่สองใบ ถ้าเป็นคู่กัน ไพ่จะเปิดค้างไว้","r3":"รอบเท่านั้นที่นับ คำอธิบายอยู่ตอนท้าย","m2":"เยี่ยม! อีกสองสามกับดักก็ไร้ที่ติแล้ว","m3":"ผู้เชี่ยวชาญตัวจริง ทีมของคุณต้องขอบคุณ","miss":"ข้อที่พลาด","hit":"ข้อที่ตอบถูก"},"zh-hans":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"卡片背面朝上，里面藏着成对的卡。快把它们找出来。","r1":"尽可能多地找出配对。","r2m":"每找到一对。翻错不扣分。","allSeen":"所有配对都找到了！","m1":"全部记住可不容易！看看总结。","hint":"翻开两张卡。如果是一对，它们会保持翻开。","r3":"局计分，解释在最后揭晓。","m2":"很棒！再避开两三个陷阱就是满分。","m3":"认证专家。你的团队要感谢你。","miss":"你被难住的","hit":"你答对的"},"zh-hant":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"卡片背面朝上，裡面藏著成對的卡。快把它們找出來。","r1":"盡可能多地找出配對。","r2m":"每找到一對。翻錯不扣分。","allSeen":"所有配對都找到了！","m1":"全部記住可不容易！看看總結。","hint":"翻開兩張卡。如果是一對，它們會保持翻開。","r3":"局計分，解說在最後揭曉。","m2":"很棒！再避開兩三個陷阱就是滿分。","m3":"認證專家。你的團隊要謝謝你。","miss":"你被難住的","hit":"你答對的"},"ms":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Kad tertutup, pasangan tersembunyi. Cari semuanya, cepat.","r1":"untuk mencari seberapa banyak pasangan.","r2m":"bagi setiap pasangan ditemui. Salah tidak dipotong markah.","allSeen":"Semua pasangan ditemui!","m1":"Susah nak ingat semua! Lihat ringkasan.","hint":"Buka dua kad. Jika berpasangan, kad kekal terbuka.","r3":"permainan sahaja dikira. Penjelasan diberi di akhir.","m2":"Hebat! Dua tiga perangkap lagi dan tanpa silap.","m3":"Pakar bertauliah. Pasukan kamu berterima kasih.","miss":"Yang memerangkap kamu","hit":"Yang kamu betul"},"ar":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"بطاقات مقلوبة وأزواج مخفية. اعثر عليها بسرعة.","r1":"للعثور على أكبر عدد من الأزواج.","r2m":"لكل زوج تعثر عليه. بلا خصم إذا أخطأت.","allSeen":"عثرت على كل الأزواج!","m1":"ليس سهلًا تذكّر كل شيء! انظر إلى الملخص.","hint":"اقلب بطاقتين. إذا كانتا زوجًا، تبقيان مكشوفتين.","r3":"جولة تُحتسب. الشروحات في النهاية.","m2":"رائع! تجنّب فخين أو ثلاثة أخرى وتكون النتيجة كاملة.","m3":"خبير معتمد. فريقك ممتن لك.","miss":"ما أوقعك في الفخ","hit":"ما أصبت فيه"},"ko":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"뒤집힌 카드 속에 짝이 숨어 있어요. 빨리 찾아보세요.","r1":"최대한 많은 짝을 찾아보세요.","r2m":"짝을 찾을 때마다. 틀려도 감점은 없어요.","allSeen":"모든 짝을 찾았어요!","m1":"전부 기억하기 쉽지 않죠? 요약을 확인해 보세요.","hint":"카드 두 장을 뒤집으세요. 짝이 맞으면 그대로 남아요.","r3":"판만 점수로 인정돼요. 해설은 마지막에 나와요.","m2":"멋져요! 함정 두세 개만 더 피하면 만점이에요.","m3":"공인 전문가! 팀이 고마워할 거예요.","miss":"헷갈렸던 문제","hit":"맞힌 문제"},"vi":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"Những lá bài úp, những cặp bị giấu. Tìm ra chúng, nhanh lên.","r1":"để tìm được càng nhiều cặp càng tốt.","r2m":"cho mỗi cặp tìm được. Sai không bị trừ điểm.","allSeen":"Đã tìm ra hết các cặp!","m1":"Nhớ hết đâu có dễ! Xem phần tổng kết.","hint":"Lật hai lá bài. Nếu là một cặp, chúng sẽ được giữ mở.","r3":"lượt được tính. Lời giải thích ở cuối.","m2":"Tuyệt! Thêm hai ba cái bẫy nữa là không sai câu nào.","m3":"Chuyên gia chính hiệu. Đội của bạn cảm ơn bạn.","miss":"Câu làm bạn mắc bẫy","hit":"Câu bạn trả lời đúng"},"ja":{"game":"Match Up","title":"Match <span>Up<\/span>","intro":"裏返しのカードに隠れたペア。素早く見つけよう。","r1":"できるだけ多くのペアを見つけよう。","r2m":"ペア1組ごとに。間違えても減点なし。","allSeen":"ペアを全部見つけた！","m1":"全部覚えるのは大変！まとめを確認しよう。","hint":"カードを2枚めくろう。ペアならそのまま残るよ。","r3":"回目だけがカウントされます。解説は最後に。","m2":"お見事！あと2、3個のワナを避ければパーフェクト。","m3":"認定エキスパート。チームが感謝しています。","miss":"引っかかった問題","hit":"正解した問題"}}</script>
+<script src="../../assets/sqd-i18n.js"></script>
+<script src="../../assets/sqd-core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CFG=JSON.parse($('cfg').textContent);
+const DUR=Math.max(60,Math.min(180,Number(CFG.duration)||90)),PPG=Number(CFG.pointsPerGood)||10;
+const PER_BOARD=6,MISS_MS=850,NEXT_MS=550;
+let G=null,deck=[],b0=0,board=[],open=[],lock=false,found=[],left=0;
+/* une paire : [carte A, carte B, explication] */
+
+function deal(){
+  board=deck.slice(b0,b0+PER_BOARD);open=[];left=board.length;
+  const cards=[];
+  board.forEach((p,k)=>{cards.push({k,side:0},{k,side:1})});
+  const box=$('tiles');box.replaceChildren();
+  for(const c of G.shuffle(cards)){
+    const el=document.createElement('button');el.type='button';el.className='tile';el._c=c; /* pas d'attribut : les paires ne se lisent pas dans la page */
+    el.innerHTML='<span class="in"><span class="f back">?</span><span class="f face'+(c.side?' b':'')+'" dir="auto"></span></span>';
+    const face=el.querySelector('.face'),txt=G.txt(board[c.k].it,c.side);face.textContent=txt;
+    /* mot long sans espace : on réduit la police plutôt que de le couper */
+    const word=Math.max(...txt.split(/\s+/).map(w=>w.length));
+    if(word>=11)face.style.fontSize='12.5px';else if(word>=9)face.style.fontSize='14px';
+    el.setAttribute('aria-label','?');
+    el.addEventListener('click',()=>flip(el));
+    box.append(el);
+  }
+  size();lock=false;
+}
+function flip(el){
+  if(lock||G.ended||el.classList.contains('up')||el.classList.contains('done'))return;
+  el.classList.add('up');el.setAttribute('aria-label',el.querySelector('.face').textContent);
+  open.push(el);
+  if(open.length<2)return;
+  lock=true;
+  const [a,b]=open;open=[];
+  if(a._c.k===b._c.k&&a._c.side!==b._c.side){
+    const p=board[a._c.k];
+    a.classList.add('done');b.classList.add('done');p.done=true;found.push(p);
+    G.hit(p.ix+1);G.count(found.length,deck.length);left--;
+    if(left===0){setTimeout(()=>{if(G.ended)return;b0+=PER_BOARD;if(b0>=deck.length){end('all');return}deal()},NEXT_MS);return}
+    lock=false;
+  }else{
+    a.classList.add('bad');b.classList.add('bad');
+    setTimeout(()=>{for(const e of [a,b]){e.classList.remove('up','bad');e.setAttribute('aria-label','?')}lock=false},MISS_MS);
+  }
+}
+function size(){
+  const root=document.documentElement,rows=Math.ceil(board.length*2/3);
+  let h=Math.max(52,Math.min(104,Math.floor((innerHeight-300)/rows)));
+  root.style.setProperty('--ch',h+'px');
+  while(h>52&&root.scrollHeight>innerHeight){h-=4;root.style.setProperty('--ch',h+'px')}
+}
+function end(why){
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const missed=board.filter(p=>!p.done);
+  for(const p of missed)G.miss(p.ix+1);
+  const line=(p,win)=>{
+    const ex=G.txt(p.it,2);
+    return {q:G.txt(p.it,0)+'  ↔  '+G.txt(p.it,1),sub:ex?'<span class="vals"><span dir="auto">'+esc(ex)+'</span></span>':'',subHtml:true,win};
+  };
+  G.finish(why,[
+    {cls:'ko',title:G.t('miss'),items:missed.map(p=>line(p,false))},
+    {cls:'ok',title:G.t('hit'),items:found.map(p=>line(p,true))}
+  ]);
+}
+addEventListener('resize',()=>{if(G&&!G.ended&&board.length)size()});
+
+SQD.boot({
+  slug:'match-up',
+  duration:90,
+  rules:[{b:()=>DUR+' s',k:'r1'},{b:()=>'+'+PPG,k:'r2m'},{b:'1',k:'r3'}],
+  start(g){
+    G=g;
+    const n=Number(G.C.perGame)||0,all=G.shuffle(G.C.items.map((it,ix)=>({it,ix})));
+    deck=n>0?all.slice(0,Math.max(PER_BOARD,n)):all;b0=0;found=[];
+    G.count(0,deck.length);
+    deal();
+    G.timer.start(()=>end('time'));
+  }
+});
+}
+</script>
+</body>
+</html>
