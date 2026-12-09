@@ -37,7 +37,7 @@ def build(reg, con, endpoint=''):
         elif k in KEYS:
             r[KEYS[k]] = v
     hexok = lambda v, d: v if re.fullmatch(r'#[0-9A-Fa-f]{6}', v or '') else d
-    num = lambda v, d: float(str(v).replace(',', '.')) if str(v).strip() else d
+    num = lambda v, d: float(str(v).replace(',', '.')) if v is not None and str(v).strip() else d
     head = [str(h).strip() for h in con[0]]
     col = {h.lower(): i for i, h in enumerate(head)}
     langs = {}

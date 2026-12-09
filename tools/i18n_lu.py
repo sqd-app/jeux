@@ -106,6 +106,60 @@ S = {
         'あなたの順番：{v}', '正しい順番：{v}', 'おしい'],
 }
 
+# Accueil et règle du chrono (partie en 8 séries, chrono de 3 min en filet de sécurité)
+INTRO = {
+ "fr": "Quatre éléments, un seul bon ordre. Prends le temps de bien les ranger.",
+ "en": "Four items, one right order. Take your time to get it right.",
+ "es": "Cuatro elementos, un solo orden correcto. Tómate tu tiempo para ordenarlos bien.",
+ "it": "Quattro elementi, un solo ordine giusto. Prenditi il tempo di metterli in ordine.",
+ "de": "Vier Elemente, nur eine richtige Reihenfolge. Nimm dir Zeit, sie richtig zu ordnen.",
+ "nl": "Vier elementen, één juiste volgorde. Neem de tijd om ze goed te zetten.",
+ "pt": "Quatro elementos, uma só ordem certa. Tira o tempo que precisares para os ordenar.",
+ "pt-br": "Quatro elementos, uma só ordem certa. Não tenha pressa para colocar tudo em ordem.",
+ "ru": "Четыре элемента, один правильный порядок. Не торопись, расставь их как надо.",
+ "pl": "Cztery elementy, jedna dobra kolejność. Nie spiesz się, ułóż je dobrze.",
+ "ro": "Patru elemente, o singură ordine corectă. Ia-ți timp să le ordonezi bine.",
+ "cs": "Čtyři prvky, jediné správné pořadí. Nespěchej a seřaď je pořádně.",
+ "sk": "Štyri prvky, jediné správne poradie. Neponáhľaj sa a zoraď ich poriadne.",
+ "hu": "Négy elem, egyetlen jó sorrend. Szánj rá időt, hogy jól rakd sorba.",
+ "tr": "Dört öğe, tek doğru sıra. Acele etme, doğru sırala.",
+ "th": "สี่อย่าง ลำดับที่ถูกมีแบบเดียว ค่อย ๆ คิดแล้วเรียงให้ถูก",
+ "zh-hans": "四个选项，只有一种正确顺序。慢慢来，排对就好。",
+ "zh-hant": "四個選項，只有一種正確順序。慢慢來，排對就好。",
+ "ms": "Empat item, satu susunan betul. Ambil masa untuk menyusunnya dengan betul.",
+ "ar": "أربعة عناصر وترتيب صحيح واحد. خذ وقتك لترتيبها جيدًا.",
+ "ko": "네 가지 항목, 정답 순서는 하나. 천천히 생각해서 맞춰 보세요.",
+ "vi": "Bốn mục, một thứ tự đúng. Cứ từ từ mà sắp xếp cho đúng.",
+ "ja": "4つの項目、正しい順番はひとつ。じっくり考えて並べよう。"
+}
+R1 = {
+ "fr": "pour ranger toutes les séries. Pas de course : réfléchis.",
+ "en": "to sort every series. No rush: think it through.",
+ "es": "para ordenar todas las series. Sin prisas: piénsalo bien.",
+ "it": "per ordinare tutte le serie. Nessuna fretta: pensaci bene.",
+ "de": "für alle Reihen. Keine Eile: denk in Ruhe nach.",
+ "nl": "om alle reeksen te ordenen. Geen haast: denk goed na.",
+ "pt": "para ordenar todas as séries. Sem pressa: pensa bem.",
+ "pt-br": "para ordenar todas as séries. Sem pressa: pense bem.",
+ "ru": "на все серии. Не спеши: подумай.",
+ "pl": "na ułożenie wszystkich serii. Bez pośpiechu: pomyśl.",
+ "ro": "ca să ordonezi toate seriile. Fără grabă: gândește-te bine.",
+ "cs": "na seřazení všech sérií. Žádný spěch: promysli to.",
+ "sk": "na zoradenie všetkých sérií. Žiadny zhon: premysli si to.",
+ "hu": "az összes sorra. Nem kell kapkodni: gondold végig.",
+ "tr": "tüm serileri sıralamak için. Acele yok: iyice düşün.",
+ "th": "สำหรับเรียงทุกชุด ไม่ต้องรีบ คิดให้ดี",
+ "zh-hans": "排好所有系列。不用急，想清楚。",
+ "zh-hant": "排好所有系列。不用急，想清楚。",
+ "ms": "untuk menyusun semua siri. Tak perlu tergesa-gesa: fikir betul-betul.",
+ "ar": "لترتيب كل السلاسل. لا داعي للعجلة: فكّر جيدًا.",
+ "ko": "동안 모든 세트를 맞추세요. 서두르지 말고 생각해 보세요.",
+ "vi": "để sắp xếp tất cả các bộ. Không cần vội: nghĩ kỹ nhé.",
+ "ja": "で全セットを並べよう。急がずじっくり考えて。"
+}
+for _lg in S:
+    S[_lg][0] = INTRO[_lg]; S[_lg][1] = R1[_lg]
+
 def build():
     vof = load(os.path.join(ICI, 'i18n_vof.py'), 'i18n_vof').T
     pm = load(os.path.join(ICI, 'i18n_pm.py'), 'i18n_pm').build()

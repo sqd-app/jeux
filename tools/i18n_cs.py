@@ -42,6 +42,36 @@ S = {
  'ja': ['シークレットコード', 'シークレット<span>コード</span>', '隠れた4色、チャンスは8回。時間内にできるだけ多くのコードを解こう。', 'できるだけ多くのコードを解こう。', 'コードを1つ解くごとに。減点なし。', 'コードはもうない！', '手強いコードだったね！まとめを確認しよう。', '● 黒：色も位置も正解。○ 白：色は正解、位置が違う。各色は1回まで。', '4色を正しい順番で当てよう。', '判定', 'スキップ', 'コード {v}', '{v}回で解読', '一発で解読！', '正解：{v}', '色が足りない'],
 }
 
+# 6 essais par code, une pastille sous chaque couleur (vert / jaune / gris)
+HINT = {
+ "fr": "Vert : bien placée. Jaune : dans le code, mais ailleurs. Gris : absente. Chaque couleur sert une fois au plus.",
+ "en": "Green: right spot. Yellow: in the code, wrong spot. Grey: not in it. Each colour is used once at most.",
+ "es": "Verde: bien colocado. Amarillo: está, pero en otro sitio. Gris: no está. Cada color se usa una vez como máximo.",
+ "it": "Verde: al posto giusto. Giallo: c’è, ma altrove. Grigio: non c’è. Ogni colore si usa al massimo una volta.",
+ "de": "Grün: richtige Stelle. Gelb: im Code, falsche Stelle. Grau: nicht drin. Jede Farbe höchstens einmal.",
+ "nl": "Groen: juiste plek. Geel: zit erin, andere plek. Grijs: zit er niet in. Elke kleur hooguit één keer.",
+ "pt": "Verde: no sítio certo. Amarelo: está, mas noutro sítio. Cinzento: não está. Cada cor usa-se no máximo uma vez.",
+ "pt-br": "Verde: no lugar certo. Amarelo: está, mas em outro lugar. Cinza: não está. Cada cor é usada no máximo uma vez.",
+ "ru": "Зелёный: на своём месте. Жёлтый: есть, но в другом месте. Серый: нет в коде. Каждый цвет не больше одного раза.",
+ "pl": "Zielony: dobre miejsce. Żółty: jest, ale gdzie indziej. Szary: brak. Każdy kolor najwyżej raz.",
+ "ro": "Verde: la locul ei. Galben: e în cod, dar în altă parte. Gri: lipsește. Fiecare culoare cel mult o dată.",
+ "cs": "Zelená: správné místo. Žlutá: v kódu, jinde. Šedá: chybí. Každá barva nejvýš jednou.",
+ "sk": "Zelená: správne miesto. Žltá: v kóde, inde. Sivá: chýba. Každá farba najviac raz.",
+ "hu": "Zöld: jó helyen. Sárga: benne van, de máshol. Szürke: nincs benne. Minden szín legfeljebb egyszer.",
+ "tr": "Yeşil: doğru yerde. Sarı: şifrede var, başka yerde. Gri: yok. Her renk en fazla bir kez.",
+ "th": "เขียว: ถูกตำแหน่ง เหลือง: มีในรหัสแต่ผิดตำแหน่ง เทา: ไม่มี แต่ละสีใช้ได้ไม่เกินหนึ่งครั้ง",
+ "zh-hans": "绿色：位置正确。黄色：有这个颜色，但位置不对。灰色：没有。每种颜色最多用一次。",
+ "zh-hant": "綠色：位置正確。黃色：有這個顏色，但位置不對。灰色：沒有。每種顏色最多用一次。",
+ "ms": "Hijau: tempat betul. Kuning: ada, tapi di tempat lain. Kelabu: tiada. Setiap warna paling banyak sekali.",
+ "ar": "أخضر: في مكانه. أصفر: موجود في مكان آخر. رمادي: غير موجود. كل لون مرة واحدة على الأكثر.",
+ "ko": "초록: 제자리. 노랑: 코드에 있지만 다른 자리. 회색: 없음. 각 색은 한 번까지만.",
+ "vi": "Xanh lá: đúng chỗ. Vàng: có trong mã, sai chỗ. Xám: không có. Mỗi màu dùng tối đa một lần.",
+ "ja": "緑：位置も正解。黄：色はあるが位置が違う。灰：含まれない。各色は1回まで。"
+}
+for _lg in S:
+    assert S[_lg][2].count('8') == 1, _lg
+    S[_lg][2] = S[_lg][2].replace('8', '6'); S[_lg][7] = HINT[_lg]
+
 def build():
     vof = load(os.path.join(ICI, 'i18n_vof.py'), 'i18n_vof').T
     pm = load(os.path.join(ICI, 'i18n_pm.py'), 'i18n_pm').build()

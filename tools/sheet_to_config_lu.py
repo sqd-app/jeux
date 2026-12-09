@@ -7,6 +7,7 @@ Contenu : une ligne par série, éléments écrits DANS LE BON ORDRE (le jeu les
 Colonnes par langue : « Critère XX », « Élément 1 XX », « Valeur 1 XX » … « Élément 4 XX », « Valeur 4 XX »,
 « Explication XX ». Valeur et explication sont facultatives. 3 à 5 éléments par série
 (ajouter des colonnes « Élément 5 XX » / « Valeur 5 XX » pour aller jusqu'à 5).
+Partie : 8 séries par défaut (« Nombre de séries par partie » vide = 8, 0 = toutes), chrono de 180 s en filet de sécurité.
 """
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,7 +32,7 @@ def build(reg, con, endpoint=''):
         elif k in KEYS:
             r[KEYS[k]] = v
     hexok = lambda v, d: v if re.fullmatch(r'#[0-9A-Fa-f]{6}', v or '') else d
-    num = lambda v, d: int(float(str(v).replace(',', '.'))) if str(v).strip() else d
+    num = lambda v, d: int(float(str(v).replace(',', '.'))) if v is not None and str(v).strip() else d
     head = [str(h).strip() for h in con[0]]
     col = {h.lower(): i for i, h in enumerate(head)}
     langs = {}
@@ -65,7 +66,7 @@ def build(reg, con, endpoint=''):
         items.append(it)
     cfg = {'client': r.get('client', ''), 'op': r.get('op', ''),
            'colors': {'primary': hexok(r.get('primary'), '#E9FF60'), 'secondary': hexok(r.get('secondary'), '#E1C19E')},
-           'duration': max(60, min(180, num(r.get('duration'), 90))), 'perGame': num(r.get('perGame'), 0),
+           'duration': max(60, min(180, num(r.get('duration'), 180))), 'perGame': num(r.get('perGame'), 8),
            'pointsPerGood': num(r.get('pointsPerGood'), 10), 'pointsNear': num(r.get('pointsNear'), 5),
            'opens': r.get('opens', ''), 'closes': r.get('closes', ''), 'endpoint': endpoint, 'theme': theme, 'items': items}
     return cfg, errors

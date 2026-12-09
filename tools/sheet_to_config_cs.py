@@ -28,7 +28,7 @@ def build(reg, endpoint=''):
         elif k in KEYS:
             r[KEYS[k]] = v
     hexok = lambda v, d: v if re.fullmatch(r'#[0-9A-Fa-f]{6}', v or '') else d
-    num = lambda v, d: int(float(str(v).replace(',', '.'))) if str(v).strip() else d
+    num = lambda v, d: int(float(str(v).replace(',', '.'))) if v is not None and str(v).strip() else d
     return {'client': r.get('client', ''), 'op': r.get('op', ''),
             'colors': {'primary': hexok(r.get('primary'), '#E9FF60'), 'secondary': hexok(r.get('secondary'), '#E1C19E')},
             'duration': max(60, min(180, num(r.get('duration'), 120))),
