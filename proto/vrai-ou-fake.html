@@ -156,7 +156,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 /* +10 qui s'envole de la carte */
 .cheer{position:absolute;z-index:31;font:700 30px/1 'Epilogue',sans-serif;letter-spacing:-.03em;color:var(--c2);background:var(--c1);padding:11px 14px 4px;border-radius:12px;pointer-events:none;white-space:nowrap;animation:cheer 1s var(--spring) forwards}
 .cheer.big{background:var(--c1);color:var(--c2);font-size:34px}
-@keyframes cheer{0%{opacity:0;transform:scale(.4) rotate(-8deg)}20%{opacity:1;transform:translateY(-6px) scale(1.08) rotate(-4deg)}75%{opacity:1;transform:translateY(-14px) scale(1) rotate(-4deg)}100%{opacity:0;transform:translateY(-30px) scale(.9) rotate(-4deg)}}
+@keyframes cheer{0%{opacity:0;transform:scale(.4) rotate(8deg)}20%{opacity:1;transform:translateY(-6px) scale(1.08) rotate(-4deg)}75%{opacity:1;transform:translateY(-14px) scale(1) rotate(-4deg)}100%{opacity:0;transform:translateY(-30px) scale(.9) rotate(-4deg)}}
 .cheer{transform-origin:left bottom}
 .fly10{position:absolute;z-index:30;font:700 34px/1 'Epilogue',sans-serif;letter-spacing:-.04em;color:var(--ok);pointer-events:none;text-shadow:0 2px 0 rgba(255,255,255,.8);will-change:transform,opacity}
 @keyframes fly10{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}18%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-120px) scale(.9)}}
@@ -164,10 +164,10 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 /* ---------- récap ---------- */
 .rtop{display:flex;align-items:center;margin:calc(32px + env(safe-area-inset-top)) 0 28px}
 .hero-pts{position:relative;display:flex;align-items:baseline;gap:10px}
-.hbon{position:absolute;right:2px;top:-44px;display:inline-flex;align-items:center;gap:5px;background:var(--c1);color:var(--c2);font:600 16px/1.5 'Inter',sans-serif;padding:6px 12px 6px 10px;border-radius:10px;white-space:nowrap;transform:rotate(-8deg);opacity:0}
+.hbon{position:absolute;right:2px;top:-44px;display:inline-flex;align-items:center;gap:5px;background:var(--c1);color:var(--c2);font:600 16px/1.5 'Inter',sans-serif;padding:6px 12px 6px 10px;border-radius:10px;white-space:nowrap;transform:rotate(8deg);opacity:0}
 .hbon svg{width:16px;height:16px}
 .hbon.on{animation:hbon .5s var(--spring) forwards}
-@keyframes hbon{0%{opacity:0;transform:rotate(-8deg) scale(.4)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+@keyframes hbon{0%{opacity:0;transform:rotate(8deg) scale(.4)}100%{opacity:1;transform:rotate(8deg) scale(1)}}
 .hero-pts .big{font:800 150px/.8 'Epilogue',sans-serif;letter-spacing:-.05em}
 .hero-pts .u{font:800 48px/1 'Epilogue',sans-serif;letter-spacing:-.04em}
 .ratio2{margin:32px 0 14px;font-weight:600;font-size:17px}
