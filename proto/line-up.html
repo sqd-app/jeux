@@ -682,7 +682,7 @@ function burst(el,done,gain,cls){const a=$('app').getBoundingClientRect(),r=el.g
  anim.onfinish=()=>{s.remove();done()}}
 const CHEERS=['Bravo !','Bien vu !','Waouh !','Imparable','T’es chaud !','Ça carbure !','Champion·ne !','Rien ne t’échappe'];let streak=0,bonus=0,ci=0;
 function cheer(txt,big){const a=$('app').getBoundingClientRect(),t=$('time').getBoundingClientRect(),q=$('ask').getBoundingClientRect();const s=document.createElement('span');s.className='cheer'+(big?' big':'');s.textContent=txt;$('app').append(s);
- s.style.left='20px';s.style.top=((t.bottom+q.top)/2-a.top-s.offsetHeight/2)+'px';setTimeout(()=>s.remove(),1050)}
+ s.style.left='20px';s.style.top=(Math.max(t.bottom+22,q.top-s.offsetHeight+8)-a.top)+'px';setTimeout(()=>s.remove(),1050)}
 function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(streak>=2){if(!el.classList.contains('on'))el.classList.add('on');else restart(el,'on')}else el.classList.remove('on')}
 
 function check(){if(lock||ended)return;lock=true;clearTimeout(nudgeT);
