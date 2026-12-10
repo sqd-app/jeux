@@ -190,9 +190,9 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .splash h2{font:700 44px/1.05 'Epilogue',sans-serif;letter-spacing:-.03em;margin-top:22px;text-wrap:balance}
 .splash .rules{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:25px}
 .splash .r{font-weight:600;font-size:16px;line-height:1.5;border-radius:var(--r8);padding:4px 12px;background:#fff;color:var(--ink)}
-.splash .r.r10{background:var(--c2);color:var(--t2)}
+.splash .r.r15,.splash .r.r10{background:var(--c2);color:var(--t2)}
 .splash.in .sn,.splash.in h2,.splash.in .r{animation:spPop .5s var(--spring) both}
-.splash.in .sn{animation-delay:.25s}.splash.in h2{animation-delay:.35s}.splash.in .r10{animation-delay:.55s}.splash.in .r5{animation-delay:.68s}
+.splash.in .sn{animation-delay:.25s}.splash.in h2{animation-delay:.35s}.splash.in .r15{animation-delay:.55s}.splash.in .r10{animation-delay:.68s}.splash.in .r5{animation-delay:.81s}
 @keyframes spPop{from{opacity:0;transform:translateY(16px) scale(.9)}}
 /* +10 qui s'envole de la carte */
 .cheer{position:absolute;z-index:31;font:700 30px/1 'Epilogue',sans-serif;letter-spacing:-.03em;color:var(--c2);background:var(--c1);padding:11px 14px 4px;border-radius:12px;pointer-events:none;white-space:nowrap;animation:cheer 1s var(--spring) forwards}
@@ -275,7 +275,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       <div class="rchips">
         <span class="rchip in" style="--i:3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg><span id="ruleTime">120 s</span></span>
         <span class="rchip in" style="--i:4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>5 séries</span>
-        <span class="pts in" style="--i:5">+10 dans le mille</span>
+        <span class="pts in" style="--i:5">+15 pile poil</span>
       </div>
       <form class="in" style="--i:6" onsubmit="return false">
         <label for="em">Ton email (celui de ton compte SquadEasy)</label><input id="em" type="email" autocomplete="email">
@@ -307,7 +307,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       </div>
       <button type="submit" class="btn go" id="vBtn"><span class="lbl"><svg class="ic" viewBox="2.8 5.3 18.4 13.9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Valider</span></button>
     </div></form>
-    <div class="splash" id="splash"><span class="sn" id="spN"></span><h2 id="spT"></h2><div class="rules"><span class="r r10" id="spR10"></span><span class="r r5" id="spR5"></span></div></div>
+    <div class="splash" id="splash"><span class="sn" id="spN"></span><h2 id="spT"></h2><div class="rules"><span class="r r15">+15 pile poil</span><span class="r r10" id="spR10"></span><span class="r r5" id="spR5"></span></div></div>
   </section>
 
   <section class="screen" id="end">
@@ -554,7 +554,7 @@ const SERIES=[
 
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let DUR=120,PPG=10,NEAR=5,PER_S=4;
+let DUR=120,PPG=10,NEAR=5,EXACT=5,PER_S=4;
 let deck=[],i=0,res=[],score=0,lock=false,t0=0,left=0,raf=0,ended=false,lastSec=0,paused=false,pauseAt=0;
 
 /* la zone de jeu suit la hauteur visible, clavier ouvert compris */
@@ -571,8 +571,9 @@ const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const qh=x=>esc(x).replace(/(\S+-t-\S+)/g,'<span class="nw">$1</span>');
 
 /* une partie : 5 séries de 4 questions. Chaque série a sa marge, fixe (« à 2 ans près ») ou en % */
+/* réponse exacte : +15 (10 + 5 de bonus). Dans la marge du +10 : +10. Dans celle du +5 : +5 */
 function grade(x,d){if(Number.isNaN(x))return 0;const s=SERIES[d.s],e=Math.abs(x-d.it.v),r=s.k==='pct'?e/Math.abs(d.it.v):e;
- return r<=s.m10+1e-9?PPG:r<=s.m5+1e-9?NEAR:0}
+ if(e<1e-9)return PPG+EXACT;return r<=s.m10+1e-9?PPG:r<=s.m5+1e-9?NEAR:0}
 const isYear=it=>!it.u&&Number.isInteger(it.v)&&it.v>=1000&&it.v<=2100;
 const fmt=(v,it)=>{try{return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3,useGrouping:!isYear(it)}).format(v).replace(/ /g,' ')}catch(e){return String(v)}};
 const withUnit=(v,it)=>fmt(v,it)+(it.u?' '+it.u:'');
@@ -605,11 +606,12 @@ function cheer(txt,big){const a=$('app').getBoundingClientRect(),t=$('time').get
  s.style.left='20px';s.style.top=(Math.max(t.bottom+16,q.top-s.offsetHeight-6)-a.top)+'px';setTimeout(()=>s.remove(),1050)}
 function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(streak>=2){if(!el.classList.contains('on'))el.classList.add('on');else restart(el,'on')}else el.classList.remove('on')}
 
+const W_EXACT=['Exactement !','Parfait !','Le chiffre exact !','Dans le mille !'],W_CLOSE=['C’était presque ça !','À un cheveu !','Presque !'];let ce=0,cc=0;
 function answer(x,btn){if(lock||ended)return;lock=true;if(btn)restart(btn,'hit');
- const d=deck[i],it=d.it,pts=grade(x,d),c=$('qcard'),kind=pts>=PPG?'ok':pts>0?'near':'ko';
- res.push({d,x,pts});$('gstamp').textContent=kind==='ok'?'Dans le mille !':kind==='near'?'Pas loin !':'Raté !';c.classList.add(kind);
- if(kind==='ok'){streak++;const ser=streak%3===0,gain=PPG+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
-   cheer(ser?'Série x'+streak+' · +'+PPG:CHEERS[ci++%CHEERS.length],ser);
+ const d=deck[i],pts=grade(x,d),c=$('qcard'),exact=pts>PPG,kind=pts>=PPG?'ok':pts>0?'near':'ko';
+ res.push({d,x,pts});$('gstamp').textContent=exact?'Pile poil !':kind==='ok'?'Tout près !':kind==='near'?'Pas loin !':'Raté !';c.classList.add(kind);
+ if(kind==='ok'){streak++;const ser=streak%3===0,gain=pts+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
+   cheer(ser?'Série x'+streak+' · +'+PPG:exact?W_EXACT[ce++%W_EXACT.length]:W_CLOSE[cc++%W_CLOSE.length],ser);
    burst(c,()=>{countTo($('pts'),from,score,320,v=>v+' pts');restart($('pts'),'bump')},gain)}
  else{streak=0;if(pts>0){const from=score;score+=pts;burst(c,()=>{countTo($('pts'),from,score,320,v=>v+' pts');restart($('pts'),'bump')},pts,'#C77A12')}}
  setStreak();
@@ -632,8 +634,8 @@ function goHome(){cancelAnimationFrame(raf);ended=true;show('home');closeDev()}
 function goEnd(rate){cancelAnimationFrame(raf);deck=buildDeck();res=[];score=0;bonus=0;streak=0;ended=false;
  const n=deck.length,wins=Math.round(n*rate),flags=shuffle(Array.from({length:n},(_,k)=>k<wins));
  deck.forEach((d,k)=>{const it=d.it,s=SERIES[d.s];let x;
-  if(flags[k])x=it.v;else{const f=k%2?1:3;x=s.k==='pct'?Math.round(it.v*(1+(k%2?.15:.5))):it.v+(k%2?Math.ceil(s.m10+1):Math.ceil(s.m5*f))}
-  const pts=grade(x,d);res.push({d,x,pts});if(pts>=PPG){streak++;score+=PPG;if(streak%3===0){score+=PPG;bonus+=PPG}}else{streak=0;score+=pts}});
+  if(flags[k])x=k%2?it.v:(s.k==='pct'?Math.round(it.v*1.05):it.v+Math.max(1,Math.floor(s.m10)));else{const f=k%2?1:3;x=s.k==='pct'?Math.round(it.v*(1+(k%2?.15:.5))):it.v+(k%2?Math.ceil(s.m10+1):Math.ceil(s.m5*f))}
+  const pts=grade(x,d);res.push({d,x,pts});if(pts>=PPG){streak++;score+=pts;if(streak%3===0){score+=PPG;bonus+=PPG}}else{streak=0;score+=pts}});
  closeDev();finish('all')}
 
 function finish(why){if(ended)return;ended=true;cancelAnimationFrame(raf);try{$('val').blur()}catch(_){}
