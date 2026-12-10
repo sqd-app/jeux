@@ -333,7 +333,7 @@ function answer(v,btn){
  const it=deck[i],win=(v===it.a),c=cards[0];
  res.push({it,win});c.classList.add(win?'ok':'ko');
  if(win){streak++;const gain=PPG+(streak%3===0?PPG:0);if(streak%3===0)bonus+=PPG;const from=score;score+=gain;const p=$('pts');
-   if(streak%3===0)cheer(c,'Série x'+streak+' · +'+PPG,true);else cheer(c,CHEERS[ci++%CHEERS.length]);
+   /* un seul message : le verdict sur la carte */
    burst10(c,()=>{countTo(p,from,score,320,x=>x+' pts');restart(p,'bump')},gain)}else{streak=0}
  setStreak();
  setTimeout(()=>{c.classList.add('fly');setTimeout(()=>c.remove(),400);

@@ -722,9 +722,9 @@ function check(){if(lock||ended)return;lock=true;clearTimeout(nudgeT);
  box.classList.add('done');
  setBtn(kind,kind==='ok'?'Bon ordre':kind==='near'?'Deux cartes inversées':'Pas le bon ordre');
  if(kind==='ok'){streak++;const ser=streak%3===0,gain=PPG+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
-   cheer(ser?'Série x'+streak+' · +'+PPG:CHEERS[ci++%CHEERS.length],ser);
+   /* un seul message : le bouton qui devient le verdict */
    burst(top,()=>{countTo($('pts'),from,score,320,x=>x+' pts');restart($('pts'),'bump')},gain)}
- else{streak=0;if(pts>0){const from=score;score+=pts;cheer('Presque !');burst(top,()=>{countTo($('pts'),from,score,320,x=>x+' pts');restart($('pts'),'bump')},pts,'near')}}
+ else{streak=0;if(pts>0){const from=score;score+=pts;burst(top,()=>{countTo($('pts'),from,score,320,x=>x+' pts');restart($('pts'),'bump')},pts,'near')}}
  setStreak();
  /* raté ou presque : les cartes filent se remettre dans le bon ordre, valeurs affichées */
  if(kind!=='ok')setTimeout(()=>{if(ended)return;order=o.map((_,k)=>k);layout()},900);

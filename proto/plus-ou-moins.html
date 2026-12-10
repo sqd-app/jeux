@@ -711,7 +711,7 @@ function answer(p){if(lock||ended||!cur)return;lock=true;
  const good=cur.order.indexOf(cur.it.w),win=p===good,el=$('o'+p);
  res.push({it:cur.it,win});$('o'+good).classList.add('good');if(!win)el.classList.add('bad');$('opts').classList.add('done');
  if(win){streak++;const ser=streak%3===0,gain=PPG+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
-   cheer(ser?'Série x'+streak+' · +'+PPG:CHEERS[ci++%CHEERS.length],ser);
+   /* un seul message : la pastille ✓ / ✗ sur les cartes */
    burst10(el,()=>{countTo($('pts'),from,score,320,x=>x+' pts');restart($('pts'),'bump')},gain)}else streak=0;
  setStreak();
  setTimeout(()=>{if(ended)return;$('opts').classList.add('out');
