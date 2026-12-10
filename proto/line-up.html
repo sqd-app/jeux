@@ -236,6 +236,12 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.9}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.in{opacity:1;transform:none}.lu .slot b{opacity:1}}
 
+/* série : un message lila et jaune dans l'espace vide au-dessus du contenu, qui compte jusqu'au bonus */
+.streak{display:none!important}
+.smsg{position:absolute;left:50%;z-index:20;font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--c2);background:var(--c1);padding:10px 14px 5px;border-radius:12px;white-space:nowrap;transform:translateX(-50%) rotate(-3deg);opacity:0;pointer-events:none;transition:opacity .2s}
+.smsg.on{opacity:1}
+.smsg.pop{animation:smPop .45s var(--spring)}
+@keyframes smPop{0%{transform:translateX(-50%) rotate(-3deg) scale(.5)}60%{transform:translateX(-50%) rotate(-3deg) scale(1.12)}100%{transform:translateX(-50%) rotate(-3deg) scale(1)}}
 /* navigation (prototype uniquement) */
 .dev{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:50;font:600 12px 'Inter',sans-serif}
 .dev summary{list-style:none;cursor:pointer;width:34px;height:34px;border-radius:999px;background:#000;color:#fff;opacity:.45;display:flex;align-items:center;justify-content:center;font-size:16px}
@@ -656,7 +662,7 @@ let deck=[],i=0,res=[],picked=[],perm=[],score=0,lock=false,t0=0,left=0,raf=0,en
 
 function ink(hex){const c=hex.replace('#','');const [r,g,b]=[0,2,4].map(k=>parseInt(c.substr(k,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b>.5?'#1E1E1E':'#FFFFFF'}
 function setColors(a,b){const s=document.documentElement.style;s.setProperty('--c1',a);s.setProperty('--t1',ink(a));s.setProperty('--c2',b);s.setProperty('--t2',ink(b))}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));const sm=$('smsg');if(sm&&id!=='play')sm.classList.remove('on');window.scrollTo(0,0)}
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function countTo(el,from,to,ms,fmt){if(reduce){el.textContent=fmt(to);return}const s=performance.now();(function f(n){const p=Math.min(1,(n-s)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(f)})(s)}
 function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
@@ -712,7 +718,14 @@ function burst(el,done,gain,cls){const a=$('app').getBoundingClientRect(),r=el.g
 const CHEERS=['Bravo !','Bien vu !','Waouh !','Imparable','T’es chaud !','Ça carbure !','Champion·ne !','Rien ne t’échappe'];let streak=0,bonus=0,ci=0;
 function cheer(txt,big){const a=$('app').getBoundingClientRect(),t=$('time').getBoundingClientRect(),q=$('ask').getBoundingClientRect();const s=document.createElement('span');s.className='cheer'+(big?' big':'');s.textContent=txt;$('app').append(s);
  s.style.left='20px';s.style.top=(Math.max(t.bottom+22,q.top-s.offsetHeight+8)-a.top)+'px';setTimeout(()=>s.remove(),1050)}
-function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(streak>=2){if(!el.classList.contains('on'))el.classList.add('on');else restart(el,'on')}else el.classList.remove('on')}
+function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(streak>=2){if(!el.classList.contains('on'))el.classList.add('on');else restart(el,'on')}else el.classList.remove('on');showStreak()}
+/* message de série : « Encore 2 pour +10 », « Encore 1 pour +10 », puis « Série x3 · +10 ! » */
+function showStreak(){let m=$('smsg');if(!m){m=document.createElement('span');m.id='smsg';m.className='smsg';$('app').append(m)}
+ if(streak<1||ended){m.classList.remove('on');return}
+ m.textContent=streak%3===0?'Série x'+streak+' · +'+PPG+' !':'Encore '+(3-streak%3)+' pour +'+PPG;
+ const a=$('app').getBoundingClientRect(),t=document.querySelector('#time').getBoundingClientRect(),c=document.querySelector('#ask').getBoundingClientRect();
+ m.style.top=((t.bottom+c.top)/2-a.top-m.offsetHeight/2)+'px';m.classList.add('on');restart(m,'pop')}
+
 
 function check(){if(lock||ended)return;lock=true;clearTimeout(nudgeT);
  const o=order.slice(),pts=grade(o),it=deck[i],box=$('board'),top=card(o[0]);

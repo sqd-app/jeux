@@ -75,8 +75,8 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .on .qf .car{animation:car 6s steps(1) infinite}
 @keyframes car{0%,4%,8%,12%,40%,44%,48%{opacity:1}2%,6%,10%,42%,46%,50%,100%{opacity:0}}
 .on .qf{animation:qfOk 6s var(--out) infinite}
-@keyframes qfOk{0%,41%{box-shadow:0 0 0 0 transparent}45%,88%{box-shadow:0 0 0 3px var(--c1)}94%,100%{box-shadow:0 0 0 0 transparent}}
-.stamp{position:absolute;font:700 22px/1 'Epilogue',sans-serif;letter-spacing:-.02em;padding:6px 14px 9px;border-radius:8px;z-index:3;color:var(--c2);opacity:0;background:var(--c1);box-shadow:0 0 0 3px #fff,0 8px 20px rgba(0,0,0,.12);right:-40px;top:-22px;rotate:9deg}
+@keyframes qfOk{0%,41%{box-shadow:0 0 0 0 transparent}45%,88%{box-shadow:0 0 0 3px var(--ok)}94%,100%{box-shadow:0 0 0 0 transparent}}
+.stamp{position:absolute;font:700 22px/1 'Epilogue',sans-serif;letter-spacing:-.02em;padding:6px 14px 9px;border-radius:8px;z-index:3;color:var(--on-col);opacity:0;background:var(--ok);right:-40px;top:-22px;rotate:9deg}
 .on .stamp{animation:stampLoop 6s var(--spring) infinite}
 @keyframes stampLoop{0%,44%{opacity:0;scale:2.2}50%,88%{opacity:1;scale:1}94%,100%{opacity:0;scale:1}}
 .pls{position:absolute;left:-24px;bottom:-26px;font:700 24px/1.1 'Epilogue',sans-serif;letter-spacing:-.03em;color:var(--t2);background:var(--c2);padding:12px 14px 4px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.12);rotate:-6deg;opacity:0}
@@ -186,8 +186,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .ok .gstamp,.near .gstamp,.ko .gstamp{animation:gst .45s var(--spring) forwards}
 @keyframes gst{to{opacity:1;scale:1}}
 .ok .gstamp{background:var(--ok)}
-.gstamp.perf{background:var(--c1)!important;color:var(--c2)}
-.gcard.perf .field{box-shadow:0 0 0 3px var(--c1)}.near .gstamp{background:var(--near)}.ko .gstamp{background:var(--ko)}
+.near .gstamp{background:var(--near)}.ko .gstamp{background:var(--ko)}
 @supports (text-box:trim-both cap alphabetic){.gstamp{padding:10px 14px;text-box:trim-both cap alphabetic}}
 .btn.go{height:56px;margin-top:24px;flex:none;width:100%;background:var(--c1);color:var(--t1);font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);padding:1px 0 0}
 .btn.go:active{box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);transform:translateY(2px)}
@@ -258,9 +257,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .list{display:grid;gap:24px}
 .item{border-left:4px solid var(--ko);padding:2px 0 2px 16px}
 .item .ser{display:flex;align-items:center;font-weight:600;font-size:12px;line-height:1.5;color:var(--soft);margin-bottom:4px}
-.item .perfb{margin-left:8px;background:var(--c1);color:var(--c2);border-radius:var(--r8);padding:2px 8px}
-.item.perf{border-color:var(--c1)!important}
-.item.perf .h .pts{background:var(--c1);color:var(--c2)}
+.item .perfb{margin-left:8px;background:var(--ok);color:var(--on-col);border-radius:var(--r8);padding:2px 8px}
 .item.win{border-color:var(--ok)}.item.near{border-color:var(--near)}
 .ans{display:grid;gap:4px;margin-top:12px;font-size:15px;line-height:1.5;color:var(--soft)}
 .ans em{font-style:normal;font-weight:600;color:var(--ink);margin-left:4px}
@@ -280,6 +277,12 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.9}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.in{opacity:1;transform:none}}
 
+/* série : un message lila et jaune dans l'espace vide au-dessus du contenu, qui compte jusqu'au bonus */
+.streak{display:none!important}
+.smsg{position:absolute;left:50%;z-index:20;font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--c2);background:var(--c1);padding:10px 14px 5px;border-radius:12px;white-space:nowrap;transform:translateX(-50%) rotate(-3deg);opacity:0;pointer-events:none;transition:opacity .2s}
+.smsg.on{opacity:1}
+.smsg.pop{animation:smPop .45s var(--spring)}
+@keyframes smPop{0%{transform:translateX(-50%) rotate(-3deg) scale(.5)}60%{transform:translateX(-50%) rotate(-3deg) scale(1.12)}100%{transform:translateX(-50%) rotate(-3deg) scale(1)}}
 /* réglages (prototype uniquement) */
 .dev{position:fixed;left:6px;top:50%;transform:translateY(-50%);z-index:50;font:600 12px 'Inter',sans-serif}
 .dev summary{list-style:none;cursor:pointer;width:34px;height:34px;border-radius:999px;background:#000;color:#fff;opacity:.45;display:flex;align-items:center;justify-content:center;font-size:16px}
@@ -593,7 +596,7 @@ fitVH();if(window.visualViewport){visualViewport.addEventListener('resize',fitVH
 
 function ink(hex){const c=hex.replace('#','');const [r,g,b]=[0,2,4].map(k=>parseInt(c.substr(k,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b>.5?'#1E1E1E':'#FFFFFF'}
 function setColors(a,b){const s=document.documentElement.style;s.setProperty('--c1',a);s.setProperty('--t1',ink(a));s.setProperty('--c2',b);s.setProperty('--t2',ink(b))}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));const sm=$('smsg');if(sm&&id!=='play')sm.classList.remove('on');window.scrollTo(0,0)}
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function countTo(el,from,to,ms,fmt){if(reduce){el.textContent=fmt(to);return}const s=performance.now();(function f(n){const p=Math.min(1,(n-s)/ms),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(f)})(s)}
 function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
@@ -635,7 +638,14 @@ const CHEERS=['Bravo !','Bien vu !','Waouh !','Imparable','T’es chaud !','Ça 
 /* l'encouragement se pose dans le vide entre le chrono et la carte, jamais sur le chrono */
 function cheer(txt,big){const a=$('app').getBoundingClientRect(),t=$('time').getBoundingClientRect(),q=$('qcard').getBoundingClientRect();const s=document.createElement('span');s.className='cheer'+(big?' big':'');s.textContent=txt;$('app').append(s);
  s.style.left='20px';s.style.top=(Math.max(t.bottom+16,q.top-s.offsetHeight-6)-a.top)+'px';setTimeout(()=>s.remove(),1050)}
-function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(streak>=2){if(!el.classList.contains('on'))el.classList.add('on');else restart(el,'on')}else el.classList.remove('on')}
+function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(streak>=2){if(!el.classList.contains('on'))el.classList.add('on');else restart(el,'on')}else el.classList.remove('on');showStreak()}
+/* message de série : « Encore 2 pour +10 », « Encore 1 pour +10 », puis « Série x3 · +10 ! » */
+function showStreak(){let m=$('smsg');if(!m){m=document.createElement('span');m.id='smsg';m.className='smsg';$('app').append(m)}
+ if(streak<1||ended){m.classList.remove('on');return}
+ m.textContent=streak%3===0?'Série x'+streak+' · +'+PPG+' !':'Encore '+(3-streak%3)+' pour +'+PPG;
+ const a=$('app').getBoundingClientRect(),t=document.querySelector('#prow').getBoundingClientRect(),c=document.querySelector('#qcard').getBoundingClientRect();
+ m.style.top=((t.bottom+c.top)/2-a.top-m.offsetHeight/2)+'px';m.classList.add('on');restart(m,'pop')}
+
 
 const W_EXACT=['Exactement !','Le chiffre exact !','Dans le mille !','Impeccable !'],W_CLOSE=['C’était presque ça !','À un cheveu !','Presque !'];let ce=0,cc=0;
 function answer(x,btn){if(lock||ended)return;lock=true;if(btn)restart(btn,'hit');
