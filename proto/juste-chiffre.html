@@ -58,11 +58,13 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .stage{position:relative;height:calc(clamp(220px,34dvh,290px) + env(safe-area-inset-top));margin:0 -20px 22px;background:var(--c1);display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:env(safe-area-inset-top)}
 .qc{position:relative;width:262px;background:#fff;border-radius:24px;box-shadow:0 14px 40px rgba(0,0,0,.12);padding:20px;rotate:-2deg}
 @media (max-height:720px){.qc{scale:.84}}
-.on .qc{animation:sway 3.6s ease-in-out infinite .9s}
-@keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg) translateY(-5px)}}
+.on .qc{animation:sway 4.5s ease-in-out infinite .9s}
+@keyframes sway{0%,100%{transform:none}50%{transform:translateY(-3px)}}
 .qc p{font:700 18px/1.2 'Epilogue',sans-serif;letter-spacing:-.03em;color:var(--ink);margin-bottom:16px}
 .qf{display:flex;align-items:center;justify-content:center;height:52px;border-radius:var(--r12);background:var(--tile);font:700 28px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink)}
 .qf .d{display:inline-block;opacity:0}
+.qf{padding-top:8px}
+@supports (text-box:trim-both cap alphabetic){.qf{padding-top:2px}.qf .d{text-box:trim-both cap alphabetic}}
 .qf .car{display:inline-block;width:2px;height:26px;background:var(--ink);margin-left:2px;translate:0 -2px}
 .on .qf .d{animation:dIn 6s var(--out) infinite both}
 .on .qf .d:nth-child(1){animation-name:d1}.on .qf .d:nth-child(2){animation-name:d2}.on .qf .d:nth-child(3){animation-name:d3}.on .qf .d:nth-child(4){animation-name:d4}
@@ -159,8 +161,10 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .stag{font-weight:600;font-size:12px;line-height:1.5;border-radius:var(--r8);padding:4px 10px}
 .q{font:700 24px/1.2 'Epilogue',sans-serif;letter-spacing:-.03em;text-wrap:balance;margin-top:10px}
 .field{position:relative;display:flex;align-items:center;justify-content:center;height:64px;margin:15px 0 0;border-radius:var(--r12);background:var(--tile);box-shadow:0 0 0 0 transparent;transition:box-shadow .2s}
-.field input{width:100%;height:100%;border:0;background:none;margin:0;padding:0 64px;outline:0;text-align:center;font:700 32px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
-.field input::placeholder{font:400 16px/1.5 'Inter',sans-serif;letter-spacing:0;color:var(--soft)}
+.field input{width:100%;height:100%;border:0;background:none;margin:0;padding:7px 64px 0;outline:0;text-align:center;font:700 32px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.field input::placeholder{color:transparent}
+.field .ph{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;font:400 16px/1.5 'Inter',sans-serif;color:var(--soft);pointer-events:none}
+.field input:not(:placeholder-shown)~.ph{display:none}
 .field .unit{position:absolute;right:12px;top:50%;translate:0 -50%;background:var(--c2);color:var(--t2);font-weight:600;font-size:14px;line-height:1.5;border-radius:var(--r8);padding:2px 8px;white-space:nowrap}
 .field .unit:empty{display:none}
 .ok .field{box-shadow:0 0 0 3px var(--ok)}.near .field{box-shadow:0 0 0 3px var(--near)}.ko .field{box-shadow:0 0 0 3px var(--ko)}
@@ -315,7 +319,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       <div class="gcard" id="qcard">
         <span class="stag" id="stag"></span>
         <p class="q" id="q"></p>
-        <label class="field" id="field"><input id="val" inputmode="decimal" enterkeyhint="done" placeholder="Ton estimation" aria-label="Ton estimation"><span class="unit" id="unit"></span></label>
+        <label class="field" id="field"><input id="val" inputmode="decimal" enterkeyhint="done" placeholder=" " aria-label="Ton estimation"><span class="ph">Ton estimation</span><span class="unit" id="unit"></span></label>
         
         <span class="gstamp" id="gstamp"></span>
       </div>
