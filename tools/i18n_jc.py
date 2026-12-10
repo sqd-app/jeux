@@ -1,5 +1,6 @@
 """Textes propres au Juste Chiffre, 23 langues. Les textes communs sont dans assets/sqd-i18n.js.
 
+Les clés du format séries (serieN, within, perfect…) servent au portage sur la DA de Félix.
 r3, m2 et m3 reprennent les textes de Vrai ou Fake ; miss et hit ceux de Plus ou Moins.
 Pour modifier un texte : le changer ici, puis réinjecter dans la démo :
     python3 tools/i18n_jc.py catalogue/juste-chiffre/index.html
@@ -131,6 +132,83 @@ TOL = {
  "ja": "{a}以内で+{p} · {b}以内で+{q}"
 }
 
+# Format séries (proposition de Félix, 10/12/2026) : textes prêts pour le portage sur sa DA.
+# serieN = « Série 2 / 5 » ; within = « à 2 ans près » ({n} = chiffre + unité de la marge) ;
+# pctN = « 10 % » ; endGood = « 12 / 20 dans le mille ». exactW et closeW = encouragements tirés tour à tour.
+SKEYS = ['serieN', 'within', 'pctN', 'nSeries', 'precision', 'perfect', 'sPerfect', 'sOk', 'sNear', 'sKo', 'endGood', 'exactW', 'closeW']
+SER = {
+ 'fr': ['Série {n} / {t}', 'à {n} près', '{n}' + N + '%', '{n} séries', 'Points selon ta précision', 'parfait',
+        'Parfait' + N + '!', 'Tout près' + N + '!', 'Pas loin' + N + '!', 'Raté' + N + '!', '{n} / {t} dans le mille',
+        ['Exactement' + N + '!', 'Le chiffre exact' + N + '!', 'Dans le mille' + N + '!', 'Impeccable' + N + '!'],
+        ['C’était presque ça' + N + '!', 'À un cheveu' + N + '!', 'Presque' + N + '!']],
+ 'en': ['Round {n} / {t}', 'within {n}', '{n}%', '{n} rounds', 'Points for precision', 'exact',
+        'Perfect!', 'So close!', 'Not far!', 'Missed!', '{n} / {t} spot on',
+        ['Exactly!', 'The exact number!', 'Bang on!', 'Flawless!'], ['Almost had it!', 'By a whisker!', 'Nearly!']],
+ 'es': ['Serie {n} / {t}', 'con un margen de {n}', '{n} %', '{n} series', 'Puntos según tu precisión', 'exacto',
+        '¡Perfecto!', '¡Muy cerca!', '¡No muy lejos!', '¡Fallaste!', '{n} / {t} en el blanco',
+        ['¡Exacto!', '¡La cifra exacta!', '¡En el blanco!', '¡Impecable!'], ['¡Casi!', '¡Por un pelo!', '¡Rozando!']],
+ 'it': ['Serie {n} / {t}', 'entro {n}', '{n}%', '{n} serie', 'Punti in base alla precisione', 'esatto',
+        'Perfetto!', 'Vicinissimo!', 'Non lontano!', 'Mancato!', '{n} / {t} centrati',
+        ['Esatto!', 'Il numero esatto!', 'Centro!', 'Impeccabile!'], ['Quasi!', 'Per un pelo!', 'Ci sei quasi!']],
+ 'de': ['Runde {n} / {t}', 'auf {n} genau', '{n} %', '{n} Runden', 'Punkte je nach Genauigkeit', 'exakt',
+        'Perfekt!', 'Ganz nah dran!', 'Nicht weit weg!', 'Daneben!', '{n} / {t} Volltreffer',
+        ['Genau!', 'Die exakte Zahl!', 'Volltreffer!', 'Makellos!'], ['Fast!', 'Um Haaresbreite!', 'Knapp daneben!']],
+ 'nl': ['Ronde {n} / {t}', 'tot op {n} nauwkeurig', '{n}%', '{n} rondes', 'Punten naar precisie', 'exact',
+        'Perfect!', 'Heel dichtbij!', 'Niet ver!', 'Mis!', '{n} / {t} in de roos',
+        ['Precies!', 'Het exacte getal!', 'In de roos!', 'Foutloos!'], ['Bijna!', 'Op een haar na!', 'Net niet!']],
+ 'pt': ['Série {n} / {t}', 'com margem de {n}', '{n} %', '{n} séries', 'Pontos conforme a tua precisão', 'exato',
+        'Perfeito!', 'Mesmo perto!', 'Não muito longe!', 'Falhaste!', '{n} / {t} em cheio',
+        ['Exatamente!', 'O número exato!', 'Em cheio!', 'Impecável!'], ['Quase!', 'Por um triz!', 'Foi por pouco!']],
+ 'pt-br': ['Série {n} / {t}', 'com margem de {n}', '{n}%', '{n} séries', 'Pontos conforme a sua precisão', 'exato',
+        'Perfeito!', 'Bem perto!', 'Não muito longe!', 'Errou!', '{n} / {t} na mosca',
+        ['Exatamente!', 'O número exato!', 'Na mosca!', 'Impecável!'], ['Quase!', 'Por um triz!', 'Foi por pouco!']],
+ 'ru': ['Серия {n} / {t}', 'с точностью до {n}', '{n} %', 'Серий: {n}', 'Очки за точность', 'точно',
+        'Идеально!', 'Совсем близко!', 'Недалеко!', 'Мимо!', '{n} / {t} в точку',
+        ['Точно!', 'Точное число!', 'В яблочко!', 'Безупречно!'], ['Почти!', 'На волосок!', 'Совсем чуть-чуть!']],
+ 'pl': ['Seria {n} / {t}', 'z dokładnością do {n}', '{n}%', 'Serie: {n}', 'Punkty za precyzję', 'dokładnie',
+        'Idealnie!', 'Bardzo blisko!', 'Niedaleko!', 'Pudło!', '{n} / {t} w dziesiątkę',
+        ['Dokładnie!', 'Dokładna liczba!', 'W dziesiątkę!', 'Bezbłędnie!'], ['Prawie!', 'O włos!', 'Niewiele brakowało!']],
+ 'ro': ['Seria {n} / {t}', 'cu o marjă de {n}', '{n}%', '{n} serii', 'Puncte după precizie', 'exact',
+        'Perfect!', 'Foarte aproape!', 'Nu departe!', 'Ratat!', '{n} / {t} la fix',
+        ['Exact!', 'Numărul exact!', 'Drept la țintă!', 'Impecabil!'], ['Aproape!', 'La un fir de păr!', 'Cât pe ce!']],
+ 'cs': ['Série {n} / {t}', 's přesností na {n}', '{n} %', 'Sérií: {n}', 'Body podle přesnosti', 'přesně',
+        'Perfektní!', 'Velmi blízko!', 'Nedaleko!', 'Vedle!', '{n} / {t} přesných zásahů',
+        ['Přesně!', 'Přesné číslo!', 'Přímý zásah!', 'Bezchybně!'], ['Skoro!', 'O chlup!', 'Málem!']],
+ 'sk': ['Séria {n} / {t}', 's presnosťou na {n}', '{n} %', 'Sérií: {n}', 'Body podľa presnosti', 'presne',
+        'Perfektné!', 'Veľmi blízko!', 'Neďaleko!', 'Vedľa!', '{n} / {t} presných zásahov',
+        ['Presne!', 'Presné číslo!', 'Priamy zásah!', 'Bezchybne!'], ['Skoro!', 'O chlp!', 'Takmer!']],
+ 'hu': ['Sorozat: {n} / {t}', '{n} pontossággal', '{n}%', '{n} sorozat', 'Pontok a pontosság szerint', 'pontos',
+        'Tökéletes!', 'Nagyon közel!', 'Nem messze!', 'Mellé!', '{n} / {t} telitalálat',
+        ['Pontosan!', 'A pontos szám!', 'Telitalálat!', 'Hibátlan!'], ['Majdnem!', 'Hajszálnyira!', 'Kevés híján!']],
+ 'tr': ['Seri {n} / {t}', '{n} farkla', '%{n}', '{n} seri', 'Puan hassasiyete göre', 'tam',
+        'Mükemmel!', 'Çok yakın!', 'Uzak değil!', 'Iska!', '{n} / {t} tam isabet',
+        ['Tam olarak!', 'Tam sayı!', 'Tam isabet!', 'Kusursuz!'], ['Neredeyse!', 'Kıl payı!', 'Az kalsın!']],
+ 'th': ['ชุดที่ {n} / {t}', 'คลาดไม่เกิน {n}', '{n}%', '{n} ชุด', 'คะแนนตามความแม่นยำ', 'ตรงเป๊ะ',
+        'ตรงเป๊ะ!', 'ใกล้มาก!', 'ไม่ไกล!', 'พลาด!', 'แม่น {n} / {t}',
+        ['ถูกต้องเป๊ะ!', 'ตัวเลขตรงเป๊ะ!', 'เข้าเป้า!', 'ไร้ที่ติ!'], ['เกือบแล้ว!', 'เฉียดฉิว!', 'อีกนิดเดียว!']],
+ 'zh-hans': ['第 {n} / {t} 组', '误差 {n} 以内', '{n}%', '{n} 组', '越准分越高', '精准',
+        '完美！', '非常接近！', '不远了！', '没猜中！', '命中 {n} / {t}',
+        ['完全正确！', '分毫不差！', '正中靶心！', '无可挑剔！'], ['差一点！', '只差一丝！', '就差一点点！']],
+ 'zh-hant': ['第 {n} / {t} 組', '誤差 {n} 以內', '{n}%', '{n} 組', '越準分越高', '精準',
+        '完美！', '非常接近！', '不遠了！', '沒猜中！', '命中 {n} / {t}',
+        ['完全正確！', '分毫不差！', '正中紅心！', '無可挑剔！'], ['差一點！', '只差一絲！', '就差一點點！']],
+ 'ms': ['Siri {n} / {t}', 'dalam lingkungan {n}', '{n}%', '{n} siri', 'Mata ikut ketepatan', 'tepat',
+        'Sempurna!', 'Dekat sangat!', 'Tak jauh!', 'Terlepas!', '{n} / {t} tepat',
+        ['Tepat sekali!', 'Nombor yang tepat!', 'Kena sasaran!', 'Tiada cela!'], ['Hampir!', 'Nyaris!', 'Sikit lagi!']],
+ 'ar': ['السلسلة {n} / {t}', 'بفارق {n}', '{n}%', '{n} سلاسل', 'النقاط حسب دقتك', 'تمامًا',
+        'ممتاز!', 'قريب جدًا!', 'لست بعيدًا!', 'أخطأت!', '{n} / {t} إصابة دقيقة',
+        ['بالضبط!', 'الرقم الصحيح تمامًا!', 'في الصميم!', 'لا غبار عليه!'], ['تقريبًا!', 'بفارق شعرة!', 'كدت تصيب!']],
+ 'ko': ['{n} / {t} 세트', '오차 {n} 이내', '{n}%', '{n}세트', '정확할수록 고득점', '정확',
+        '완벽해요!', '아주 가까워요!', '멀지 않아요!', '아쉬워요!', '{n} / {t} 적중',
+        ['정확해요!', '딱 맞췄어요!', '명중!', '흠잡을 데 없어요!'], ['거의 다 왔어요!', '간발의 차!', '조금만 더!']],
+ 'vi': ['Loạt {n} / {t}', 'lệch tối đa {n}', '{n}%', '{n} loạt', 'Điểm theo độ chính xác', 'chính xác',
+        'Hoàn hảo!', 'Rất gần!', 'Không xa!', 'Trượt rồi!', '{n} / {t} trúng đích',
+        ['Chính xác!', 'Đúng con số!', 'Trúng phóc!', 'Không chê vào đâu!'], ['Suýt nữa!', 'Chỉ cách một chút!', 'Gần lắm rồi!']],
+ 'ja': ['シリーズ {n} / {t}', '誤差{n}以内', '{n}%', '{n}シリーズ', '精度に応じてポイント', 'ピタリ',
+        'パーフェクト！', 'すごく近い！', '惜しい！', 'はずれ！', '{n} / {t} 的中',
+        ['ぴったり！', '正確な数字！', 'ど真ん中！', '完璧！'], ['あと少し！', '紙一重！', 'もうちょっと！']],
+}
+
 def build():
     vof = load(os.path.join(ICI, 'i18n_vof.py'), 'i18n_vof').T
     pm = load(os.path.join(ICI, 'i18n_pm.py'), 'i18n_pm').build()
@@ -141,12 +219,17 @@ def build():
         d.update({k: vof[lg][k] for k in FROM_VOF})
         d.update({k: pm[lg][k] for k in FROM_PM})
         d['tol'] = TOL[lg]  # marges affichées sous la question ; {a} et {b} = « ±2 km »
+        assert len(SER[lg]) == len(SKEYS), (lg, 'SER')
+        d.update(zip(SKEYS, SER[lg]))  # format séries, pour le portage
         T[lg] = d
     assert set(T) == set(vof), set(vof) ^ set(T)
     for lg, d in T.items():
         assert '<span>' in d['title'] and '{v}' in d['yours'] and '{v}' in d['right'], lg
+        assert '{n}' in d['within'] and '{n}' in d['pctN'] and '{t}' in d['serieN'] and '{t}' in d['endGood'], lg
+        assert len(d['exactW']) == 4 and len(d['closeW']) == 3, lg
         for k, v in d.items():
-            if '—' in v or '–' in v: sys.exit(f'tiret long : {lg} {k}')
+            for x in (v if isinstance(v, list) else [v]):
+                if '—' in x or '–' in x: sys.exit(f'tiret long : {lg} {k}')
     return T
 
 if __name__ == '__main__':
