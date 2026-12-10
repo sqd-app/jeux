@@ -55,8 +55,8 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .note{font-size:12px;color:var(--soft)}
 
 /* ---------- accueil : la pile en vitrine ---------- */
-.stage{position:relative;height:calc(clamp(220px,34dvh,290px) + env(safe-area-inset-top));margin:0 -20px 22px;background:var(--c1);display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:calc(16px + env(safe-area-inset-top))}
-.deck{position:relative;width:250px;height:170px}
+.stage{position:relative;height:calc(clamp(220px,34dvh,290px) + env(safe-area-inset-top));margin:0 -20px 22px;background:var(--c1);display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.deck{position:relative;width:250px;height:170px;translate:2px -3px}
 @media (max-height:720px){.deck{scale:.82}}
 .stage .k{position:absolute;inset:0;border-radius:24px}
 .stage .k1{background:rgba(255,255,255,.35);transform:translate(10px,24px) rotate(6deg)}
