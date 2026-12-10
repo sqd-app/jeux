@@ -275,7 +275,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       <div class="rchips">
         <span class="rchip in" style="--i:3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg><span id="ruleTime">120 s</span></span>
         <span class="rchip in" style="--i:4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>5 séries</span>
-        <span class="pts in" style="--i:5">+15 pile poil</span>
+        <span class="pts in" style="--i:5">Pts selon ta précision</span>
       </div>
       <form class="in" style="--i:6" onsubmit="return false">
         <label for="em">Ton email (celui de ton compte SquadEasy)</label><input id="em" type="email" autocomplete="email">
@@ -307,7 +307,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       </div>
       <button type="submit" class="btn go" id="vBtn"><span class="lbl"><svg class="ic" viewBox="2.8 5.3 18.4 13.9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Valider</span></button>
     </div></form>
-    <div class="splash" id="splash"><span class="sn" id="spN"></span><h2 id="spT"></h2><div class="rules"><span class="r r15">+15 pile poil</span><span class="r r10" id="spR10"></span><span class="r r5" id="spR5"></span></div></div>
+    <div class="splash" id="splash"><span class="sn" id="spN"></span><h2 id="spT"></h2><div class="rules"><span class="r r15">+15 parfait</span><span class="r r10" id="spR10"></span><span class="r r5" id="spR5"></span></div></div>
   </section>
 
   <section class="screen" id="end">
@@ -606,10 +606,10 @@ function cheer(txt,big){const a=$('app').getBoundingClientRect(),t=$('time').get
  s.style.left='20px';s.style.top=(Math.max(t.bottom+16,q.top-s.offsetHeight-6)-a.top)+'px';setTimeout(()=>s.remove(),1050)}
 function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(streak>=2){if(!el.classList.contains('on'))el.classList.add('on');else restart(el,'on')}else el.classList.remove('on')}
 
-const W_EXACT=['Exactement !','Parfait !','Le chiffre exact !','Dans le mille !'],W_CLOSE=['C’était presque ça !','À un cheveu !','Presque !'];let ce=0,cc=0;
+const W_EXACT=['Exactement !','Le chiffre exact !','Dans le mille !','Impeccable !'],W_CLOSE=['C’était presque ça !','À un cheveu !','Presque !'];let ce=0,cc=0;
 function answer(x,btn){if(lock||ended)return;lock=true;if(btn)restart(btn,'hit');
  const d=deck[i],pts=grade(x,d),c=$('qcard'),exact=pts>PPG,kind=pts>=PPG?'ok':pts>0?'near':'ko';
- res.push({d,x,pts});$('gstamp').textContent=exact?'Pile poil !':kind==='ok'?'Tout près !':kind==='near'?'Pas loin !':'Raté !';c.classList.add(kind);
+ res.push({d,x,pts});$('gstamp').textContent=exact?'Parfait !':kind==='ok'?'Tout près !':kind==='near'?'Pas loin !':'Raté !';c.classList.add(kind);
  if(kind==='ok'){streak++;const ser=streak%3===0,gain=pts+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
    cheer(ser?'Série x'+streak+' · +'+PPG:exact?W_EXACT[ce++%W_EXACT.length]:W_CLOSE[cc++%W_CLOSE.length],ser);
    burst(c,()=>{countTo($('pts'),from,score,320,v=>v+' pts');restart($('pts'),'bump')},gain)}
