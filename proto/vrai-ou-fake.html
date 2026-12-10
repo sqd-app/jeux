@@ -86,8 +86,8 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .btn:active{transform:scale(.96)}
 .btn.main{background:var(--c1);color:var(--t1)}
 .btn.fake{background:var(--ko)}.btn.vrai{background:var(--ok)}
-.btn.fake,.btn.vrai{font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;height:56px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);padding:1px 0 0;gap:8px}
-.btn.fake svg,.btn.vrai svg{margin-top:-2px}
+.btn.fake,.btn.vrai{font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;height:56px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);padding:1px 3px 0 0;gap:8px}
+.btn.fake svg,.btn.vrai svg{margin-top:0;translate:0 -3px}
 .btn.fake:active,.btn.vrai:active{box-shadow:inset 0 -1px 0 rgba(0,0,0,.15);transform:translateY(2px)}
 .btn.hit{animation:hit .35s var(--spring)}
 @keyframes hit{40%{transform:scale(.92)}100%{transform:none}}
