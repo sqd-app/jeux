@@ -187,7 +187,8 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .prow.chg .p{animation:pop .35s var(--spring) both}.prow.chg .p10{animation-delay:.06s}.prow.chg .p5{animation-delay:.12s}
 #play.compact .prow{margin-top:8px}
 /* ---------- écran d'intro de série ---------- */
-.splash{position:absolute;inset:0;z-index:45;background:var(--c1);color:var(--t1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px;text-align:center;transform:translateY(100%);pointer-events:none}
+.splash{position:absolute;inset:0;z-index:45;visibility:hidden;background:var(--c1);color:var(--t1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px;text-align:center;transform:translateY(100%);pointer-events:none}
+.splash.in,.splash.out{visibility:visible}
 .splash.in{animation:spIn .5s var(--out) forwards}
 .splash.out{animation:spOut .45s cubic-bezier(.55,0,.8,.2) forwards}
 @keyframes spIn{from{transform:translateY(100%)}to{transform:none}}
@@ -197,7 +198,11 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .splash .rules{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:25px}
 .splash .r{font-weight:600;font-size:16px;line-height:1.5;border-radius:var(--r8);padding:4px 12px;background:#fff;color:var(--ink)}
 .splash .r.r15,.splash .r.r10{background:var(--c2);color:var(--t2)}
-.splash.in .sn,.splash.in h2,.splash.in .r{animation:spPop .5s var(--spring) both}
+.splash{pointer-events:auto}
+.splash .btn.ready{flex:none;width:100%;max-width:280px;height:56px;margin-top:40px;background:var(--c2);color:var(--t2);font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);padding:1px 0 0}
+.splash .btn.ready:active{box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);transform:translateY(2px)}
+.splash.in .sn,.splash.in h2,.splash.in .r,.splash.in .ready{animation:spPop .5s var(--spring) both}
+.splash.in .ready{animation-delay:.95s}
 .splash.in .sn{animation-delay:.25s}.splash.in h2{animation-delay:.35s}.splash.in .r15{animation-delay:.55s}.splash.in .r10{animation-delay:.68s}.splash.in .r5{animation-delay:.81s}
 @keyframes spPop{from{opacity:0;transform:translateY(16px) scale(.9)}}
 /* +10 qui s'envole de la carte */
@@ -314,7 +319,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       </div>
       <button type="submit" class="btn go" id="vBtn"><span class="lbl"><svg class="ic" viewBox="2.8 5.3 18.4 13.9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Valider</span></button>
     </div></form>
-    <div class="splash" id="splash"><span class="sn" id="spN"></span><h2 id="spT"></h2><div class="rules"><span class="r r15">+15 parfait</span><span class="r r10" id="spR10"></span><span class="r r5" id="spR5"></span></div></div>
+    <div class="splash" id="splash"><span class="sn" id="spN"></span><h2 id="spT"></h2><div class="rules"><span class="r r15">+15 parfait</span><span class="r r10" id="spR10"></span><span class="r r5" id="spR5"></span></div><button type="button" class="btn ready" id="spGo">Je suis prêt·e</button></div>
   </section>
 
   <section class="screen" id="end">
@@ -590,10 +595,11 @@ function parse(s){s=String(s).replace(/[\s  '’_]/g,'');
 function buildDeck(){const order=SERIES.map((_,k)=>k);const d=[];order.forEach((si,n)=>{shuffle(SERIES[si].qs.slice()).slice(0,PER_S).forEach((it,k)=>d.push({it,s:si,k,n}))});return d}
 
 /* écran d'intro de série : le chrono est en pause pendant qu'il s'affiche */
+/* écran d'intro de série : il reste affiché jusqu'au bouton « Je suis prêt », chrono en pause */
 function splash(d,done){const s=SERIES[d.s],sp=$('splash');
  $('spN').textContent='Série '+(d.n+1)+' / '+SERIES.length;$('spT').textContent=s.t;$('spR10').textContent='+10 '+s.r10;$('spR5').textContent='+5 '+s.r5;
- paused=true;pauseAt=performance.now();sp.className='splash';void sp.offsetWidth;sp.classList.add('in');
- setTimeout(()=>{sp.classList.remove('in');sp.classList.add('out');t0+=performance.now()-pauseAt;paused=false;done();setTimeout(()=>sp.className='splash',480)},reduce?900:3200)}
+ paused=true;pauseAt=performance.now();try{$('val').blur()}catch(_){}sp.className='splash';void sp.offsetWidth;sp.classList.add('in');
+ $('spGo').onclick=()=>{$('spGo').onclick=null;sp.classList.remove('in');sp.classList.add('out');t0+=performance.now()-pauseAt;paused=false;done();setTimeout(()=>sp.className='splash',480)}}
 function render(){const d=deck[i],c=$('qcard'),it=d.it,s=SERIES[d.s];
  const go=()=>{c.className='gcard';if($('pR10').dataset.s!=String(d.s)){$('pR10').dataset.s=d.s;$('pR10').textContent='+10 '+s.r10;$('pR5').textContent='+5 '+s.r5;restart($('prow'),'chg')}$('stag').textContent=s.t+' · '+(d.k+1)+' / '+PER_S;$('q').innerHTML=qh(it.q);$('truth').textContent=withUnit(it.v,it);$('unit').textContent=it.u;$('val').value='';
   restart(c,'enter');restart($('n'),'roll');$('n').textContent=i+1;lock=false;try{$('val').focus({preventScroll:true})}catch(_){}};
