@@ -257,7 +257,10 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .toggle.r .knob{transform:translateX(100%)}
 .list{display:grid;gap:24px}
 .item{border-left:4px solid var(--ko);padding:2px 0 2px 16px}
-.item .ser{display:block;font-weight:600;font-size:12px;line-height:1.5;color:var(--soft);margin-bottom:4px}
+.item .ser{display:flex;align-items:center;font-weight:600;font-size:12px;line-height:1.5;color:var(--soft);margin-bottom:4px}
+.item .perfb{margin-left:8px;background:var(--c1);color:var(--c2);border-radius:var(--r8);padding:2px 8px}
+.item.perf{border-color:var(--c1)!important}
+.item.perf .h .pts{background:var(--c1);color:var(--c2)}
 .item.win{border-color:var(--ok)}.item.near{border-color:var(--near)}
 .ans{display:grid;gap:4px;margin-top:12px;font-size:15px;line-height:1.5;color:var(--soft)}
 .ans em{font-style:normal;font-weight:600;color:var(--ink);margin-left:4px}
@@ -675,8 +678,8 @@ function finish(why){if(ended)return;ended=true;cancelAnimationFrame(raf);try{$(
  const hb=$('hbon');hb.hidden=!bonus;hb.classList.remove('on');$('hbonN').textContent=bonus+' pts de bonus';if(bonus)setTimeout(()=>hb.classList.add('on'),1500);
  const ko=res.filter(r=>!r.pts),ok=res.filter(r=>r.pts);
  $('tKo').textContent='Ratées · '+ko.length;$('tOk').textContent='Réussies · '+ok.length;
- const fill=arr=>{const l=$('list');l.innerHTML='';arr.forEach((r,k)=>{const it=r.d.it,d=document.createElement('div');d.className='item in'+(r.pts>=PPG?' win':r.pts?' near':'');d.style.setProperty('--i',k+5);
-   d.innerHTML='<span class="ser">'+esc(SERIES[r.d.s].t)+' · '+(r.pts>PPG?'Parfait':r.pts===PPG?'Tout près':r.pts>0?'Pas loin':Number.isNaN(r.x)?'Pas de réponse':'Raté')+'</span><div class="h"><b>'+qh(it.q)+'</b>'+(r.pts?'<span class="pts">'+r.pts+' pts</span>':'')+'</div>'+
+ const fill=arr=>{const l=$('list');l.innerHTML='';arr.forEach((r,k)=>{const it=r.d.it,d=document.createElement('div');d.className='item in'+(r.pts>PPG?' win perf':r.pts>=PPG?' win':r.pts?' near':'');d.style.setProperty('--i',k+5);
+   d.innerHTML='<span class="ser">'+esc(SERIES[r.d.s].t)+(r.pts>PPG?'<span class="perfb">Score parfait</span>':' · '+(r.pts===PPG?'Tout près':r.pts>0?'Pas loin':Number.isNaN(r.x)?'Pas de réponse':'Raté'))+'</span><div class="h"><b>'+qh(it.q)+'</b>'+(r.pts?'<span class="pts">'+r.pts+' pts</span>':'')+'</div>'+
     '<div class="ans"><span class="yo">'+(Number.isNaN(r.x)?'Pas de réponse':'Ta réponse <em>'+esc(withUnit(r.x,it))+'</em>')+'</span><span class="ri">Bonne réponse <em>'+esc(withUnit(it.v,it))+'</em></span></div>'+
     (it.x?'<p>'+esc(it.x)+'</p>':'')+'<a class="more" href="#" onclick="return false">En savoir plus <svg width="14" height="14" viewBox="0 0 256 256"><path fill="currentColor" d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg></a>';
    l.append(d)});if(!arr.length)l.innerHTML='<p class="note">Rien ici.</p>'};
