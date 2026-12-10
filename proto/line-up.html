@@ -66,10 +66,10 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
  58%{transform:translateY(0) scale(.97);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}
  63%,86%{transform:translateY(0);box-shadow:0 0 0 3px var(--ok),0 8px 20px rgba(0,0,0,.08);opacity:1}
  92%{transform:translateY(0);opacity:0}93%{transform:translateY(112px);opacity:0}100%{transform:translateY(112px);opacity:1}}
-@keyframes dM{0%,30%{transform:translateY(0);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}42%,58%{transform:translateY(56px);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}
+@keyframes dM{0%,43%{transform:translateY(0);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}51%,58%{transform:translateY(56px);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}
  63%,86%{transform:translateY(56px);box-shadow:0 0 0 3px var(--ok),0 8px 20px rgba(0,0,0,.08);opacity:1}
  92%{transform:translateY(56px);opacity:0}93%{transform:translateY(0);opacity:0}100%{transform:translateY(0);opacity:1}}
-@keyframes dW{0%,36%{transform:translateY(56px);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}48%,58%{transform:translateY(112px);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}
+@keyframes dW{0%,28%{transform:translateY(56px);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}36%,58%{transform:translateY(112px);box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.08)}
  63%,86%{transform:translateY(112px);box-shadow:0 0 0 3px var(--ok),0 8px 20px rgba(0,0,0,.08);opacity:1}
  92%{transform:translateY(112px);opacity:0}93%{transform:translateY(56px);opacity:0}100%{transform:translateY(56px);opacity:1}}
 /* numéros de place de l'accueil : ils changent quand la carte prend la place */
@@ -84,13 +84,16 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .on .demo .m .b1{animation-name:mA}.on .demo .m .b2{animation-name:mB}
 .on .demo .w .b2{animation-name:wA}.on .demo .w .b3{animation-name:wB}
 .on .demo .g .b3{animation-name:gA}.on .demo .g .b2{animation-name:gB}.on .demo .g .b1{animation-name:gC}
-@keyframes mA{0%,33.9%{opacity:1}34%,92.9%{opacity:0}93%,100%{opacity:1}}
-@keyframes mB{0%,33.9%{opacity:0;scale:.5}34%{opacity:1;scale:.5}37%{scale:1.2}40%{scale:1}92.9%{opacity:1}93%,100%{opacity:0}}
-@keyframes wA{0%,39.9%{opacity:1}40%,92.9%{opacity:0}93%,100%{opacity:1}}
-@keyframes wB{0%,39.9%{opacity:0;scale:.5}40%{opacity:1;scale:.5}43%{scale:1.2}46%{scale:1}92.9%{opacity:1}93%,100%{opacity:0}}
-@keyframes gA{0%,35.9%{opacity:1}36%,92.9%{opacity:0}93%,100%{opacity:1}}
-@keyframes gB{0%,35.9%{opacity:0;scale:.5}36%{opacity:1;scale:.5}39%{scale:1.2}42%{scale:1;opacity:1}47.9%{opacity:1}48%,100%{opacity:0}}
-@keyframes gC{0%,47.9%{opacity:0;scale:.5}48%{opacity:1;scale:.5}51%{scale:1.2}54%{scale:1}92.9%{opacity:1}93%,100%{opacity:0}}
+@keyframes mA{0%,44.9%{opacity:1}45%,92.9%{opacity:0}93%,100%{opacity:1}}
+@keyframes mB{0%,44.9%{opacity:0;scale:.5}45%{opacity:1;scale:.5}48%{scale:1.2}51%{scale:1}92.9%{opacity:1}93%,100%{opacity:0}}
+@keyframes wA{0%,29.9%{opacity:1}30%,92.9%{opacity:0}93%,100%{opacity:1}}
+@keyframes wB{0%,29.9%{opacity:0;scale:.5}30%{opacity:1;scale:.5}33%{scale:1.2}36%{scale:1}92.9%{opacity:1}93%,100%{opacity:0}}
+@keyframes gA{0%,29.9%{opacity:1}30%,92.9%{opacity:0}93%,100%{opacity:1}}
+@keyframes gB{0%,29.9%{opacity:0;scale:.5}30%{opacity:1;scale:.5}33%{scale:1.2}36%{scale:1;opacity:1}44.9%{opacity:1}45%,100%{opacity:0}}
+@keyframes gC{0%,44.9%{opacity:0;scale:.5}45%{opacity:1;scale:.5}48%{scale:1.2}51%{scale:1}92.9%{opacity:1}93%,100%{opacity:0}}
+/* centrage des chiffres sur la hauteur réelle des chiffres (Safari 18+, Chrome 133+), padding en repli */
+@supports (text-box:trim-both cap alphabetic){.dn b,.board .it .pos{padding-top:0}.it .pos i,.dn i{display:block;font-style:normal;text-box:trim-both cap alphabetic}}
+.dn i,.it .pos i{font-style:normal}
 /* le doigt : apparaît sur la carte, appuie, monte avec elle, relâche */
 .tap{position:absolute;right:7px;top:42px;width:26px;height:26px;border-radius:999px;background:rgba(30,30,30,.35);border:3px solid #fff;z-index:4;opacity:0;transform:translateY(112px)}
 @keyframes tap{0%,10%{opacity:0;transform:translateY(130px) scale(1.4)}16%{opacity:1;transform:translateY(112px) scale(1)}20%{transform:translateY(112px) scale(.8)}
@@ -250,9 +253,9 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       <div class="stage">
         <div class="demo" id="demo">
           <span class="end e1"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10.5V1.5M2 5.5l4-4 4 4"/></svg>Plus ancien</span>
-          <div class="dc m"><span class="dn"><b class="b1 s">1</b><b class="b2">2</b></span><span>Le télégraphe Morse</span><svg class="grip" width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/></svg></div>
-          <div class="dc w"><span class="dn"><b class="b2 s">2</b><b class="b3">3</b></span><span>Le Web</span><svg class="grip" width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/></svg></div>
-          <div class="dc g"><span class="dn"><b class="b3 s">3</b><b class="b2">2</b><b class="b1">1</b></span><span>L’imprimerie de Gutenberg</span><svg class="grip" width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/></svg></div>
+          <div class="dc m"><span class="dn"><b class="b1 s"><i>1</i></b><b class="b2"><i>2</i></b></span><span>Le télégraphe Morse</span><svg class="grip" width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/></svg></div>
+          <div class="dc w"><span class="dn"><b class="b2 s"><i>2</i></b><b class="b3"><i>3</i></b></span><span>Le Web</span><svg class="grip" width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/></svg></div>
+          <div class="dc g"><span class="dn"><b class="b3 s"><i>3</i></b><b class="b2"><i>2</i></b><b class="b1"><i>1</i></b></span><span>L’imprimerie de Gutenberg</span><svg class="grip" width="12" height="18" viewBox="0 0 12 18" fill="currentColor"><circle cx="3" cy="3" r="1.8"/><circle cx="9" cy="3" r="1.8"/><circle cx="3" cy="9" r="1.8"/><circle cx="9" cy="9" r="1.8"/><circle cx="3" cy="15" r="1.8"/><circle cx="9" cy="15" r="1.8"/></svg></div>
           <span class="tap"></span>
           <span class="end e2"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1.5v9M2 6.5l4 4 4-4"/></svg>Plus récent</span>
         </div>
@@ -674,7 +677,7 @@ const ICONS={ok:'<svg class="ic" viewBox="2.8 5.3 18.4 13.9" fill="none" stroke=
 function setBtn(kind,txt){const b=$('ok');b.className='btn go'+(kind?' r-'+kind:'');b.innerHTML='<span class="lbl">'+ICONS[kind||'ok']+txt+'</span>'}
 function card(k){return $('board').querySelector('[data-k="'+k+'"]')}
 function layout(skip){order.forEach((k,pos)=>{const c=card(k);if(!c)return;if(c!==skip)c.style.setProperty('--y',pos*STEP+'px');
- const b=c.querySelector('.pos'),v=String(pos+1);if(b.textContent!==v){b.textContent=v;restart(b,'chg')}})}
+ const b=c.querySelector('.pos'),v=String(pos+1);if(b.textContent!==v){b.firstChild.textContent=v;restart(b,'chg')}})}
 function render(){
  const it=deck[i];let perm;
  do{perm=shuffle(it.els.map((_,k)=>k))}while(perm.every((v,k)=>v===k)&&perm.length>1);
@@ -682,7 +685,7 @@ function render(){
  const q=$('ask');q.textContent=it.q;restart(q,'swap');const [e1,e2]=ends(it.q);$('eTop').textContent=e1;$('eBot').textContent=e2;
  const box=$('board');box.className='board';box.style.setProperty('--n',it.els.length);box.innerHTML='';
  perm.forEach((k,pos)=>{const c=document.createElement('div');c.className='it';c.dataset.k=k;c.style.setProperty('--k',pos);c.style.setProperty('--y',pos*STEP+'px');
-  c.innerHTML='<span class="pos">'+(pos+1)+'</span><span class="lab"></span>'+GRIP+'<span class="val"></span>';c.querySelector('.lab').textContent=it.els[k].lab;c.querySelector('.val').textContent=it.els[k].val;
+  c.innerHTML='<span class="pos"><i>'+(pos+1)+'</i></span><span class="lab"></span>'+GRIP+'<span class="val"></span>';c.querySelector('.lab').textContent=it.els[k].lab;c.querySelector('.val').textContent=it.els[k].val;
   c.addEventListener('pointerdown',e=>grab(e,c));box.append(c)});
  restart(box,'enter');setTimeout(()=>box.classList.remove('enter'),900);
  setBtn('','Valider');restart($('n'),'roll');$('n').textContent=i+1;lock=false;
