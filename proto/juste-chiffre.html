@@ -585,7 +585,7 @@ function buildDeck(){const order=SERIES.map((_,k)=>k);const d=[];order.forEach((
 function splash(d,done){const s=SERIES[d.s],sp=$('splash');
  $('spN').textContent='Série '+(d.n+1)+' / '+SERIES.length;$('spT').textContent=s.t;$('spR10').textContent='+10 '+s.r10;$('spR5').textContent='+5 '+s.r5;
  paused=true;pauseAt=performance.now();sp.className='splash';void sp.offsetWidth;sp.classList.add('in');
- setTimeout(()=>{sp.classList.remove('in');sp.classList.add('out');t0+=performance.now()-pauseAt;paused=false;done();setTimeout(()=>sp.className='splash',480)},reduce?900:2200)}
+ setTimeout(()=>{sp.classList.remove('in');sp.classList.add('out');t0+=performance.now()-pauseAt;paused=false;done();setTimeout(()=>sp.className='splash',480)},reduce?900:4200)}
 function render(){const d=deck[i],c=$('qcard'),it=d.it,s=SERIES[d.s];
  const go=()=>{c.className='gcard';$('stag').textContent=s.t+' · '+(d.k+1)+' / '+PER_S;$('q').innerHTML=qh(it.q);$('truth').textContent=withUnit(it.v,it);$('unit').textContent=it.u;$('val').value='';
   restart(c,'enter');restart($('n'),'roll');$('n').textContent=i+1;lock=false;try{$('val').focus({preventScroll:true})}catch(_){}};
