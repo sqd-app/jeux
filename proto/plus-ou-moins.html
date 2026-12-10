@@ -237,7 +237,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       <h1 class="title in" style="--i:1">Plus ou Moins</h1>
       <p class="intro in" style="--i:2">Deux choix, une seule bonne réponse. Touche celui qui en a le plus… ou le moins.</p>
       <div class="rchips">
-        <span class="rchip in" style="--i:3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg><span id="ruleTime">60 s</span></span>
+        <span class="rchip in" style="--i:3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg><span id="ruleTime">120 s</span></span>
         <span class="rchip in" style="--i:4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>1 seul essai</span>
         <span class="pts in" style="--i:5">10 pts par duel</span>
       </div>
@@ -258,7 +258,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       </div>
       <div class="time" id="time">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg>
-        <b id="sec">60</b><div class="bar"><i id="barFill"></i></div>
+        <b id="sec">120</b><div class="bar"><i id="barFill"></i></div>
       </div>
     </div>
     <div class="zone">
@@ -679,7 +679,7 @@ const ITEMS=[
 
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let DUR=60,PER=99,PPG=10;
+let DUR=120,PER=99,PPG=10;
 let deck=[],i=0,res=[],score=0,lock=false,t0=0,left=0,raf=0,ended=false,lastSec=0;
 
 function ink(hex){const c=hex.replace('#','');const [r,g,b]=[0,2,4].map(k=>parseInt(c.substr(k,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b>.5?'#1E1E1E':'#FFFFFF'}
