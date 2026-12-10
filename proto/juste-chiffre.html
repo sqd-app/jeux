@@ -180,6 +180,12 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .btn .lbl .ic{display:block;height:.75em;width:auto;overflow:visible}
 .btn.hit{animation:hit .35s var(--spring)}
 @keyframes hit{40%{transform:scale(.94)}100%{transform:none}}
+/* rappel des points de la série, sous le chrono */
+.prow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.prow .p{font-weight:600;font-size:12px;line-height:1.5;border-radius:var(--r8);padding:2px 8px;background:var(--tile);color:var(--ink)}
+.prow .p15,.prow .p10{background:var(--c2);color:var(--t2)}
+.prow.chg .p{animation:pop .35s var(--spring) both}.prow.chg .p10{animation-delay:.06s}.prow.chg .p5{animation-delay:.12s}
+#play.compact .prow{margin-top:8px}
 /* ---------- écran d'intro de série ---------- */
 .splash{position:absolute;inset:0;z-index:45;background:var(--c1);color:var(--t1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px;text-align:center;transform:translateY(100%);pointer-events:none}
 .splash.in{animation:spIn .5s var(--out) forwards}
@@ -296,6 +302,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg>
         <b id="sec">120</b><div class="bar"><i id="barFill"></i></div>
       </div>
+      <div class="prow" id="prow"><span class="p p15">+15 parfait</span><span class="p p10" id="pR10"></span><span class="p p5" id="pR5"></span></div>
     </div>
     <form class="zone" id="guess" onsubmit="return false" autocomplete="off"><div class="wrap">
       <div class="gcard" id="qcard">
@@ -588,7 +595,7 @@ function splash(d,done){const s=SERIES[d.s],sp=$('splash');
  paused=true;pauseAt=performance.now();sp.className='splash';void sp.offsetWidth;sp.classList.add('in');
  setTimeout(()=>{sp.classList.remove('in');sp.classList.add('out');t0+=performance.now()-pauseAt;paused=false;done();setTimeout(()=>sp.className='splash',480)},reduce?900:3200)}
 function render(){const d=deck[i],c=$('qcard'),it=d.it,s=SERIES[d.s];
- const go=()=>{c.className='gcard';$('stag').textContent=s.t+' · '+(d.k+1)+' / '+PER_S;$('q').innerHTML=qh(it.q);$('truth').textContent=withUnit(it.v,it);$('unit').textContent=it.u;$('val').value='';
+ const go=()=>{c.className='gcard';if($('pR10').dataset.s!=String(d.s)){$('pR10').dataset.s=d.s;$('pR10').textContent='+10 '+s.r10;$('pR5').textContent='+5 '+s.r5;restart($('prow'),'chg')}$('stag').textContent=s.t+' · '+(d.k+1)+' / '+PER_S;$('q').innerHTML=qh(it.q);$('truth').textContent=withUnit(it.v,it);$('unit').textContent=it.u;$('val').value='';
   restart(c,'enter');restart($('n'),'roll');$('n').textContent=i+1;lock=false;try{$('val').focus({preventScroll:true})}catch(_){}};
  if(d.k===0){lock=true;c.className='gcard';c.style.visibility='hidden';splash(d,()=>{c.style.visibility='';go()})}else go()}
 
