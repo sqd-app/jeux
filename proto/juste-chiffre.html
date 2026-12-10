@@ -136,41 +136,64 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .time.low b.tick{animation:tick .5s var(--out)}
 @keyframes tick{30%{transform:scale(1.3)}100%{transform:none}}
 
-/* ---------- zone de jeu : la question, la saisie, valider ---------- */
-.zone{display:flex;flex-direction:column;padding:24px 20px 24px}
-.qcard{position:relative;background:var(--surf);border-radius:var(--r24);box-shadow:0 10px 30px rgba(0,0,0,.08);padding:24px;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .15s}
-.qcard.ok{outline-color:var(--ok)}.qcard.near{outline-color:var(--near)}.qcard.ko{outline-color:var(--ko)}
-.qcard.enter{animation:qIn .5s var(--spring) both}
+/* ---------- zone de jeu : une seule carte, comme celle de l'accueil ---------- */
+#play.on{height:var(--vvh,100dvh);overflow:hidden}
+.zone{flex:1;min-height:0;display:flex;flex-direction:column;padding:24px 20px calc(24px + env(safe-area-inset-bottom));overflow:hidden}
+.zone .wrap{margin:auto 0}
+/* clavier ouvert : tout se resserre pour tenir au-dessus */
+#play.compact .top{padding-top:calc(12px + env(safe-area-inset-top))}
+#play.compact .time{margin-top:8px!important}
+#play.compact .zone{padding:12px 20px}
+#play.compact .gcard{padding:16px 20px}
+#play.compact .q{font-size:20px}
+#play.compact .field{height:56px;margin-top:10px}
+#play.compact .truth{margin-top:0;height:24px}
+#play.compact .btn.go{margin-top:16px;height:52px}
+.gcard{position:relative;background:var(--surf);border-radius:var(--r24);box-shadow:0 14px 40px rgba(0,0,0,.08);padding:24px}
+.gcard.enter{animation:qIn .5s var(--spring) both}
 @keyframes qIn{from{opacity:0;transform:translateY(40px) scale(.94)}}
-.qcard.fly{transition:transform .38s cubic-bezier(.55,0,.8,.2),opacity .38s;transform:translate(115%,-10%) rotate(14deg);opacity:0}
-.ctop{display:flex;justify-content:space-between;align-items:center;min-height:30px;margin-bottom:16px}
-.rule{background:var(--tile);color:var(--ink);font-weight:600;font-size:12px;line-height:1.5;border-radius:var(--r8);padding:4px 10px}
-.verdict{display:none;align-items:center;gap:6px;border-radius:var(--r8);padding:2px 12px 2px 10px;font-weight:600;font-size:14px;line-height:1.5;color:var(--on-col)}
-.ok .verdict.v-ok,.near .verdict.v-near,.ko .verdict.v-ko{display:flex;animation:pop .3s var(--spring)}
-.v-ok{background:var(--ok)}.v-near{background:var(--near)}.v-ko{background:var(--ko)}
-.ok .rule,.near .rule,.ko .rule{display:none}
-@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-.q{font:700 24px/1.2 'Epilogue',sans-serif;letter-spacing:-.03em;text-wrap:balance}
-.truth{display:flex;align-items:center;gap:6px;height:28px;margin-top:16px;font-size:14px;line-height:1.5;color:var(--soft);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--spring)}
-.ok .truth,.near .truth,.ko .truth{opacity:1;transform:none}
-.nw{white-space:nowrap}
-.truth em{font-style:normal;font-weight:600;font-size:14px;color:var(--ink);background:var(--tile);border-radius:var(--r8);padding:2px 8px}
-.field{display:flex;align-items:center;gap:10px;height:72px;margin:24px 0 0;padding:0 10px 0 20px;background:var(--surf);border-radius:var(--r16);box-shadow:inset 0 0 0 2px var(--line);transition:box-shadow .15s}
-.field:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
-.field input{flex:1;min-width:0;height:100%;border:0;background:none;margin:0;padding:0;outline:0;font:700 34px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.gcard.fly{transition:transform .38s cubic-bezier(.55,0,.8,.2),opacity .38s;transform:translate(115%,-10%) rotate(14deg);opacity:0}
+.stag{display:inline-flex;align-self:flex-start;background:var(--c1);color:var(--t1);font-weight:600;font-size:12px;line-height:1.5;border-radius:var(--r8);padding:4px 10px}
+.q{font:700 24px/1.2 'Epilogue',sans-serif;letter-spacing:-.03em;text-wrap:balance;margin-top:10px}
+.field{position:relative;display:flex;align-items:center;justify-content:center;height:64px;margin:15px 0 0;border-radius:var(--r12);background:var(--tile);box-shadow:0 0 0 0 transparent;transition:box-shadow .2s}
+.field input{width:100%;height:100%;border:0;background:none;margin:0;padding:0 64px;outline:0;text-align:center;font:700 32px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 .field input::placeholder{font:400 16px/1.5 'Inter',sans-serif;letter-spacing:0;color:var(--soft)}
-.field .unit{flex:none;background:var(--c2);color:var(--t2);font-weight:600;font-size:14px;line-height:1.5;border-radius:var(--r8);padding:4px 10px;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.field .unit{position:absolute;right:12px;top:50%;translate:0 -50%;background:var(--c2);color:var(--t2);font-weight:600;font-size:14px;line-height:1.5;border-radius:var(--r8);padding:2px 8px;white-space:nowrap}
 .field .unit:empty{display:none}
+.ok .field{box-shadow:0 0 0 3px var(--ok)}.near .field{box-shadow:0 0 0 3px var(--near)}.ko .field{box-shadow:0 0 0 3px var(--ko)}
 .field.shake{animation:shake .32s}
 @keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
-.field.typed{animation:typed .18s var(--out)}
-@keyframes typed{50%{transform:scale(1.015)}}
-.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:12px;margin-top:24px}
-.btn.skip,.btn.go{height:56px;font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);padding:1px 0 0}
-.btn.skip{background:var(--tile);color:var(--ink)}
-.btn.go{background:var(--c1);color:var(--t1)}
-.btn.skip:active,.btn.go:active{box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);transform:translateY(2px)}
+.truth{display:flex;align-items:center;justify-content:center;gap:6px;height:28px;margin-top:3px;font-size:14px;line-height:1.5;color:var(--soft);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--spring)}
+.ok .truth,.near .truth,.ko .truth{opacity:1;transform:none}
+.truth em{font-style:normal;font-weight:600;color:var(--ink);background:var(--tile);border-radius:var(--r8);padding:2px 8px}
+.nw{white-space:nowrap}
+/* tampon de verdict, comme sur l'accueil */
+.gstamp{position:absolute;right:-10px;top:-18px;font:700 22px/1 'Epilogue',sans-serif;letter-spacing:-.02em;padding:6px 14px 9px;border-radius:8px;color:var(--on-col);rotate:8deg;opacity:0;scale:2.2;pointer-events:none}
+.ok .gstamp,.near .gstamp,.ko .gstamp{animation:gst .45s var(--spring) forwards}
+@keyframes gst{to{opacity:1;scale:1}}
+.ok .gstamp{background:var(--ok)}.near .gstamp{background:var(--near)}.ko .gstamp{background:var(--ko)}
+@supports (text-box:trim-both cap alphabetic){.gstamp{padding:10px 14px;text-box:trim-both cap alphabetic}}
+.btn.go{height:56px;margin-top:24px;flex:none;width:100%;background:var(--c1);color:var(--t1);font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);padding:1px 0 0}
+.btn.go:active{box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);transform:translateY(2px)}
+.btn .lbl{display:inline-flex;align-items:baseline;gap:9px}
+.btn .lbl .ic{display:block;height:.75em;width:auto;overflow:visible}
 .btn.hit{animation:hit .35s var(--spring)}
+@keyframes hit{40%{transform:scale(.94)}100%{transform:none}}
+/* ---------- écran d'intro de série ---------- */
+.splash{position:absolute;inset:0;z-index:45;background:var(--c1);color:var(--t1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px;text-align:center;transform:translateY(100%);pointer-events:none}
+.splash.in{animation:spIn .5s var(--out) forwards}
+.splash.out{animation:spOut .45s cubic-bezier(.55,0,.8,.2) forwards}
+@keyframes spIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes spOut{from{transform:none}to{transform:translateY(-100%)}}
+.splash .sn{background:rgba(255,255,255,.6);color:var(--ink);font-weight:600;font-size:14px;line-height:1.5;border-radius:999px;padding:4px 12px}
+.splash h2{font:700 44px/1.05 'Epilogue',sans-serif;letter-spacing:-.03em;margin-top:22px;text-wrap:balance}
+.splash .rules{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:25px}
+.splash .r{font-weight:600;font-size:16px;line-height:1.5;border-radius:var(--r8);padding:4px 12px;background:#fff;color:var(--ink)}
+.splash .r.r10{background:var(--c2);color:var(--t2)}
+.splash.in .sn,.splash.in h2,.splash.in .r{animation:spPop .5s var(--spring) both}
+.splash.in .sn{animation-delay:.25s}.splash.in h2{animation-delay:.35s}.splash.in .r10{animation-delay:.55s}.splash.in .r5{animation-delay:.68s}
+@keyframes spPop{from{opacity:0;transform:translateY(16px) scale(.9)}}
 /* +10 qui s'envole de la carte */
 .cheer{position:absolute;z-index:31;font:700 30px/1 'Epilogue',sans-serif;letter-spacing:-.03em;color:var(--c2);background:var(--c1);padding:11px 14px 4px;border-radius:12px;pointer-events:none;white-space:nowrap;animation:cheer 1s var(--spring) forwards}
 .cheer.big{background:var(--c1);color:var(--c2);font-size:34px}
@@ -208,6 +231,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .toggle.r .knob{transform:translateX(100%)}
 .list{display:grid;gap:24px}
 .item{border-left:4px solid var(--ko);padding:2px 0 2px 16px}
+.item .ser{display:block;font-weight:600;font-size:12px;line-height:1.5;color:var(--soft);margin-bottom:4px}
 .item.win{border-color:var(--ok)}.item.near{border-color:var(--near)}
 .ans{display:grid;gap:4px;margin-top:12px;font-size:15px;line-height:1.5;color:var(--soft)}
 .ans em{font-style:normal;font-weight:600;color:var(--ink);margin-left:4px}
@@ -249,9 +273,9 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       <h1 class="title in" style="--i:1">Le Juste Chiffre</h1>
       <p class="intro in" style="--i:2">Une question, un chiffre à deviner. Plus tu tombes près, plus tu marques.</p>
       <div class="rchips">
-        <span class="rchip in" style="--i:3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg><span id="ruleTime">90 s</span></span>
-        <span class="rchip in" style="--i:4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>1 seul essai</span>
-        <span class="pts in" style="--i:5">+10 à 10 % près</span>
+        <span class="rchip in" style="--i:3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg><span id="ruleTime">120 s</span></span>
+        <span class="rchip in" style="--i:4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>5 séries</span>
+        <span class="pts in" style="--i:5">+10 dans le mille</span>
       </div>
       <form class="in" style="--i:6" onsubmit="return false">
         <label for="em">Ton email (celui de ton compte SquadEasy)</label><input id="em" type="email" autocomplete="email">
@@ -270,18 +294,20 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       </div>
       <div class="time" id="time">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h5" stroke-linecap="round"/></svg>
-        <b id="sec">90</b><div class="bar"><i id="barFill"></i></div>
+        <b id="sec">120</b><div class="bar"><i id="barFill"></i></div>
       </div>
     </div>
-    <form class="zone" id="guess" onsubmit="return false" autocomplete="off">
-      <div class="qcard" id="qcard">
-        <div class="ctop"><span class="rule" id="rule"></span><span class="verdict v-ok"><svg width="16" height="16" viewBox="0 0 256 256"><path fill="currentColor" d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>Dans le mille</span><span class="verdict v-near"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 9.5c2.3-2.2 4.7 2.2 7 0s4.7-2.2 7 0M5 15.5c2.3-2.2 4.7 2.2 7 0s4.7-2.2 7 0"/></svg>Pas loin</span><span class="verdict v-ko"><svg width="16" height="16" viewBox="0 0 256 256"><path fill="currentColor" d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>Trop loin</span></div>
+    <form class="zone" id="guess" onsubmit="return false" autocomplete="off"><div class="wrap">
+      <div class="gcard" id="qcard">
+        <span class="stag" id="stag"></span>
         <p class="q" id="q"></p>
+        <label class="field" id="field"><input id="val" inputmode="decimal" enterkeyhint="done" placeholder="Ton estimation" aria-label="Ton estimation"><span class="unit" id="unit"></span></label>
         <p class="truth">Bonne réponse <em id="truth"></em></p>
+        <span class="gstamp" id="gstamp"></span>
       </div>
-      <label class="field" id="field"><input id="val" inputmode="decimal" enterkeyhint="done" placeholder="Ton estimation" aria-label="Ton estimation"><span class="unit" id="unit"></span></label>
-      <div class="acts"><button type="button" class="btn skip" id="skip">Passer</button><button type="submit" class="btn go" id="vBtn"><span class="lbl"><svg class="ic" viewBox="2.8 5.3 18.4 13.9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Valider</span></button></div>
-    </form>
+      <button type="submit" class="btn go" id="vBtn"><span class="lbl"><svg class="ic" viewBox="2.8 5.3 18.4 13.9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Valider</span></button>
+    </div></form>
+    <div class="splash" id="splash"><span class="sn" id="spN"></span><h2 id="spT"></h2><div class="rules"><span class="r r10" id="spR10"></span><span class="r r5" id="spR5"></span></div></div>
   </section>
 
   <section class="screen" id="end">
@@ -312,153 +338,228 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 </div></details>
 
 <script>
-const ITEMS=[
+const SERIES=[
  {
-  "v": 1989,
-  "u": "",
-  "q": "En quelle année le World Wide Web a-t-il été inventé ?",
-  "x": "Par Tim Berners-Lee, au CERN. Le Web a donc plus de 35 ans.",
-  "src": "CERN"
+  "t": "Les dates",
+  "k": "fix",
+  "m10": 2,
+  "m5": 5,
+  "r10": "à 2 ans près",
+  "r5": "à 5 ans près",
+  "qs": [
+   {
+    "q": "En quelle année le World Wide Web a-t-il été inventé ?",
+    "v": 1989,
+    "u": "",
+    "x": "Par Tim Berners-Lee, au CERN. Le Web a donc plus de 35 ans.",
+    "src": "CERN"
+   },
+   {
+    "q": "En quelle année l’humain a-t-il marché sur la Lune pour la première fois ?",
+    "v": 1969,
+    "u": "",
+    "x": "Neil Armstrong, en juillet 1969, avec la mission Apollo 11.",
+    "src": "NASA"
+   },
+   {
+    "q": "En quelle année le premier SMS a-t-il été envoyé ?",
+    "v": 1992,
+    "u": "",
+    "x": "Un « Merry Christmas » envoyé en décembre 1992 au Royaume-Uni.",
+    "src": "Vodafone"
+   },
+   {
+    "q": "En quelle année l’ONU a-t-elle été créée ?",
+    "v": 1945,
+    "u": "",
+    "x": "En 1945, au lendemain de la Seconde Guerre mondiale, avec 51 pays.",
+    "src": "ONU"
+   },
+   {
+    "q": "En quelle année le premier iPhone est-il sorti ?",
+    "v": 2007,
+    "u": "",
+    "x": "Présenté par Steve Jobs en janvier 2007. Nos poches n’ont plus jamais été les mêmes.",
+    "src": "Apple"
+   }
+  ]
  },
  {
-  "v": 193,
-  "u": "pays",
-  "q": "Combien de pays sont membres de l’ONU ?",
-  "x": "Le dernier arrivé est le Soudan du Sud, en 2011.",
-  "src": "ONU"
+  "t": "De 0 à 100",
+  "k": "fix",
+  "m10": 1,
+  "m5": 3,
+  "r10": "à 1 près",
+  "r5": "à 3 près",
+  "qs": [
+   {
+    "q": "Combien de dents de lait a un enfant ?",
+    "v": 20,
+    "u": "dents",
+    "x": "20 dents de lait, puis 32 dents définitives, dents de sagesse comprises.",
+    "src": "ADA (dentistes américains)"
+   },
+   {
+    "q": "Combien de pays l’équateur traverse-t-il ?",
+    "v": 13,
+    "u": "pays",
+    "x": "Dont le Brésil, l’Indonésie, le Kenya… et l’Équateur, qui lui doit son nom.",
+    "src": "National Geographic"
+   },
+   {
+    "q": "Combien de cases compte un échiquier ?",
+    "v": 64,
+    "u": "cases",
+    "x": "8 × 8 cases, 32 pièces et des parties à l’infini… ou presque.",
+    "src": "FIDE"
+   },
+   {
+    "q": "Combien de touches compte un piano classique ?",
+    "v": 88,
+    "u": "touches",
+    "x": "52 blanches et 36 noires. Pas une de plus.",
+    "src": "Britannica"
+   },
+   {
+    "q": "Combien de pays compte l’Union européenne ?",
+    "v": 27,
+    "u": "pays",
+    "x": "27 depuis le départ du Royaume-Uni, en 2020.",
+    "src": "Union européenne"
+   },
+   {
+    "q": "Combien de litres de sang contient le corps d’un adulte ?",
+    "v": 5,
+    "u": "litres",
+    "x": "Environ 5 litres, qui font le tour du corps en une minute environ.",
+    "src": "Croix-Rouge américaine"
+   }
+  ]
  },
  {
-  "v": 88,
-  "u": "touches",
-  "q": "Combien de touches compte un piano classique ?",
-  "x": "52 blanches et 36 noires. Pas une de plus.",
-  "src": "Britannica"
+  "t": "De 100 à 1 000",
+  "k": "fix",
+  "m10": 10,
+  "m5": 25,
+  "r10": "à 10 près",
+  "r5": "à 25 près",
+  "qs": [
+   {
+    "q": "Combien de pays sont membres de l’ONU ?",
+    "v": 193,
+    "u": "pays",
+    "x": "Le dernier arrivé est le Soudan du Sud, en 2011.",
+    "src": "ONU"
+   },
+   {
+    "q": "Combien d’éléments compte le tableau périodique ?",
+    "v": 118,
+    "u": "éléments",
+    "x": "118 à ce jour. Les quatre derniers ont été nommés en 2016.",
+    "src": "IUPAC"
+   },
+   {
+    "q": "Combien d’os compte le squelette d’un adulte ?",
+    "v": 206,
+    "u": "os",
+    "x": "Un bébé en a bien plus à la naissance : certains fusionnent en grandissant.",
+    "src": "Kenhub / Futura Sciences"
+   },
+   {
+    "q": "Combien d’épreuves avec médailles comptaient les JO de Paris 2024 ?",
+    "v": 329,
+    "u": "épreuves",
+    "x": "329 épreuves dans 32 sports, soit 329 médailles d’or à distribuer.",
+    "src": "CIO"
+   }
+  ]
  },
  {
-  "v": 42.195,
-  "u": "km",
-  "q": "Combien de kilomètres fait un marathon ?",
-  "x": "42,195 km exactement. Les 195 derniers mètres piquent toujours.",
-  "src": "World Athletics"
+  "t": "Les hauteurs",
+  "k": "pct",
+  "m10": 0.1,
+  "m5": 0.2,
+  "r10": "à 10 % près",
+  "r5": "à 20 % près",
+  "qs": [
+   {
+    "q": "Quelle hauteur atteint le viaduc de Millau, en mètres ?",
+    "v": 343,
+    "u": "m",
+    "x": "19 m de plus que la tour Eiffel, au sommet de son plus haut pylône.",
+    "src": "France.fr / Eiffage"
+   },
+   {
+    "q": "Combien de mètres mesure Burj Khalifa, la plus haute tour du monde ?",
+    "v": 828,
+    "u": "m",
+    "x": "Hauteur officielle depuis 2010, à Dubaï.",
+    "src": "CTBUH"
+   },
+   {
+    "q": "Quelle est la hauteur du Salto Ángel, la plus haute cascade du monde ?",
+    "v": 979,
+    "u": "m",
+    "x": "Au Venezuela, dont 807 m de chute d’un seul tenant.",
+    "src": "Guinness World Records"
+   },
+   {
+    "q": "Combien de mètres mesure Hyperion, le plus grand arbre du monde ?",
+    "v": 116,
+    "u": "m",
+    "x": "Un séquoia de Californie, 116,07 m mesurés en 2019. Sa localisation est gardée secrète.",
+    "src": "Guinness World Records"
+   }
+  ]
  },
  {
-  "v": 1969,
-  "u": "",
-  "q": "En quelle année l’humain a-t-il marché sur la Lune pour la première fois ?",
-  "x": "Neil Armstrong, en juillet 1969, avec la mission Apollo 11.",
-  "src": "NASA"
- },
- {
-  "v": 20,
-  "u": "dents",
-  "q": "Combien de dents de lait a un enfant ?",
-  "x": "20 dents de lait, puis 32 dents définitives, dents de sagesse comprises.",
-  "src": "ADA (dentistes américains)"
- },
- {
-  "v": 13,
-  "u": "pays",
-  "q": "Combien de pays l’équateur traverse-t-il ?",
-  "x": "Dont le Brésil, l’Indonésie, le Kenya… et l’Équateur, qui lui doit son nom.",
-  "src": "National Geographic"
- },
- {
-  "v": 7000,
-  "u": "langues",
-  "q": "Combien de langues parle-t-on dans le monde ?",
-  "x": "Plus de 7 000 langues vivantes, dont plus de 40 % menacées.",
-  "src": "Ethnologue"
- },
- {
-  "v": 1992,
-  "u": "",
-  "q": "En quelle année le premier SMS a-t-il été envoyé ?",
-  "x": "Un « Merry Christmas » envoyé en décembre 1992 au Royaume-Uni.",
-  "src": "Vodafone"
- },
- {
-  "v": 64,
-  "u": "cases",
-  "q": "Combien de cases compte un échiquier ?",
-  "x": "8 × 8 cases, 32 pièces et des parties à l’infini… ou presque.",
-  "src": "FIDE"
- },
- {
-  "v": 71,
-  "u": "%",
-  "q": "Quel pourcentage de la surface de la Terre est couvert par les océans ?",
-  "x": "Environ 71 %. Et on n’en a exploré qu’une toute petite partie.",
-  "src": "NOAA"
- },
- {
-  "v": 1945,
-  "u": "",
-  "q": "En quelle année l’ONU a-t-elle été créée ?",
-  "x": "En 1945, au lendemain de la Seconde Guerre mondiale, avec 51 pays.",
-  "src": "ONU"
- },
- {
-  "v": 8.2,
-  "u": "milliards",
-  "q": "Combien de milliards d’humains vivent sur Terre ?",
-  "x": "Environ 8,2 milliards en 2024. Le cap des 8 milliards a été passé fin 2022.",
-  "src": "ONU (World Population Prospects 2024)"
- },
- {
-  "v": 21196,
-  "u": "km",
-  "q": "Combien de kilomètres mesure la Grande Muraille de Chine, toutes sections comprises ?",
-  "x": "21 196 km selon le relevé officiel chinois de 2012.",
-  "src": "Administration du patrimoine culturel (Chine, 2012)"
- },
- {
-  "v": 299792,
-  "u": "km/s",
-  "q": "À quelle vitesse va la lumière, en kilomètres par seconde ?",
-  "x": "299 792 km par seconde. La Lune est à peine à plus d’une seconde-lumière.",
-  "src": "BIPM"
- },
- {
-  "v": 118,
-  "u": "éléments",
-  "q": "Combien d’éléments compte le tableau périodique ?",
-  "x": "118 à ce jour. Les quatre derniers ont été nommés en 2016.",
-  "src": "IUPAC"
- },
- {
-  "v": 2007,
-  "u": "",
-  "q": "En quelle année le premier iPhone est-il sorti ?",
-  "x": "Présenté par Steve Jobs en janvier 2007. Nos poches n’ont plus jamais été les mêmes.",
-  "src": "Apple"
- },
- {
-  "v": 105,
-  "u": "m",
-  "q": "Combien de mètres mesure un terrain de football de grand match (en longueur) ?",
-  "x": "105 × 68 m, les dimensions recommandées par la FIFA.",
-  "src": "FIFA"
- },
- {
-  "v": 5,
-  "u": "litres",
-  "q": "Combien de litres de sang contient le corps d’un adulte ?",
-  "x": "Environ 5 litres, qui font le tour du corps en une minute environ.",
-  "src": "Croix-Rouge américaine"
- },
- {
-  "v": 27,
-  "u": "pays",
-  "q": "Combien de pays compte l’Union européenne ?",
-  "x": "27 depuis le départ du Royaume-Uni, en 2020.",
-  "src": "Union européenne"
+  "t": "Les vitesses",
+  "k": "pct",
+  "m10": 0.1,
+  "m5": 0.2,
+  "r10": "à 10 % près",
+  "r5": "à 20 % près",
+  "qs": [
+   {
+    "q": "À quelle vitesse court Usain Bolt en pleine course, en km/h ?",
+    "v": 44,
+    "u": "km/h",
+    "x": "Environ 44 km/h en pointe, lors de son record du monde du 100 m.",
+    "src": "World Athletics"
+   },
+   {
+    "q": "À quelle vitesse court un guépard, en km/h ?",
+    "v": 110,
+    "u": "km/h",
+    "x": "Même Usain Bolt n’a aucune chance face à un guépard.",
+    "src": "Britannica"
+   },
+   {
+    "q": "À quelle vitesse roule un TGV en service, en km/h ?",
+    "v": 320,
+    "u": "km/h",
+    "x": "Jusqu’à 320 km/h. Le record d’essai est de 574,8 km/h, en 2007.",
+    "src": "SNCF"
+   },
+   {
+    "q": "À quelle vitesse est parti le smash le plus rapide du badminton, en km/h ?",
+    "v": 565,
+    "u": "km/h",
+    "x": "Satwiksairaj Rankireddy en 2023 : plus vite qu’une Formule 1.",
+    "src": "Guinness World Records"
+   }
+  ]
  }
 ];
 
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let DUR=90,PER=20,PPG=10,NEAR=5;
-let deck=[],i=0,res=[],score=0,lock=false,t0=0,left=0,raf=0,ended=false,lastSec=0;
+let DUR=120,PPG=10,NEAR=5,PER_S=4;
+let deck=[],i=0,res=[],score=0,lock=false,t0=0,left=0,raf=0,ended=false,lastSec=0,paused=false,pauseAt=0;
+
+/* la zone de jeu suit la hauteur visible, clavier ouvert compris */
+function fitVH(){const h=(window.visualViewport?visualViewport.height:innerHeight);document.documentElement.style.setProperty('--vvh',h+'px');$('play').classList.toggle('compact',h<640)}
+fitVH();if(window.visualViewport){visualViewport.addEventListener('resize',fitVH);visualViewport.addEventListener('scroll',()=>{if($('play').classList.contains('on'))window.scrollTo(0,0)})}addEventListener('resize',fitVH);
 
 function ink(hex){const c=hex.replace('#','');const [r,g,b]=[0,2,4].map(k=>parseInt(c.substr(k,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b>.5?'#1E1E1E':'#FFFFFF'}
 function setColors(a,b){const s=document.documentElement.style;s.setProperty('--c1',a);s.setProperty('--t1',ink(a));s.setProperty('--c2',b);s.setProperty('--t2',ink(b))}
@@ -469,22 +570,26 @@ function restart(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classLi
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const qh=x=>esc(x).replace(/(\S+-t-\S+)/g,'<span class="nw">$1</span>');
 
-/* règle unique : +10 à 10 % près, +5 à 20 %. Seule exception, les années : +10 à 2 ans près, +5 à 5 ans */
+/* une partie : 5 séries de 4 questions. Chaque série a sa marge, fixe (« à 2 ans près ») ou en % */
+function grade(x,d){if(Number.isNaN(x))return 0;const s=SERIES[d.s],e=Math.abs(x-d.it.v),r=s.k==='pct'?e/Math.abs(d.it.v):e;
+ return r<=s.m10+1e-9?PPG:r<=s.m5+1e-9?NEAR:0}
 const isYear=it=>!it.u&&Number.isInteger(it.v)&&it.v>=1000&&it.v<=2100;
-function grade(x,it){if(Number.isNaN(x))return 0;const d=Math.abs(x-it.v);
- if(isYear(it))return d<=2?PPG:d<=5?NEAR:0;const r=d/Math.abs(it.v);return r<=.1+1e-9?PPG:r<=.2+1e-9?NEAR:0}
-const ruleTxt=it=>isYear(it)?'+10 à 2 ans près · +5 à 5 ans':'+10 à 10 % près · +5 à 20 %';
-const fmt=(v,it)=>{const year=isYear(it);try{return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3,useGrouping:!year}).format(v).replace(/ /g,' ')}catch(e){return String(v)}};
+const fmt=(v,it)=>{try{return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3,useGrouping:!isYear(it)}).format(v).replace(/ /g,' ')}catch(e){return String(v)}};
 const withUnit=(v,it)=>fmt(v,it)+(it.u?' '+it.u:'');
-/* lit « 21 196 », « 42,195 », « 1.989 » */
 function parse(s){s=String(s).replace(/[\s  '’_]/g,'');
  const m=/^-?\d{1,3}(([.,])\d{3})+$/.exec(s);if(m&&(s.split(/[.,]/).length>2||m[2]==='.'))s=s.replace(/[.,]/g,'');else s=s.replace(',','.');
  return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+function buildDeck(){const order=SERIES.map((_,k)=>k);const d=[];order.forEach((si,n)=>{shuffle(SERIES[si].qs.slice()).slice(0,PER_S).forEach((it,k)=>d.push({it,s:si,k,n}))});return d}
 
-function render(){const it=deck[i],c=$('qcard');
- c.className='qcard';$('rule').textContent=ruleTxt(it);$('q').innerHTML=qh(it.q);$('truth').textContent=withUnit(it.v,it);$('unit').textContent=it.u;
- $('val').value='';restart(c,'enter');restart($('n'),'roll');$('n').textContent=i+1;lock=false;
- try{$('val').focus({preventScroll:true})}catch(_){}}
+/* écran d'intro de série : le chrono est en pause pendant qu'il s'affiche */
+function splash(d,done){const s=SERIES[d.s],sp=$('splash');
+ $('spN').textContent='Série '+(d.n+1)+' / '+SERIES.length;$('spT').textContent=s.t;$('spR10').textContent='+10 '+s.r10;$('spR5').textContent='+5 '+s.r5;
+ paused=true;pauseAt=performance.now();sp.className='splash';void sp.offsetWidth;sp.classList.add('in');
+ setTimeout(()=>{sp.classList.remove('in');sp.classList.add('out');t0+=performance.now()-pauseAt;paused=false;done();setTimeout(()=>sp.className='splash',480)},reduce?900:2200)}
+function render(){const d=deck[i],c=$('qcard'),it=d.it,s=SERIES[d.s];
+ const go=()=>{c.className='gcard';$('stag').textContent=s.t+' · '+(d.k+1)+' / '+PER_S;$('q').innerHTML=qh(it.q);$('truth').textContent=withUnit(it.v,it);$('unit').textContent=it.u;$('val').value='';
+  restart(c,'enter');restart($('n'),'roll');$('n').textContent=i+1;lock=false;try{$('val').focus({preventScroll:true})}catch(_){}};
+ if(d.k===0){lock=true;c.className='gcard';c.style.visibility='hidden';splash(d,()=>{c.style.visibility='';go()})}else go()}
 
 function burst(el,done,gain,col){const a=$('app').getBoundingClientRect(),r=el.getBoundingClientRect(),p=$('pts').getBoundingClientRect();
  const s=document.createElement('span');s.className='fly10';s.textContent='+'+gain;if(col)s.style.color=col;$('app').append(s);
@@ -495,42 +600,41 @@ function burst(el,done,gain,col){const a=$('app').getBoundingClientRect(),r=el.g
  anim.onfinish=()=>{s.remove();done()}}
 const CHEERS=['Bravo !','Bien vu !','Waouh !','Imparable','T’es chaud !','Ça carbure !','Champion·ne !','Rien ne t’échappe'];let streak=0,bonus=0,ci=0;
 /* l'encouragement se pose sur le champ de saisie, qui ne sert plus pendant la révélation */
-function cheer(txt,big){const a=$('app').getBoundingClientRect(),f=$('field').getBoundingClientRect();const s=document.createElement('span');s.className='cheer'+(big?' big':'');s.textContent=txt;$('app').append(s);
- s.style.left=(f.left-a.left+12)+'px';s.style.top=(f.top-a.top+f.height/2-s.offsetHeight/2)+'px';setTimeout(()=>s.remove(),1050)}
+/* l'encouragement se pose dans le vide entre le chrono et la carte, jamais sur le chrono */
+function cheer(txt,big){const a=$('app').getBoundingClientRect(),t=$('time').getBoundingClientRect(),q=$('qcard').getBoundingClientRect();const s=document.createElement('span');s.className='cheer'+(big?' big':'');s.textContent=txt;$('app').append(s);
+ s.style.left='20px';s.style.top=(Math.max(t.bottom+16,q.top-s.offsetHeight-6)-a.top)+'px';setTimeout(()=>s.remove(),1050)}
 function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(streak>=2){if(!el.classList.contains('on'))el.classList.add('on');else restart(el,'on')}else el.classList.remove('on')}
 
 function answer(x,btn){if(lock||ended)return;lock=true;if(btn)restart(btn,'hit');
- const it=deck[i],pts=grade(x,it),c=$('qcard'),kind=pts>=PPG?'ok':pts>0?'near':'ko';
- res.push({it,x,pts});c.classList.add(kind);
+ const d=deck[i],it=d.it,pts=grade(x,d),c=$('qcard'),kind=pts>=PPG?'ok':pts>0?'near':'ko';
+ res.push({d,x,pts});$('gstamp').textContent=kind==='ok'?'Dans le mille !':kind==='near'?'Pas loin !':'Raté !';c.classList.add(kind);
  if(kind==='ok'){streak++;const ser=streak%3===0,gain=PPG+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
    cheer(ser?'Série x'+streak+' · +'+PPG:CHEERS[ci++%CHEERS.length],ser);
    burst(c,()=>{countTo($('pts'),from,score,320,v=>v+' pts');restart($('pts'),'bump')},gain)}
- else{streak=0;if(pts>0){const from=score;score+=pts;cheer('Pas loin !');burst(c,()=>{countTo($('pts'),from,score,320,v=>v+' pts');restart($('pts'),'bump')},pts,'#C77A12')}}
+ else{streak=0;if(pts>0){const from=score;score+=pts;burst(c,()=>{countTo($('pts'),from,score,320,v=>v+' pts');restart($('pts'),'bump')},pts,'#C77A12')}}
  setStreak();
  setTimeout(()=>{if(ended)return;c.classList.add('fly');
-   setTimeout(()=>{if(ended)return;i++;if(i>=deck.length){finish('all');return}render()},380)},pts>=PPG?1100:1600)}
+   setTimeout(()=>{if(ended)return;i++;if(i>=deck.length){finish('all');return}render()},380)},pts>=PPG?1100:1700)}
 $('guess').addEventListener('submit',e=>{e.preventDefault();if(lock||ended)return;const x=parse($('val').value);
  if(Number.isNaN(x)){restart($('field'),'shake');try{$('val').focus()}catch(_){}return}answer(x,$('vBtn'))});
-$('vBtn').addEventListener('click',e=>{e.preventDefault();$('guess').requestSubmit?$('guess').requestSubmit():$('guess').dispatchEvent(new Event('submit',{cancelable:true}))});
-$('skip').addEventListener('click',()=>answer(NaN,$('skip')));
-/* garder le clavier ouvert : les boutons ne volent pas le focus du champ */
-['vBtn','skip'].forEach(id=>$(id).addEventListener('pointerdown',e=>e.preventDefault()));
-$('val').addEventListener('input',()=>restart($('field'),'typed'));
+/* garder le clavier ouvert : le bouton ne vole pas le focus du champ */
+$('vBtn').addEventListener('pointerdown',e=>e.preventDefault());
 
-function tick(now){left=Math.max(0,DUR*1000-(now-t0));const s=Math.ceil(left/1000);$('barFill').style.transform='scaleX('+(left/(DUR*1000))+')';
+function tick(now){if(paused){raf=requestAnimationFrame(tick);return}left=Math.max(0,DUR*1000-(now-t0));const s=Math.ceil(left/1000);$('barFill').style.transform='scaleX('+(left/(DUR*1000))+')';
  if(s!==lastSec){lastSec=s;$('sec').textContent=s;const r=left/(DUR*1000),low=left<10000;$('time').classList.toggle('mid',!low&&r<.5);$('time').classList.toggle('low',low);if(low)restart($('sec'),'tick')}
  if(left<=0){finish('time');return}raf=requestAnimationFrame(tick)}
-function start(){cancelAnimationFrame(raf);deck=shuffle(ITEMS.slice()).slice(0,PER);i=0;res=[];score=0;streak=0;bonus=0;setStreak();ended=false;lastSec=0;
+function start(){cancelAnimationFrame(raf);paused=false;deck=buildDeck();i=0;res=[];score=0;streak=0;bonus=0;setStreak();ended=false;lastSec=0;
  $('pts').textContent='0 pts';$('of').textContent='/ '+deck.length;$('time').className='time';show('play');render();t0=performance.now();raf=requestAnimationFrame(tick)}
 $('go').onclick=start;$('again').onclick=start;
 function closeDev(){document.querySelector('.dev').open=false}
 function goHome(){cancelAnimationFrame(raf);ended=true;show('home');closeDev()}
 /* récap simulé : 14 questions vues sur 20, avec des « pas loin », des ratés et une question passée */
-function goEnd(rate){cancelAnimationFrame(raf);deck=shuffle(ITEMS.slice()).slice(0,14);res=[];score=0;bonus=0;streak=0;ended=false;
+function goEnd(rate){cancelAnimationFrame(raf);deck=buildDeck();res=[];score=0;bonus=0;streak=0;ended=false;
  const n=deck.length,wins=Math.round(n*rate),flags=shuffle(Array.from({length:n},(_,k)=>k<wins));
- deck.forEach((it,k)=>{let x;if(flags[k])x=it.v;else if(k%3===0)x=isYear(it)?it.v+4:Number.isInteger(it.v)?Math.round(it.v*1.15):+(it.v*1.15).toPrecision(3);else if(k%3===1)x=isYear(it)?it.v-12:Number.isInteger(it.v)?Math.round(it.v*1.7):+(it.v*1.7).toPrecision(3);else x=NaN;
-  const pts=grade(x,it);res.push({it,x,pts});if(pts>=PPG){streak++;score+=PPG;if(streak%3===0){score+=PPG;bonus+=PPG}}else{streak=0;score+=pts}});
- closeDev();finish('time')}
+ deck.forEach((d,k)=>{const it=d.it,s=SERIES[d.s];let x;
+  if(flags[k])x=it.v;else{const f=k%2?1:3;x=s.k==='pct'?Math.round(it.v*(1+(k%2?.15:.5))):it.v+(k%2?Math.ceil(s.m10+1):Math.ceil(s.m5*f))}
+  const pts=grade(x,d);res.push({d,x,pts});if(pts>=PPG){streak++;score+=PPG;if(streak%3===0){score+=PPG;bonus+=PPG}}else{streak=0;score+=pts}});
+ closeDev();finish('all')}
 
 function finish(why){if(ended)return;ended=true;cancelAnimationFrame(raf);try{$('val').blur()}catch(_){}
  const good=res.filter(r=>r.pts>=PPG).length,seen=res.length,ratio=seen?good/seen:0;
@@ -539,8 +643,8 @@ function finish(why){if(ended)return;ended=true;cancelAnimationFrame(raf);try{$(
  const hb=$('hbon');hb.hidden=!bonus;hb.classList.remove('on');$('hbonN').textContent=bonus+' pts de bonus';if(bonus)setTimeout(()=>hb.classList.add('on'),1500);
  const ko=res.filter(r=>!r.pts),ok=res.filter(r=>r.pts);
  $('tKo').textContent='Ratées · '+ko.length;$('tOk').textContent='Réussies · '+ok.length;
- const fill=arr=>{const l=$('list');l.innerHTML='';arr.forEach((r,k)=>{const it=r.it,d=document.createElement('div');d.className='item in'+(r.pts>=PPG?' win':r.pts?' near':'');d.style.setProperty('--i',k+5);
-   d.innerHTML='<div class="h"><b>'+qh(it.q)+'</b>'+(r.pts?'<span class="pts">'+r.pts+' pts</span>':'')+'</div>'+
+ const fill=arr=>{const l=$('list');l.innerHTML='';arr.forEach((r,k)=>{const it=r.d.it,d=document.createElement('div');d.className='item in'+(r.pts>=PPG?' win':r.pts?' near':'');d.style.setProperty('--i',k+5);
+   d.innerHTML='<span class="ser">'+esc(SERIES[r.d.s].t)+'</span><div class="h"><b>'+qh(it.q)+'</b>'+(r.pts?'<span class="pts">'+r.pts+' pts</span>':'')+'</div>'+
     '<div class="ans"><span class="yo">'+(Number.isNaN(r.x)?'Pas de réponse':'Ta réponse <em>'+esc(withUnit(r.x,it))+'</em>')+'</span><span class="ri">Bonne réponse <em>'+esc(withUnit(it.v,it))+'</em></span></div>'+
     (it.x?'<p>'+esc(it.x)+'</p>':'')+'<a class="more" href="#" onclick="return false">En savoir plus <svg width="14" height="14" viewBox="0 0 256 256"><path fill="currentColor" d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg></a>';
    l.append(d)});if(!arr.length)l.innerHTML='<p class="note">Rien ici.</p>'};
