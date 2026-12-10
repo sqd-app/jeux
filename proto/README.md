@@ -4,3 +4,4 @@ Maquettes jouables pour valider la DA avec Félix. Fichiers autonomes, hors des 
 
 - `vrai-ou-fake.html` : Vrai ou Fake, DA V6.
 - `line-up.html` : Line Up, DA V2 (cartes à glisser, plus ancien en haut).
+- `juste-chiffre.html` : Le Juste Chiffre, DA V1 (règle unique 10 % / 20 %, années à 2 / 5 ans près).
