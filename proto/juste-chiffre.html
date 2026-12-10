@@ -146,12 +146,12 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 #play.compact .top{padding-top:calc(12px + env(safe-area-inset-top))}
 #play.compact .time{margin-top:8px!important}
 #play.compact .zone{padding:12px 20px}
-#play.compact .gcard{padding:16px 20px}
+#play.compact .gcard{padding:16px 20px 26px}
 #play.compact .q{font-size:20px}
 #play.compact .field{height:64px;margin-top:10px}
 #play.compact .truth{margin-top:0;height:24px}
 #play.compact .btn.go{margin-top:16px;height:52px}
-.gcard{position:relative;background:var(--surf);border-radius:var(--r24);box-shadow:0 14px 40px rgba(0,0,0,.08);padding:24px}
+.gcard{position:relative;background:var(--surf);border-radius:var(--r24);box-shadow:0 14px 40px rgba(0,0,0,.08);padding:24px 24px 32px}
 .gcard.enter{animation:qIn .5s var(--spring) both}
 @keyframes qIn{from{opacity:0;transform:translateY(40px) scale(.94)}}
 .gcard.fly{transition:transform .38s cubic-bezier(.55,0,.8,.2),opacity .38s;transform:translate(115%,-10%) rotate(14deg);opacity:0}
@@ -165,13 +165,12 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .field input::placeholder{color:transparent}
 .field .ph{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;font:400 16px/1.5 'Inter',sans-serif;color:var(--soft);pointer-events:none}
 .field input:not(:placeholder-shown)~.ph{display:none}
-/* au verdict, le champ montre la bonne réponse en grand */
-.field .tv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 64px 0;font:700 28px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;opacity:0;pointer-events:none}
-.ok .field .tv,.near .field .tv,.ko .field .tv{opacity:1;animation:tvIn .35s var(--spring)}
-.ok .field input,.near .field input,.ko .field input{opacity:0}
-.ok .field .ph,.near .field .ph,.ko .field .ph{display:none}
-@keyframes tvIn{from{opacity:0;transform:translateY(10px)}}
-.field .tv small{font:600 11px/1 'Inter',sans-serif;letter-spacing:.01em;color:var(--soft)}
+/* au verdict : ta réponse reste dans le champ, la bonne réponse arrive dans une pastille accrochée au bas du champ */
+.field .tpill{position:absolute;left:50%;bottom:-17px;display:inline-flex;align-items:baseline;gap:6px;background:var(--surf);border-radius:var(--r8);padding:6px 12px;box-shadow:0 6px 16px rgba(0,0,0,.12);white-space:nowrap;opacity:0;transform:translateX(-50%) scale(.6);pointer-events:none;z-index:2}
+.field .tpill small{font:600 12px/1.5 'Inter',sans-serif;color:var(--soft)}
+.field .tpill b{font:700 18px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.ok .field .tpill,.near .field .tpill,.ko .field .tpill{animation:tpIn .4s var(--spring) .15s forwards}
+@keyframes tpIn{to{opacity:1;transform:translateX(-50%) scale(1)}}
 .field .unit{position:absolute;right:12px;top:50%;translate:0 -50%;background:var(--c2);color:var(--t2);font-weight:600;font-size:14px;line-height:1.5;border-radius:var(--r8);padding:2px 8px;white-space:nowrap}
 .field .unit:empty{display:none}
 .ok .field{box-shadow:0 0 0 3px var(--ok)}.near .field{box-shadow:0 0 0 3px var(--near)}.ko .field{box-shadow:0 0 0 3px var(--ko)}
@@ -338,7 +337,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
       <div class="gcard" id="qcard">
         <span class="stag" id="stag"></span>
         <p class="q" id="q"></p>
-        <label class="field" id="field"><input id="val" inputmode="decimal" enterkeyhint="done" placeholder=" " aria-label="Ton estimation"><span class="ph">Ton estimation</span><span class="tv"><small>Bonne réponse</small><span id="tv"></span></span><span class="unit" id="unit"></span></label>
+        <label class="field" id="field"><input id="val" inputmode="decimal" enterkeyhint="done" placeholder=" " aria-label="Ton estimation"><span class="ph">Ton estimation</span><span class="tpill"><small>Bonne réponse</small><b id="tv"></b></span><span class="unit" id="unit"></span></label>
         
         <span class="gstamp" id="gstamp"></span>
       </div>
@@ -655,8 +654,7 @@ function showStreak(){let m=$('smsg');if(!m){m=document.createElement('span');m.
 const W_EXACT=['Exactement !','Le chiffre exact !','Dans le mille !','Impeccable !'],W_CLOSE=['C’était presque ça !','À un cheveu !','Presque !'];let ce=0,cc=0;
 function answer(x,btn){if(lock||ended)return;lock=true;if(btn)restart(btn,'hit');
  const d=deck[i],pts=grade(x,d),c=$('qcard'),exact=pts>PPG,kind=pts>=PPG?'ok':pts>0?'near':'ko';
- $('stag').className='stag rev';$('stag').innerHTML=Number.isNaN(x)?'Pas de réponse':'Ta réponse <b>'+esc(withUnit(x,d.it))+'</b>';
- const tv=$('tv'),v=d.it.v,dec=!Number.isInteger(v);tv.textContent=fmt(dec||Number.isNaN(x)?v:x,d.it);if(!dec&&!Number.isNaN(x)&&x!==v)countTo(tv,x,v,600,n=>fmt(n,d.it));
+ $('tv').textContent=withUnit(d.it.v,d.it);
  res.push({d,x,pts});$('gstamp').classList.toggle('perf',exact);c.classList.toggle('perf',exact);$('gstamp').textContent=exact?'Parfait !':kind==='ok'?'Tout près !':kind==='near'?'Pas loin !':'Raté !';c.classList.add(kind);
  if(kind==='ok'){streak++;const ser=streak%3===0,gain=pts+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
    /* un seul message de réussite : le tampon dans la carte. Pas d'encouragement ni de message de série en plus */
