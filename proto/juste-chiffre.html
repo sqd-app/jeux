@@ -56,7 +56,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 
 /* ---------- accueil : une question qui se remplit toute seule ---------- */
 .stage{position:relative;height:calc(clamp(220px,34dvh,290px) + env(safe-area-inset-top));margin:0 -20px 22px;background:var(--c1);display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:env(safe-area-inset-top)}
-.qc{position:relative;width:262px;background:#fff;border-radius:24px;box-shadow:0 14px 40px rgba(0,0,0,.12);padding:20px;rotate:-2deg;translate:-19px 18px}
+.qc{position:relative;width:262px;background:#fff;border-radius:24px;box-shadow:0 14px 40px rgba(0,0,0,.12);padding:20px;rotate:-2deg}
 @media (max-height:720px){.qc{scale:.84}}
 .on .qc{animation:sway 3.6s ease-in-out infinite .9s}
 @keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.5deg) translateY(-5px)}}
@@ -153,12 +153,14 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .gcard.enter{animation:qIn .5s var(--spring) both}
 @keyframes qIn{from{opacity:0;transform:translateY(40px) scale(.94)}}
 .gcard.fly{transition:transform .38s cubic-bezier(.55,0,.8,.2),opacity .38s;transform:translate(115%,-10%) rotate(14deg);opacity:0}
-.stag{display:inline-flex;align-self:flex-start;background:var(--c1);color:var(--t1);font-weight:600;font-size:12px;line-height:1.5;border-radius:var(--r8);padding:4px 10px}
+.stag{display:inline-flex;align-self:flex-start;background:var(--c1);color:var(--t1);transition:background-color .2s}
+.stag.rev{background:var(--tile);color:var(--ink);animation:pop .3s var(--spring)}
+.stag.rev b{font-weight:600;margin-left:4px}
+.stag{font-weight:600;font-size:12px;line-height:1.5;border-radius:var(--r8);padding:4px 10px}
 .q{font:700 24px/1.2 'Epilogue',sans-serif;letter-spacing:-.03em;text-wrap:balance;margin-top:10px}
 .field{position:relative;display:flex;align-items:center;justify-content:center;height:64px;margin:15px 0 0;border-radius:var(--r12);background:var(--tile);box-shadow:0 0 0 0 transparent;transition:box-shadow .2s}
 .field input{width:100%;height:100%;border:0;background:none;margin:0;padding:0 64px;outline:0;text-align:center;font:700 32px/1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 .field input::placeholder{font:400 16px/1.5 'Inter',sans-serif;letter-spacing:0;color:var(--soft)}
-.field:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .field .unit{position:absolute;right:12px;top:50%;translate:0 -50%;background:var(--c2);color:var(--t2);font-weight:600;font-size:14px;line-height:1.5;border-radius:var(--r8);padding:2px 8px;white-space:nowrap}
 .field .unit:empty{display:none}
 .ok .field{box-shadow:0 0 0 3px var(--ok)}.near .field{box-shadow:0 0 0 3px var(--near)}.ko .field{box-shadow:0 0 0 3px var(--ko)}
@@ -314,10 +316,10 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
         <span class="stag" id="stag"></span>
         <p class="q" id="q"></p>
         <label class="field" id="field"><input id="val" inputmode="decimal" enterkeyhint="done" placeholder="Ton estimation" aria-label="Ton estimation"><span class="unit" id="unit"></span></label>
-        <p class="truth">Bonne réponse <em id="truth"></em></p>
+        
         <span class="gstamp" id="gstamp"></span>
       </div>
-      <button type="submit" class="btn go" id="vBtn"><span class="lbl"><svg class="ic" viewBox="2.8 5.3 18.4 13.9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>Valider</span></button>
+      <button type="submit" class="btn go" id="vBtn">Valider</button>
     </div></form>
     <div class="splash" id="splash"><span class="sn" id="spN"></span><h2 id="spT"></h2><div class="rules"><span class="r r15">+15 parfait</span><span class="r r10" id="spR10"></span><span class="r r5" id="spR5"></span></div><button type="button" class="btn ready" id="spGo">Je suis prêt·e</button></div>
   </section>
@@ -601,7 +603,7 @@ function splash(d,done){const s=SERIES[d.s],sp=$('splash');
  paused=true;pauseAt=performance.now();try{$('val').blur()}catch(_){}sp.className='splash';void sp.offsetWidth;sp.classList.add('in');
  $('spGo').onclick=()=>{$('spGo').onclick=null;sp.classList.remove('in');sp.classList.add('out');t0+=performance.now()-pauseAt;paused=false;done();setTimeout(()=>sp.className='splash',480)}}
 function render(){const d=deck[i],c=$('qcard'),it=d.it,s=SERIES[d.s];
- const go=()=>{c.className='gcard';if($('pR10').dataset.s!=String(d.s)){$('pR10').dataset.s=d.s;$('pR10').textContent='+10 '+s.r10;$('pR5').textContent='+5 '+s.r5;restart($('prow'),'chg')}$('stag').textContent=s.t+' · '+(d.k+1)+' / '+PER_S;$('q').innerHTML=qh(it.q);$('truth').textContent=withUnit(it.v,it);$('unit').textContent=it.u;$('val').value='';
+ const go=()=>{c.className='gcard';if($('pR10').dataset.s!=String(d.s)){$('pR10').dataset.s=d.s;$('pR10').textContent='+10 '+s.r10;$('pR5').textContent='+5 '+s.r5;restart($('prow'),'chg')}$('stag').textContent=s.t+' · '+(d.k+1)+' / '+PER_S;$('q').innerHTML=qh(it.q);$('stag').className='stag';$('unit').textContent=it.u;$('val').value='';
   restart(c,'enter');restart($('n'),'roll');$('n').textContent=i+1;lock=false;try{$('val').focus({preventScroll:true})}catch(_){}};
  if(d.k===0){lock=true;c.className='gcard';c.style.visibility='hidden';splash(d,()=>{c.style.visibility='';go()})}else go()}
 
@@ -622,6 +624,7 @@ function setStreak(){const el=$('streak');$('streakN').textContent=streak;if(str
 const W_EXACT=['Exactement !','Le chiffre exact !','Dans le mille !','Impeccable !'],W_CLOSE=['C’était presque ça !','À un cheveu !','Presque !'];let ce=0,cc=0;
 function answer(x,btn){if(lock||ended)return;lock=true;if(btn)restart(btn,'hit');
  const d=deck[i],pts=grade(x,d),c=$('qcard'),exact=pts>PPG,kind=pts>=PPG?'ok':pts>0?'near':'ko';
+ $('stag').className='stag rev';$('stag').innerHTML='Bonne réponse <b>'+esc(withUnit(d.it.v,d.it))+'</b>';
  res.push({d,x,pts});$('gstamp').textContent=exact?'Parfait !':kind==='ok'?'Tout près !':kind==='near'?'Pas loin !':'Raté !';c.classList.add(kind);
  if(kind==='ok'){streak++;const ser=streak%3===0,gain=pts+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
    cheer(ser?'Série x'+streak+' · +'+PPG:exact?W_EXACT[ce++%W_EXACT.length]:W_CLOSE[cc++%W_CLOSE.length],ser);
