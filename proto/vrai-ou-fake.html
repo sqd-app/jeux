@@ -42,7 +42,7 @@ svg{display:block;flex:none}
 .on .hero .picto{animation:picto .7s var(--spring) both .05s}
 @keyframes picto{0%{transform:scale(.3) rotate(-25deg);opacity:0}60%{transform:scale(1.12) rotate(6deg);opacity:1}100%{transform:none}}
 .title{font:700 32px/1.15 'Epilogue',sans-serif;letter-spacing:-.03em}
-.intro{color:var(--soft);margin-bottom:22px}
+.intro{color:var(--soft);margin-bottom:18px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:26px}
 .tile{background:var(--tile);border-radius:var(--r16);padding:14px;display:flex;flex-direction:column;gap:6px}
 .tile .v{font:700 24px/1.15 'Epilogue',sans-serif;letter-spacing:-.03em}
@@ -74,11 +74,12 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .rchips{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-bottom:24px}
 .rchip{display:inline-flex;align-items:center;gap:4px;background:#DEDCD6;border-radius:999px;padding:4px 12px 4px 8px;font-weight:600;font-size:14px;line-height:1.5;color:var(--ink);white-space:nowrap}
 .rchip svg{color:var(--ink)}
-#home .title{margin-bottom:8px}
+#home .title{margin-bottom:-5px}
 @supports (text-box:trim-both cap alphabetic){.stamp{padding:10px 14px}}
 /* ---------- barre du bas ---------- */
 .cta{display:flex;margin:22px 0 calc(8px + env(safe-area-inset-bottom))}
 #end .cta{margin-top:40px}
+#home .cta{margin-top:24px}
 
 .bottom{display:flex;gap:12px;padding:8px 20px calc(16px + env(safe-area-inset-bottom));background:var(--page);position:relative;z-index:20}
 #play .zone{min-height:0}
