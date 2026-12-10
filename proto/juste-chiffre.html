@@ -631,7 +631,7 @@ function answer(x,btn){if(lock||ended)return;lock=true;if(btn)restart(btn,'hit')
  $('stag').className='stag rev';$('stag').innerHTML='Bonne réponse <b>'+esc(withUnit(d.it.v,d.it))+'</b>';
  res.push({d,x,pts});$('gstamp').textContent=exact?'Parfait !':kind==='ok'?'Tout près !':kind==='near'?'Pas loin !':'Raté !';c.classList.add(kind);
  if(kind==='ok'){streak++;const ser=streak%3===0,gain=pts+(ser?PPG:0);if(ser)bonus+=PPG;const from=score;score+=gain;
-   cheer(ser?'Série x'+streak+' · +'+PPG:exact?W_EXACT[ce++%W_EXACT.length]:W_CLOSE[cc++%W_CLOSE.length],ser);
+   /* un seul message de réussite : le tampon dans la carte. Pas d'encouragement ni de message de série en plus */
    burst(c,()=>{countTo($('pts'),from,score,320,v=>v+' pts');restart($('pts'),'bump')},gain)}
  else{streak=0;if(pts>0){const from=score;score+=pts;burst(c,()=>{countTo($('pts'),from,score,320,v=>v+' pts');restart($('pts'),'bump')},pts,'#C77A12')}}
  setStreak();
