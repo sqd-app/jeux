@@ -227,6 +227,49 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .dev div{position:absolute;left:0;top:42px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:rgba(0,0,0,.8);padding:10px;border-radius:14px;width:170px}
 .dev hr{width:100%;border:0;border-top:1px solid rgba(255,255,255,.2);margin:2px 0}
 .dev button{font:600 12px 'Inter',sans-serif;border:0;border-radius:999px;padding:6px 10px;background:#000;color:#fff;opacity:.8;cursor:pointer}
+
+/* ---------- Swipe Express : deux bacs de tri sur les côtés, une carte lila au centre ---------- */
+#play .bottom{display:none}
+#play .zone{position:relative;padding:12px 20px 24px}
+.bin{appearance:none;border:0;position:absolute;top:12px;bottom:calc(24px + env(safe-area-inset-bottom));width:64px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0;cursor:pointer;transition:transform .2s var(--spring),background .2s;z-index:1}
+.bin.l{left:12px;background:color-mix(in srgb,var(--ok) 16%,var(--page));color:#2F6B1F;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ok) 45%,transparent)}
+.bin.r{right:12px;background:color-mix(in srgb,var(--ko) 14%,var(--page));color:#9B2A20;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ko) 40%,transparent)}
+.bin .ico{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:var(--on-col)}
+.bin.l .ico{background:var(--ok)}.bin.r .ico{background:var(--ko)}
+.bin .lab{writing-mode:vertical-rl;transform:rotate(180deg);font:700 22px/1 'Epilogue',sans-serif;letter-spacing:.02em}
+.bin .cnt{font:700 22px/1 'Epilogue',sans-serif;min-width:40px;height:40px;border-radius:12px;background:var(--surf);color:var(--ink);display:flex;align-items:center;justify-content:center;padding-top:3px}
+.bin.hot{transform:scale(1.05)}.bin.l.hot{background:color-mix(in srgb,var(--ok) 32%,var(--page))}.bin.r.hot{background:color-mix(in srgb,var(--ko) 28%,var(--page))}
+.bin.got{animation:binGot .45s var(--spring)}
+@keyframes binGot{30%{transform:scale(1.1)}}
+.bin.miss{animation:binMiss .4s ease-in-out}
+@keyframes binMiss{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+#play .pile{max-width:none;width:calc(100% - 152px);height:min(360px,100%)}
+#play .card[data-d="0"]{background:var(--c1);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+#play .card[data-d="0"] .q{color:var(--t1)}
+#play .card .theme{background:var(--surf);color:var(--ink)}
+#play .card.fly{transition:transform .34s cubic-bezier(.5,0,.75,.3),opacity .34s;transform:translate(115%,0) scale(.2) rotate(14deg)!important;opacity:0}
+#play .card.fly.toL{transform:translate(-115%,0) scale(.2) rotate(-14deg)!important}
+.hintsw{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:13px;color:var(--soft)}
+/* accueil : la carte part dans le bac vert */
+.mini{position:relative;width:268px;height:170px}
+.mini .mb{position:absolute;top:0;bottom:0;width:46px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0}
+.mini .mb.l{left:0;background:#E3F3DC}.mini .mb.r{right:0;background:#FBE3E0}
+.mini .mb i{width:26px;height:26px;border-radius:999px}.mini .mb.l i{background:var(--ok)}.mini .mb.r i{background:var(--ko)}
+.mini .mb b{font:700 16px/1 'Epilogue',sans-serif;background:#fff;border-radius:8px;width:30px;height:28px;display:flex;align-items:center;justify-content:center;padding-top:3px}
+.mini .mc2{position:absolute;left:62px;right:62px;top:14px;bottom:14px;border-radius:16px;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.12);padding:12px;display:flex;flex-direction:column;justify-content:center;font:700 15px/1.15 'Epilogue',sans-serif;letter-spacing:-.02em}
+.mini .mc2 small{align-self:flex-start;font:600 11px/1.5 'Inter',sans-serif;background:var(--c1);border-radius:6px;padding:1px 6px;margin-bottom:8px}
+.mini .n0,.mini .n1{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.on .mini .mc2{animation:mcFly 4.6s var(--out) infinite 1s both}
+.on .mini .mb.l{animation:mbGot 4.6s var(--spring) infinite 1s both}
+.on .mini .n0{animation:n0 4.6s linear infinite 1s both}.on .mini .n1{animation:n1 4.6s linear infinite 1s both}
+@keyframes mcFly{0%,25%{transform:none;opacity:1}38%{transform:translateX(-14px) rotate(-6deg)}52%,92%{transform:translateX(-110px) scale(.2) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes mbGot{0%,50%{transform:none}56%{transform:scale(1.12)}64%,100%{transform:none}}
+@keyframes n0{0%,52%{opacity:1}53%,100%{opacity:0}}@keyframes n1{0%,52%{opacity:0}53%,99%{opacity:1}100%{opacity:0}}
+
+.mini .mb b{position:relative}
+#play .card .q{font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+#play .card.ok .theme,#play .card.ko .theme{display:none}
+#play .card .verdict{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -235,9 +278,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
   <section class="screen on" id="home">
     <div class="scroll" style="padding-top:0">
       <div class="stage">
-        <div class="deck"><div class="k k1"></div><div class="k k2"></div>
-        <div class="k k3"><span class="theme">Cybersécurité</span><p>Activer la double authentification.</p></div>
-        <span class="stamp s-ok">SÛR ?</span><span class="stamp s-ko">RISQUÉ ?</span></div>
+        <div class="mini"><div class="mb l"><i></i><b><span class="n0">3</span><span class="n1">4</span></b></div><div class="mc2"><small>Cybersécurité</small>Activer la double authentification.</div><div class="mb r"><i></i><b>2</b></div></div>
       </div>
       <h1 class="title in" style="--i:1">Swipe Express</h1>
       <p class="intro in" style="--i:2">Une carte arrive, tu la balances du bon côté : sûr à gauche, risqué à droite. Le plus vite possible.</p>
@@ -266,7 +307,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
         <b id="sec">60</b><div class="bar"><i id="barFill"></i></div>
       </div>
     </div>
-    <div class="zone"><div class="pile" id="pile"></div></div>
+    <div class="zone"><button type="button" class="bin l" id="binL" aria-label="Sûr"><span class="ico"><svg width="20" height="20" viewBox="3 2 18 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="lab">SÛR</span><span class="cnt" id="cL">0</span></button><div class="pile" id="pile"></div><button type="button" class="bin r" id="binR" aria-label="Risqué"><span class="ico"><svg width="20" height="20" viewBox="2 2 20 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15H3z"/><path d="M12 10v4M12 17h.01"/></svg></span><span class="lab">RISQUÉ</span><span class="cnt" id="cR">0</span></button><p class="hintsw">Glisse la carte dans le bon bac</p></div>
     <div class="bottom">
       <button class="btn vrai" id="fBtn"><span class="lbl"><svg class="ic" viewBox="3 2 18 20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Sûr</span></button>
       <button class="btn fake" id="vBtn"><span class="lbl">Risqué<svg class="ic" viewBox="2 2 20 19" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15H3z"/><path d="M12 10v4M12 17h.01"/></svg></span></button>
@@ -305,7 +346,7 @@ const ITEMS=[{"a": 0, "q": "Activer la double authentification sur ta messagerie
 
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let DUR=60,PER=20,PPG=10,DEPTH=4;
+let DUR=60,PER=20,PPG=10,DEPTH=2;
 let deck=[],i=0,res=[],score=0,lock=false,t0=0,left=0,raf=0,ended=false,lastSec=0,cards=[];
 
 function ink(hex){const c=hex.replace('#','');const [r,g,b]=[0,2,4].map(k=>parseInt(c.substr(k,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*r+.7152*g+.0722*b>.5?'#1E1E1E':'#FFFFFF'}
@@ -351,7 +392,7 @@ function showStreak(){let m=$('smsg');if(!m){m=document.createElement('span');m.
 function answer(v,btn){
  if(lock||ended||!cards.length)return;lock=true;restart(btn,'hit');
  const it=deck[i],win=(v===it.a),c=cards[0];
- res.push({it,win});c.classList.add(win?'ok':'ko');c.style.transform='';c.classList.remove('drag');c.querySelectorAll('.dtag').forEach(t=>t.style.opacity=0);if(v===0)c.classList.add('toL');
+ res.push({it,win});c.classList.add(win?'ok':'ko');const bn=$(v?'binR':'binL');bn.classList.remove('hot');$('binL').classList.remove('hot');$('binR').classList.remove('hot');if(win){const cn=$(v?'cR':'cL');cn.textContent=+cn.textContent+1;restart(bn,'got')}else restart(bn,'miss');c.style.transform='';c.classList.remove('drag');c.querySelectorAll('.dtag').forEach(t=>t.style.opacity=0);if(v===0)c.classList.add('toL');
  if(win){streak++;const gain=PPG+(streak%3===0?PPG:0);if(streak%3===0)bonus+=PPG;const from=score;score+=gain;const p=$('pts');
    /* un seul message : le verdict sur la carte */
    burst10(c,()=>{countTo(p,from,score,320,x=>x+' pts');restart(p,'bump')},gain)}else{streak=0}
@@ -363,8 +404,9 @@ $('vBtn').onclick=e=>answer(1,e.currentTarget);$('fBtn').onclick=e=>answer(0,e.c
 /* glisser la carte du dessus : à gauche = sûr, à droite = risqué */
 let dx0=0,ddx=0,drg=null;
 $('pile').addEventListener('pointerdown',e=>{const c=cards[0];if(lock||ended||!c||!c.contains(e.target))return;drg=c;dx0=e.clientX;ddx=0;c.classList.add('drag');c.setPointerCapture(e.pointerId)});
-$('pile').addEventListener('pointermove',e=>{if(!drg)return;ddx=e.clientX-dx0;drg.style.transform='translateX('+ddx+'px) rotate('+(ddx/18)+'deg)';const k=Math.min(1,Math.abs(ddx)/90);drg.querySelector('.dtag.l').style.opacity=ddx<0?k:0;drg.querySelector('.dtag.r').style.opacity=ddx>0?k:0});
-const drop=()=>{if(!drg)return;const c=drg;drg=null;if(Math.abs(ddx)>90){answer(ddx>0?1:0,ddx>0?$('vBtn'):$('fBtn'))}else{c.classList.remove('drag');c.style.transform='';c.querySelectorAll('.dtag').forEach(t=>t.style.opacity=0)}};
+$('pile').addEventListener('pointermove',e=>{if(!drg)return;ddx=e.clientX-dx0;drg.style.transform='translateX('+ddx+'px) rotate('+(ddx/18)+'deg)';const k=Math.min(1,Math.abs(ddx)/90);drg.querySelector('.dtag.l').style.opacity=ddx<0?k:0;drg.querySelector('.dtag.r').style.opacity=ddx>0?k:0;$('binL').classList.toggle('hot',ddx<-45);$('binR').classList.toggle('hot',ddx>45)});
+const drop=()=>{if(!drg)return;const c=drg;drg=null;if(Math.abs(ddx)>90){answer(ddx>0?1:0,ddx>0?$('vBtn'):$('fBtn'))}else{c.classList.remove('drag');c.style.transform='';c.querySelectorAll('.dtag').forEach(t=>t.style.opacity=0);$('binL').classList.remove('hot');$('binR').classList.remove('hot')}};
+$('binL').onclick=()=>answer(0,$('fBtn'));$('binR').onclick=()=>answer(1,$('vBtn'));
 $('pile').addEventListener('pointerup',drop);$('pile').addEventListener('pointercancel',drop);
 document.addEventListener('keydown',e=>{if(!$('play').classList.contains('on'))return;const k=e.key.toLowerCase();if(k==='arrowright')answer(1,$('vBtn'));if(k==='arrowleft')answer(0,$('fBtn'))});
 
@@ -372,7 +414,7 @@ function tick(now){left=Math.max(0,DUR*1000-(now-t0));const s=Math.ceil(left/100
  if(s!==lastSec){lastSec=s;$('sec').textContent=s;const r=left/(DUR*1000),low=left<10000;$('time').classList.toggle('mid',!low&&r<.5);$('time').classList.toggle('low',low);if(low)restart($('sec'),'tick')}
  if(left<=0){finish('time');return}raf=requestAnimationFrame(tick)}
 function start(){deck=shuffle(ITEMS.slice()).slice(0,PER);i=0;res=[];score=0;streak=0;bonus=0;setStreak();ended=false;lock=false;lastSec=0;
- $('pts').textContent='0 pts';$('of').textContent='/ '+deck.length;show('play');buildPile();t0=performance.now();raf=requestAnimationFrame(tick)}
+ $('cL').textContent='0';$('cR').textContent='0';$('pts').textContent='0 pts';$('of').textContent='/ '+deck.length;show('play');buildPile();t0=performance.now();raf=requestAnimationFrame(tick)}
 $('go').onclick=start;$('again').onclick=start;
 function closeDev(){document.querySelector('.dev').open=false}
 function goHome(){cancelAnimationFrame(raf);ended=true;show('home');closeDev()}
