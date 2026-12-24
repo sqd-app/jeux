@@ -145,7 +145,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .card.fly.toL{transform:translate(-115%,-14%) rotate(-18deg)!important}
 .card.drag{transition:none!important}
 .card .dtag{position:absolute;top:18px;z-index:3;font:700 20px/1 'Epilogue',sans-serif;letter-spacing:-.02em;padding:7px 12px 4px;border-radius:8px;color:var(--on-col);opacity:0;pointer-events:none}
-.card .dtag.l{right:16px;background:var(--ok);rotate:-8deg}.card .dtag.r{left:16px;background:var(--ko);rotate:8deg}
+.card .dtag.l{right:16px;background:var(--ok);rotate:8deg}.card .dtag.r{right:16px;background:var(--ko);rotate:8deg}
 .ctop{display:flex;justify-content:space-between;align-items:center;min-height:30px}
 .theme{background:var(--c1);color:var(--t1);font-size:12px;border-radius:var(--r8);padding:4px 10px}
 .verdict{display:none;align-items:center;gap:6px;border-radius:var(--r8);padding:5px 12px 3px 10px;font-weight:600;font-size:14px;line-height:1.5;color:var(--on-col)}
@@ -267,6 +267,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 @keyframes mcFly{0%,25%{transform:none;opacity:1}38%{transform:translateY(8px) rotate(1deg)}52%,92%{transform:translateY(-70px) scale(.2);opacity:0}100%{transform:none;opacity:1}}
 @keyframes mbGot{0%,50%{transform:none}56%{transform:scale(1.08)}64%,100%{transform:none}}
 @keyframes n0{0%,52%{opacity:1}53%,100%{opacity:0}}@keyframes n1{0%,52%{opacity:0}53%,99%{opacity:1}100%{opacity:0}}
+#play .pile,#play .card{user-select:none;-webkit-user-select:none;touch-action:none}
 </style>
 </head>
 <body>
