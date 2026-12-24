@@ -63,7 +63,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .mt .f{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;padding:4px}
 .mt .bk{background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.10),inset 0 -3px 0 rgba(0,0,0,.06)}
 .mt .bk i{font:700 26px/1 'Epilogue',sans-serif;font-style:normal;color:var(--c1);padding-top:3px}
-.mt .fc{transform:rotateY(180deg);background:#fff;font:700 14px/1.1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.10)}
+.mt .fc{outline:3px solid transparent;outline-offset:-3px;transform:rotateY(180deg);background:#fff;font:700 14px/1.1 'Epilogue',sans-serif;letter-spacing:-.02em;color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.10)}
 .mt .fc.b{background:var(--c2);color:var(--t2);font:600 12px/1.2 'Inter',sans-serif;letter-spacing:0}
 .mm .tapd{position:absolute;width:26px;height:26px;border-radius:999px;background:rgba(30,30,30,.35);border:3px solid #fff;margin:-13px 0 0 -13px;opacity:0;z-index:3;left:109px;top:43px}
 .mm .stamp{position:absolute;left:156px;top:74px;font:700 18px/1 'Epilogue',sans-serif;letter-spacing:-.02em;background:var(--ok);color:var(--on-col);padding:6px 10px 3px;border-radius:8px;rotate:8deg;opacity:0;z-index:4;white-space:nowrap}
@@ -76,7 +76,7 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .on .mm .plus{animation:mmP 5.4s var(--spring) infinite 1s both}
 @keyframes mmA{0%,22%{transform:none}30%,84%{transform:rotateY(180deg)}92%,100%{transform:none}}
 @keyframes mmB{0%,46%{transform:none}54%,84%{transform:rotateY(180deg)}92%,100%{transform:none}}
-@keyframes mmOk{0%,54%{box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.10)}58%,84%{box-shadow:0 0 0 3px var(--ok),0 8px 20px rgba(0,0,0,.10)}90%,100%{box-shadow:0 0 0 0 transparent,0 8px 20px rgba(0,0,0,.10)}}
+@keyframes mmOk{0%,54%{outline-color:transparent}58%,84%{outline-color:var(--ok)}90%,100%{outline-color:transparent}}
 @keyframes mmT{0%,10%{opacity:0;left:109px;top:43px;transform:scale(1.5)}16%{opacity:1;transform:scale(1)}21%{transform:scale(.75)}26%{transform:scale(1);left:109px;top:43px}40%{left:185px;top:139px;transform:scale(1)}45%{transform:scale(.75)}50%{opacity:1;transform:scale(1)}58%,100%{opacity:0;left:185px;top:139px;transform:scale(1.2)}}
 @keyframes mmS{0%,56%{opacity:0;scale:2}62%,84%{opacity:1;scale:1}90%,100%{opacity:0;scale:1}}
 @keyframes mmP{0%,62%{opacity:0;scale:2}68%,84%{opacity:1;scale:1}90%,100%{opacity:0;scale:1}}
@@ -164,6 +164,22 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .board.deal .mc{animation:dealIn .45s var(--spring) both;animation-delay:calc(var(--k) * 35ms)}
 @keyframes dealIn{from{opacity:0;transform:translateY(24px) scale(.85)}}
 .board.clear .mc{transition:transform .35s cubic-bezier(.55,0,.8,.2),opacity .35s;transition-delay:calc(var(--k) * 25ms);transform:translateY(-30px) scale(.8);opacity:0}
+/* texture des cartes : épaisseur (tranche), grain papier, motif au dos, légère inclinaison */
+.mc{rotate:var(--rt,0deg);transition:rotate .3s var(--spring)}
+.mc.up,.mc.done{rotate:0deg}
+.mc .f::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.10;mix-blend-mode:multiply;pointer-events:none}
+.mc .bk{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,#fff 22%,transparent) 1.4px,transparent 1.6px) 0 0/12px 12px,var(--c1);box-shadow:0 5px 0 color-mix(in srgb,var(--c1),#000 18%),0 10px 18px rgba(0,0,0,.10)}
+.mc .bk::before{content:"";position:absolute;inset:7px;border-radius:10px;border:2px solid color-mix(in srgb,#fff 55%,transparent)}
+.mc .bk i{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--c1);opacity:1;color:var(--t1);font-size:24px;padding-top:3px;box-shadow:0 0 0 2px color-mix(in srgb,#fff 55%,transparent)}
+.mc .fc{box-shadow:0 5px 0 #DEDCD6,0 10px 18px rgba(0,0,0,.08)}
+.mc .fc.b{box-shadow:0 5px 0 color-mix(in srgb,var(--c2),#000 16%),0 10px 18px rgba(0,0,0,.08)}
+.board{padding-bottom:5px}
+.mt .f::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.10;mix-blend-mode:multiply;pointer-events:none}
+.mt .bk{box-shadow:0 4px 0 #DEDCD6,0 10px 20px rgba(0,0,0,.10)}
+.mt .bk::before{content:"";position:absolute;inset:5px;border-radius:8px;border:2px solid color-mix(in srgb,var(--c1) 45%,transparent)}
+.mt .fc{box-shadow:0 4px 0 #DEDCD6,0 10px 20px rgba(0,0,0,.10)}
+.mt .fc.b{box-shadow:0 4px 0 color-mix(in srgb,var(--c2),#000 16%),0 10px 20px rgba(0,0,0,.10)}
+.mt:nth-child(1){rotate:-2deg}.mt:nth-child(3){rotate:1.5deg}.mt:nth-child(4){rotate:1deg}.mt:nth-child(5){rotate:-1.5deg}
 .pstamp{position:absolute;z-index:32;font:700 22px/1 'Epilogue',sans-serif;letter-spacing:-.02em;padding:7px 14px 4px;border-radius:8px;color:var(--on-col);background:var(--ok);rotate:8deg;pointer-events:none;white-space:nowrap;animation:pst 1.1s var(--spring) forwards}
 @keyframes pst{0%{opacity:0;scale:2.2}25%{opacity:1;scale:1}80%{opacity:1;scale:1}100%{opacity:0;scale:.9}}
 /* +10 qui s'envole de la carte */
@@ -453,7 +469,7 @@ function theme(){const [t,r]=THEME.split(/\s*:\s*/);$('thmT').textContent=t;$('t
 function deal(){board=deck.slice(b0,b0+PER_BOARD);open=[];left6=board.length;
  const cards=[];board.forEach((p,k)=>{cards.push({k,side:0},{k,side:1})});
  const box=$('board');box.replaceChildren();box.className='board';
- shuffle(cards).forEach((c,n)=>{const el=document.createElement('button');el.type='button';el.className='mc';el._c=c;el.style.setProperty('--k',n);
+ shuffle(cards).forEach((c,n)=>{const el=document.createElement('button');el.type='button';el.className='mc';el._c=c;el.style.setProperty('--k',n);el.style.setProperty('--rt',(Math.random()*3-1.5).toFixed(2)+'deg');
    const txt=c.side?board[c.k].b:board[c.k].a;
    el.innerHTML='<span class="in2"><span class="f bk"><i>?</i></span><span class="f fc'+(c.side?' b':'')+'" dir="auto"></span></span><span class="chk">'+CHK+'</span>';
    const fc=el.querySelector('.fc');fc.textContent=txt;
