@@ -154,8 +154,8 @@ input:focus{outline-color:var(--ink);background:var(--surf)}
 .sl.near{background:var(--near)!important;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)!important}
 .sl.no{background:#8E8B84!important;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)!important}
 
-.sl.ok,.sl.near,.sl.no{animation:pop .3s var(--spring) both}
-.slots .sl:nth-child(2){animation-delay:0.07s}.slots .sl:nth-child(3){animation-delay:0.14s}.slots .sl:nth-child(4){animation-delay:0.21s}.slots .sl:nth-child(5){animation-delay:0.28s}.slots .sl:nth-child(6){animation-delay:0.35s}.slots .sl:nth-child(7){animation-delay:0.42s}.slots .sl:nth-child(8){animation-delay:0.49s}
+.sl.ok,.sl.near,.sl.no{animation:flip .22s var(--out) both}@keyframes flip{0%{transform:scaleY(.6)}100%{transform:none}}
+.slots .sl:nth-child(2){animation-delay:0.04s}.slots .sl:nth-child(3){animation-delay:0.07s}.slots .sl:nth-child(4){animation-delay:0.11s}.slots .sl:nth-child(5){animation-delay:0.14s}.slots .sl:nth-child(6){animation-delay:0.18s}.slots .sl:nth-child(7){animation-delay:0.21s}.slots .sl:nth-child(8){animation-delay:0.25s}
 .trow.bad{animation:shake .4s ease-in-out}
 @keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
@@ -367,13 +367,13 @@ function burst10(el,done,gain){const a=$('app').getBoundingClientRect(),r=el.get
  anim.onfinish=()=>{s.remove();done()}}
 function submit(){if(lock||ended)return;if(guess.length<L){restart(curRow(),'bad');return}lock=true;$('ok').disabled=true;
  const rw=curRow(),g=guess.slice(),m=marks(g,word),k=m.filter(x=>x===2).length;rw.querySelectorAll('.sl').forEach((el,p)=>el.classList.add(['no','near','ok'][m[p]]));
- g.forEach((c,p)=>{keys[c]=Math.max(keys[c]??-1,m[p])});setTimeout(paintKeys,L*70+250);rw.classList.remove('cur');
+ g.forEach((c,p)=>{keys[c]=Math.max(keys[c]??-1,m[p])});paintKeys();rw.classList.remove('cur');
  if(k===L){setTimeout(()=>{rw.classList.add('win');res.push({it:cur,win:true,tries:tryN+1});const from=score;score+=PPG;
    stamp(rw,'Trouvé !','ok');burst10(rw,()=>{countTo($('pts'),from,score,320,x=>x+' pts');restart($('pts'),'bump')},PPG);
-   setTimeout(next,1500)},L*70+200);return}
+   setTimeout(next,1500)},L*35+120);return}
  tryN++;guess=[];
- if(tryN>=TRIES){setTimeout(()=>{res.push({it:cur,win:false,tries:TRIES});stamp($('clue'),'Raté !','ko');setTimeout(next,1300)},L*70+200);return}
- const nr=curRow();nr.classList.remove('fut');nr.classList.add('cur');$('n').textContent=tryN+1;restart($('n'),'roll');setTimeout(()=>{lock=false;paint()},L*70+200)}
+ if(tryN>=TRIES){setTimeout(()=>{res.push({it:cur,win:false,tries:TRIES});stamp($('clue'),'Raté !','ko');setTimeout(next,1300)},L*35+120);return}
+ const nr=curRow();nr.classList.remove('fut');nr.classList.add('cur');$('n').textContent=tryN+1;restart($('n'),'roll');setTimeout(()=>{lock=false;paint()},L*35+120)}
 function pass(){if(lock||ended)return;lock=true;res.push({it:cur,win:false,tries:0,skip:true});stamp($('clue'),'Passé','ko');setTimeout(next,1000)}
 function next(){if(ended)return;$('board').classList.add('out');setTimeout(()=>{if(ended)return;render()},320)}
 const ROWS=['AZERTYUIOP','QSDFGHJKLM','WXCVBN'];
